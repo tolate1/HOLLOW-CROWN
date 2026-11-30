@@ -76,3 +76,6 @@ New directional player and neutral resident pixel renderer with separate articul
 
 ## 0.47 QA follow-up
 0.45 CI run 46426309820: review45 41 checks passed; full CI failed because test.py used obsolete legacy key hc.saves for serialization. Updated the assertion to decode the actual v2 primary and check restored gold and bag, preserving semantic test. Live-loop test now navigates real HTTP origin instead of opaque set_content origin, because blocked storage deliberately prevents start. Tests not skipped; browser rerun pending.
+
+# 0.48 — Ash and iron / local combat art
+Three local hostile roles use directional articulated renderer: hooded scout, broad leather bandit, mail/helmet/shield watchman. Actual displacement tracked in WeakMap without save mutation; idle and attack windup no false walking. Guard adds clipped 24-unit, 120-degree strike indicator and actual swing event; timing/damage/parry rules unchanged. 13/13 isolated checks including 48 mocked sprite draw paths. Four viewport native atlas and guard wind/strike screenshots pending browser CI. No raster quality score, no elite overhaul, no new enemy AI or audio. 0.45 CI failure already addressed in 0.47; corrected CI still pending at initial check. No merge or AAA approval.

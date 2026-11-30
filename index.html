@@ -219,7 +219,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 .hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.47</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.48</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -3394,6 +3394,7 @@ function tickViolence44(dt){
   g.wind44=Math.max(0,g.wind44-step);
   if(g.wind44<=1e-6){
    g.wind44=0;g.recover44=1.15;
+   fx.push({x:g.x,y:g.y,t:.2,kind:'guardArc48',a:g.angle});
    const a=Math.atan2(hero.y-g.y,hero.x-g.x);
    if(d<=24&&seen&&Math.cos(a-g.angle)>.5&&dodgeTime<=0&&!parryImpact32(g)){
     hero.hp=Math.max(0,hero.hp-hurtAmount46(9));fx.push({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:g.angle});sound(90)
@@ -3633,6 +3634,9 @@ function palette47(role,body){
  if(role==='keeper')Object.assign(p,{mid:'#625d69',light:'#92828a',shadow:'#453e4c'});
  if(body==='leather')Object.assign(p,{mid:'#825f43',light:'#ad8961',shadow:'#513b2d'});
  if(body==='mail')Object.assign(p,{mid:'#69756e',light:'#a4b0a3',shadow:'#46534d',edge:'#c5ccbd'});
+ if(role==='scout48')Object.assign(p,{mid:'#4c5542',light:'#7a8462',shadow:'#353e32',edge:'#978a63'});
+ if(role==='bandit48')Object.assign(p,{mid:'#784a39',light:'#ae8060',shadow:'#4a352c',edge:'#b29367'});
+ if(role==='watch48')Object.assign(p,{mid:'#707d79',light:'#a4b0a6',shadow:'#414d49',edge:'#c1bfaa'});
  return p
 }
 function drawPerson47(x,y,opt){
@@ -3662,7 +3666,7 @@ function drawPerson47(x,y,opt){
  };
  if(side||back)arm(-1,false);
  // A narrow profile and asymmetric satchel give a different silhouette from front/back.
- const B=side?5:7;
+ const B=role==='scout48'?(side?4:6):role==='bandit48'?(side?6:8):side?5:7;
  P([[-B,-17],[-3,-20],[3,-20],[B,-17],[B-1,-7],[-B+1,-6]],p.ink);
  P([[-B+1,-16],[-3,-19],[3,-19],[B-1,-16],[B-2,-8],[-B+2,-7]],p.mid);
  if(body==='mail'){
@@ -3682,7 +3686,11 @@ function drawPerson47(x,y,opt){
  if(charm==='amulet'&&!back){R(0,-18,1,4,'#b09259');R(-1,-14,3,2,'#d1b47b')}
  if(side||back){R(-B-2,-9,4,6,p.ink);R(-B-1,-9,3,4,'#80684a');R(-B-1,-9,3,1,'#ba9b6d')}
  // Four directional heads: visible nose only in profile, no facial marks on the back.
- if(head==='helmet'){
+ if(head==='hood48'){
+  P([[-6,-24],[-3,-29],[0,-31],[5,-26],[6,-20],[2,-18],[-5,-20]],p.ink);
+  P([[-5,-24],[-2,-28],[0,-29],[4,-25],[4,-21],[-4,-21]],p.mid);
+  R(-2,-27,1,5,p.light);if(!back){R(-2,-23,5,4,p.skinShade);R(1,-23,1,1,p.ink)}R(-4,-20,8,2,p.shadow);
+ }else if(head==='helmet'){
   P([[-5,-26],[-3,-29],[3,-29],[5,-26],[5,-20],[-5,-20]],'#303735');
   R(-4,-27,8,5,p.metal);R(-3,-28,6,1,p.metalEdge);R(-4,-24,8,1,'#a0ada2');
   if(!back){R(-3,-22,6,4,p.skin);R(side?3:0,-24,2,5,p.metal);R(side?3:2,-22,1,1,p.ink)}else R(-3,-23,6,4,'#56635d')
@@ -3693,6 +3701,7 @@ function drawPerson47(x,y,opt){
   else R(-3,-24,6,4,p.mid)
  }
  if(!side&&!back)arm(-1,false);
+ if(role==='watch48'){P([[-9,-15],[-4,-16],[-2,-13],[-3,-6],[-6,-3],[-10,-6]],p.ink);P([[-8,-14],[-4,-15],[-3,-12],[-4,-7],[-6,-5],[-9,-7]],'#806748');R(-7,-13,2,6,'#b7a174');R(-8,-11,4,1,'#b7a174')}
  if(weapon>=0){
   const a=wind?angle-1.2:swing?angle-1.05+q*2.1:dash?angle+Math.PI:dir==='north'?-1.7:dir==='south'?.95:dir==='west'?Math.PI+.55:-.55;
   const hx=X+Math.round(Math.cos(a)*9),hy=Y-10+Math.round(Math.sin(a)*5);
@@ -3715,5 +3724,76 @@ function drawResident47(p,v){
  const s=residentState44(p),dist=s?.distance||0;
  drawPerson47(v.x,v.y,{role:p.id,angle:v.angle,moving:v.moving,distance:dist,weapon:-1})
 }
+
+/* 0.48 — Ash and iron: local hostile silhouettes, displacement-driven locomotion and guard strike feedback. */
+let gait48=new WeakMap();
+function track48(f,x,y){
+ const old=gait48.get(f)||{distance:0,angle:f.angle||0,moving:false};
+ const dx=f.x-x,dy=f.y-y,n=Math.hypot(dx,dy);
+ old.moving=n>.01&&n<12;
+ if(old.moving){old.distance=(old.distance+n)%480;old.angle=Math.atan2(dy,dx)}
+ gait48.set(f,old);return old
+}
+const startBefore48=start,tickBefore48=battleTick;
+start=function(i){gait48=new WeakMap();return startBefore48(i)};
+battleTick=function(dt){
+ const local=playing&&beginning40()&&!road36()&&hero.stage===1&&!room41();
+ const list=local?[...foes.filter(f=>f.wild40&&f.hp>0),law43()?.guard].filter(Boolean):[];
+ const before=list.map(f=>[f,f.x,f.y]);
+ const ret=tickBefore48(dt);
+ if(local&&playing)for(const [f,x,y] of before)track48(f,x,y);
+ return ret
+};
+function hostileOpt48(f,guard=false){
+ const m=gait48.get(f)||{distance:0,moving:false,angle:f.angle||0};
+ const wind=guard?f.wind44:f.wind;
+ const arc=fx.find(e=>e.kind===(guard?'guardArc48':'arc')&&!e.owner08&&Math.hypot(e.x-f.x,e.y-f.y)<2);
+ const duration=guard?.65:f.type==='scout'?.32:.48;
+ const hurt=guard?fx.some(e=>e.kind==='hit'&&Math.hypot(e.x-f.x,e.y-f.y)<4):f.flash>0;
+ const phase=wind>0?'wind':arc?'swing':hurt?'hurt':'idle';
+ const role=guard?'watch48':f.type==='scout'?'scout48':'bandit48';
+ return {role,body:guard?'mail':f.type==='scout'?null:'leather',head:guard?'helmet':f.type==='scout'?'hood48':null,weapon:guard?0:f.type==='scout'?3:0,angle:wind>0?f.angle:arc?arc.a:m.moving?m.angle:f.angle||0,moving:phase==='idle'&&m.moving,distance:m.distance,phase,progress:wind>0?clamp21(1-wind/duration):arc?clamp21(1-arc.t/.2):0}
+}
+const actorBefore48=actor;
+actor=function(x,y,col,player,entity=null){
+ if(!playing||player||!beginning40()||!entity?.wild40)return actorBefore48(x,y,col,player,entity);
+ drawPerson47(x,y,hostileOpt48(entity))
+};
+function guardReach48(x,y,a){
+ let r=0;for(let n=2;n<=24;n+=2){if(!clearLine(x,y,x+Math.cos(a)*n,y+Math.sin(a)*n))break;r=n}
+ return r
+}
+function guardSector48(f){
+ const a=f.angle,half=Math.acos(.5),q=clamp21(1-f.wind44/.65),points=[[f.x,f.y]];
+ for(let j=0;j<=16;j++){const t=a-half+2*half*j/16,r=guardReach48(f.x,f.y,t);points.push([f.x+Math.cos(t)*r,f.y+Math.sin(t)*r])}
+ g.save();try{g.globalAlpha=.12+.1*q;poly(points,'#ad6040');g.globalAlpha=.65+.25*q;
+ for(let j=1;j<points.length-1;j++)pixelLine08(...points[j],...points[j+1],q>.75?'#e4b47e':'#b78760',1);
+ }finally{g.restore()}
+}
+const drawGuardBefore48=drawGuard44;
+drawGuard44=function(f,l){
+ if(f.hp<=0)return drawGuardBefore48(f,l);
+ drawPerson47(f.x,f.y,hostileOpt48(f,true));
+ if(f.wind44>0){
+  rect(f.x-8,f.y-36,16,3,'#332e27');rect(f.x-7,f.y-35,14*clamp21(1-f.wind44/.65),1,'#e0b078')
+ }else if(l.bounty){rect(f.x-1,f.y-35,2,5,'#cfa36e');rect(f.x-1,f.y-28,2,2,'#cfa36e')}
+};
+function guardTrail48(e){
+ const t=clamp21(1-e.t/.2),half=Math.acos(.5),n=motion21()?12:5;
+ g.save();try{g.globalAlpha=1-t;for(let i=0;i<n;i++){
+  const a=e.a-half+2*half*i/(n-1),r=Math.min(guardReach48(e.x,e.y,a),20);
+  if(r<4)continue;
+  rect(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,2,1,i%3===0?'#ead7a7':'#b99c73')
+ }}finally{g.restore()}
+}
+const artBefore48=combatArt;
+combatArt=function(){
+ artBefore48();if(!villageOutside43())return;
+ const l=law43();if(!l)return;
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
+ if(l.guard.hp>0&&l.guard.wind44>0)guardSector48(l.guard);
+ for(const e of fx)if(e.kind==='guardArc48')guardTrail48(e);
+ }finally{g.restore()}
+};
 
 window.addEventListener("blur",()=>{keys={}});home();requestAnimationFrame(frame);</script></html>
