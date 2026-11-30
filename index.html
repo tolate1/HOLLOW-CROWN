@@ -644,7 +644,8 @@ building=function(h){
  g.save();
  try{
   if(mirror){g.translate(2*h.x+h.w,0);g.scale(-1,1)}
-  if(!h.precinct17){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.translate(cx,cy);g.scale(.86,.92);g.translate(-cx,-cy)}
+  const stage=playing?hero.stage:3;
+  if(stage>=2&&!h.precinct17){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.translate(cx,cy);g.scale(.86,.92);g.translate(-cx,-cy)}
   building17b(h);if(h.facade18&&!h.precinct17)facade18(h)
  }finally{g.restore()}
 };
