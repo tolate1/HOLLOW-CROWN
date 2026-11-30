@@ -18,3 +18,10 @@ Use exact candidate SHA, matched desktop/mobile frames, actual Component Lab pre
 
 ## D018-stabilization
 Painted access courts must extend beyond collision and navigation padding. Atlas backing must include suburbs and measured transparent geometry. Independent QA failures must be reported without masking later suite outcomes.
+
+# 0.19 — Chronicle & Forge / unified development loop
+Baseline 9171043d4a50ffea0a2b99d2c84454deec245837; CI 46394925862 passed all 17 suites, real-origin runtime 67.78 s, p50 16.7 ms, p95 33.4 ms, audio peak -9.3 dB. User has replaced separate reviewer handoff with self-audit and correction loops. No AAA approval inferred from CI.
+- Rebuilt main navigation, chronicle slots, profile, settings, equipment and forge screens with a shared warm ink/brass style, custom SVG iconography, consistent hierarchy, responsive targets and scroll behavior. Battle canvas, stats, art and geometry unchanged.
+- Three optional permanent gold investments: damage +1 per rank, dodge cooldown -0.2 s per rank, on-kill healing +2 per rank. Three ranks each, escalating costs, stage gates, purchase guard, legacy save defaults and persisted state. No unpurchased combat behavior change. Balance is provisional, not playtested.
+- progression19.py exercises four viewports, real HTTP save/reload, settings, purchases, cap, insufficient funds, actual combat effects, back navigation and screenshots. Existing regression suites retained.
+- Next: inspect actual UI captures, correct visual and functional failures; then character silhouettes, animation, impact effects, atmosphere and combat HUD. Full self-benchmark must distinguish measured results, code-only review, and N/A; no issue closure or merge until verified.

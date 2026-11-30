@@ -65,3 +65,10 @@ Next: independent review of exact 0.18 SHA and Actions artifact. If art score re
 - Atlas frames all houses and walls, including suburbs, with padded backing and state restoration in finally. Transparent geometry bounds and individual desktop/mobile captures added.
 - Outer dispatcher role and visible raster checks for 45 city buildings. Campaign preserves actual stage transitions; active stage IV reload; controlled one-enemy fixtures remain.
 - CI runs all independent suites and reports each failure; runtime and media evidence can still run after a regression failure. Failures remain blocking. No AAA approval or merge.
+
+# 0.19 — Chronicle & Forge / unified development loop
+Baseline 9171043d4a50ffea0a2b99d2c84454deec245837; CI 46394925862 passed all 17 suites, real-origin runtime 67.78 s, p50 16.7 ms, p95 33.4 ms, audio peak -9.3 dB. User has replaced separate reviewer handoff with self-audit and correction loops. No AAA approval inferred from CI.
+- Rebuilt main navigation, chronicle slots, profile, settings, equipment and forge screens with a shared warm ink/brass style, custom SVG iconography, consistent hierarchy, responsive targets and scroll behavior. Battle canvas, stats, art and geometry unchanged.
+- Three optional permanent gold investments: damage +1 per rank, dodge cooldown -0.2 s per rank, on-kill healing +2 per rank. Three ranks each, escalating costs, stage gates, purchase guard, legacy save defaults and persisted state. No unpurchased combat behavior change. Balance is provisional, not playtested.
+- progression19.py exercises four viewports, real HTTP save/reload, settings, purchases, cap, insufficient funds, actual combat effects, back navigation and screenshots. Existing regression suites retained.
+- Next: inspect actual UI captures, correct visual and functional failures; then character silhouettes, animation, impact effects, atmosphere and combat HUD. Full self-benchmark must distinguish measured results, code-only review, and N/A; no issue closure or merge until verified.
