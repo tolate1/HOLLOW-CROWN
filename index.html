@@ -656,15 +656,15 @@ building=function(h){
 actor=function(x,y,col,player,entity=null){
  const t=playing?hero.stage:3;
  if(t<2)return actor17b(x,y,col,player,entity);
- g.save();g.translate(x,y);g.scale(.9,.92);actor17b(0,0,col,player,entity);
+ g.save();g.translate(x,y);g.scale(.9,.92);g.translate(-x,-y);actor17b(x,y,col,player,entity);
  if(player){
-  rect(-5,-7,10,4,'#aeb7a7');rect(-3,-6,6,2,'#68796e');rect(-7,-8,3,8,'#743d35');rect(5,-11,2,12,'#e1d7b8');
+  rect(x-5,y-7,10,4,'#aeb7a7');rect(x-3,y-6,6,2,'#68796e');rect(x-7,y-8,3,8,'#743d35');rect(x+5,y-11,2,12,'#e1d7b8');
  }else if(col==='#71818c'){
-  rect(-5,-16,10,3,'#c0c6bd');rect(-3,-18,6,2,'#d9d7c7');rect(-7,-5,3,7,'#8e9b91');
+  rect(x-5,y-16,10,3,'#c0c6bd');rect(x-3,y-18,6,2,'#d9d7c7');rect(x-7,y-5,3,7,'#8e9b91');
  }else if(col==='#60794b'){
-  rect(-5,-15,10,3,'#3f5d3d');rect(-3,-17,6,2,'#6e8d4f');rect(4,-8,3,6,'#c2a36d');
+  rect(x-5,y-15,10,3,'#3f5d3d');rect(x-3,y-17,6,2,'#6e8d4f');rect(x+4,y-8,3,6,'#c2a36d');
  }else{
-  rect(-5,-9,10,2,'#c4a47b');rect(-3,-5,6,2,'#d3c3a0');
+  rect(x-5,y-9,10,2,'#c4a47b');rect(x-3,y-5,6,2,'#d3c3a0');
  }
  g.restore();
 };
