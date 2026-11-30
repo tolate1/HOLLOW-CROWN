@@ -42,7 +42,7 @@ function paving26(t,p){
  }
 }
 drawPlaza18=function(t,p){if(t<2||!civicPalette26[t])return basePlaza26(t,p);paving26(t,p)};
-const gutters26=new Map();
+const gutters26=new Map(),gutterLayers26=new Map();
 function gutterPlan26(t){
  if(gutters26.has(t))return gutters26.get(t);
  const result=[];
@@ -63,10 +63,12 @@ function gutterPlan26(t){
 roads=function(n,ox,oy){
  baseRoads26(n,ox,oy);if(n<2)return;
  const t=Math.min(4,n),s=civicPalette26[t];
- for(const p of gutterPlan26(t)){if(p.x+ox<-8||p.x+ox>W+8||p.y+oy<-8||p.y+oy>H+8)continue;
-  line26(p.x-3*p.dx,p.y-3*p.dy,p.x+3*p.dx,p.y+3*p.dy,s.shadow,2);
-  line26(p.x-3*p.dx,p.y-3*p.dy-1,p.x+2*p.dx,p.y+2*p.dy-1,s.mid,1);
- }
+ let layer=gutterLayers26.get(t);
+ if(!layer){layer=document.createElement('canvas');layer.width=500;layer.height=350;const ctx=layer.getContext('2d');
+  const mark=(x,y,dx,dy,col,w)=>{ctx.fillStyle=col;for(let k=-3;k<=3;k++)ctx.fillRect(Math.round(x+dx*k)+8,Math.round(y+dy*k)+8,w,w)};
+  for(const p of gutterPlan26(t)){mark(p.x,p.y,p.dx,p.dy,s.shadow,2);mark(p.x,p.y-1,p.dx,p.dy,s.mid,1)}
+  gutterLayers26.set(t,layer);
+ }g.drawImage(layer,-8,-8);
 };
 function frontage26(h,t){
  const {x,y,w,h:z}=h,s=civicPalette26[t],b=y+z;
@@ -108,7 +110,7 @@ function marshal26(x,y,f){
  const r=(a,b,w,h,col)=>rect(X+(flip>0?a:-a-w+1),Y+b,w,h,col);
  const sh=(pts,col)=>poly(pts.map(([u,v])=>[X+u*flip,Y+v]),col);
  g.save();try{
-  g.globalAlpha*=.45;poly([[x-15,y+1],[x+12,y+1],[x+22,y+8],[x-10,y+9]],'#1b211b');g.globalAlpha*=1/.45;
+  g.save();g.globalAlpha*=.45;poly([[x-15,y+1],[x+12,y+1],[x+22,y+8],[x-10,y+9]],'#1b211b');g.restore();
   // Ragged half-cloak and long tabard, silhouette wider at shoulders than feet.
   sh([[-14,-29],[-8,-32],[-4,-13],[-6,3],[-12+gait,7],[-15+gait,3],[-19+gait,7],[-17,-9]],ink);
   sh([[-13,-27],[-8,-29],[-6,-10],[-8+gait,3],[-12+gait,4],[-15+gait,1],[-15,-11]],cloth);

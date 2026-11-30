@@ -44,6 +44,8 @@ with sync_playwright() as pw:
     im=img(q);bb=im.getchannel('A').getbbox();check(f'boss {hp} {angle} {phase}: valid bounds',bb is not None and bb[0]>15 and bb[1]>15 and bb[2]<145 and bb[3]<100)
     crop=im.crop((15,15,145,100));hashes.append(hashlib.sha256(crop.tobytes()).hexdigest());crop.save(out/f'boss_{hp}_{len(hashes)}.png')
  check('24 phase/direction/health rasters distinct',len(set(hashes))==24)
+ check('distinct locked thrust vs sweep pose',q.evaluate('''()=>{let f=elite23({x:80,y:80},"marshal",4);f.eState23="wind";f.eTimer23=.25;f.eMode23="sweep";g.clearRect(0,0,W,H);marshal26(80,80,f);let a=c.toDataURL();f.eMode23="thrust";g.clearRect(0,0,W,H);marshal26(80,80,f);return a!==c.toDataURL()}'''))
+ check('gutter cache bounded to three layers',q.evaluate('gutterLayers26.size<=3'))
  q.close();b.close()
 check('no JS errors',not errors)
 (out/'report.json').write_text(json.dumps({'checks':checks,'pairs':pairs,'errors':errors},indent=2));print('review26',len(checks),'passed')
