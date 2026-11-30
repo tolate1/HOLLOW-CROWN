@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  check('owned switching free',q.evaluate('hero.gold===140&&oath24()==="iron"'))
  q.get_by_role('button',name='Вернуться в бой').click()
  check('stale purchase guard',q.evaluate('selectOath24("way")===false&&oath24()==="iron"'))
- q.evaluate('''window.setup24=(id)=>{hero.stage=1;hero.x=70;hero.y=145;hero.hp=70;hero.weapon=0;hero.talent=0;hero.oaths24={owned:[id],active:id};foes=[{x:91,y:145,hp:30,max:30,cd:9,type:'guard'}];drops=[];fx=[];cool=0;attackWind=0;dodgeTime=0;dodgeCD=0;facing=0;resetOath24()}''')
+ q.evaluate('''window.setup24=(id)=>{hero.stage=1;hero.x=70;hero.y=145;hero.hp=70;hero.weapon=0;hero.talent=0;hero.oaths24={owned:[id],active:id};foes=[{x:91,y:145,hp:30,max:30,cd:9,type:'guard'}];drops=[];fx=[];cool=0;attackWind=0;dodgeTime=0;dodgeCD=0;facing=0;resetOath24()};void 0''')
  q.evaluate('setup24("iron");dodgeTime=.18;combatStep(.02)')
  check('empty dodge not charged',q.evaluate('!chargeState24.iron'))
  q.evaluate('foes[0].wind=.01;foes[0].angle=Math.PI;dodgeTime=.18;combatStep(.02)')

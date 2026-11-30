@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  check('stage I exact spawn compatibility',q.evaluate('JSON.stringify(spawnStage(1))===JSON.stringify(spawnBefore23(1))'))
  for t,n in [(2,1),(3,2),(4,3),(7,3)]:
   check(f'tier {t} authored encounter mix and unchanged count',q.evaluate(f'spawnStage({t}).filter(f=>f.elite23).length==={n}&&spawnStage({t}).length===spawnBefore23({t}).length'))
- q.evaluate('''window.setup23=(kind)=>{hero.stage=4;hero.hp=100;hero.weapon=0;hero.talent=0;let pos=[[214,145],[190,145],[100,140],[214,160],[214,200]].find(([x,y])=>!blocked(x,y)&&!blocked(x+20,y)&&clearLine(x,y,x+20,y));if(!pos)throw Error('no lane');let [x,y]=pos;hero.x=x;hero.y=y;foes=[elite23({x:x+20,y},kind,4)];drops=[];fx=[];attackWind=0;cool=0;dodgeTime=0;dodgeCD=0;return foes[0]}''')
+ q.evaluate('''window.setup23=(kind)=>{hero.stage=4;hero.hp=100;hero.weapon=0;hero.talent=0;let pos=[[214,145],[190,145],[100,140],[214,160],[214,200]].find(([x,y])=>!blocked(x,y)&&!blocked(x+20,y)&&clearLine(x,y,x+20,y));if(!pos)throw Error('no lane');let [x,y]=pos;hero.x=x;hero.y=y;foes=[elite23({x:x+20,y},kind,4)];drops=[];fx=[];attackWind=0;cool=0;dodgeTime=0;dodgeCD=0;return foes[0]};void 0''')
  for kind in ['sentinel','raider','marshal']:
   q.evaluate('(k)=>setup23(k)',kind);q.evaluate('combatStep(.01);scene();combatArt();updateHUD()')
   check(kind+' wind locks and causes no instant damage',q.evaluate('foes[0].eState23==="wind"&&hero.hp===100'))

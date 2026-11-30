@@ -108,3 +108,6 @@ Opt-in RPG builds, one active oath; unlocks saved per chronicle, free switching 
 
 ## 0.24 self-correction
 Moved Iron trigger to exact ordinary and elite enemy impact branches, after player swing resolution; wall occlusion and dead attackers cannot award charges. Added wall and multi-target one-time bonus tests. Sanitized corrupt ownership arrays. 0.23 deterministic CI failed; exact failure logs pending retrieval. No visual or gameplay approval of either version.
+
+## 0.23 failure root cause and repair
+CI 46402329281: 21/22 suites passed, review23 failed at Playwright evaluate of arrow-function assignment (Playwright auto-called setup23 without a kind). Runtime and media steps passed. Fixed fixture registration using a non-function result (`;void 0`) for both review23 and review24; preserved all assertions. No claim of pass until next CI. This is a test harness error, not evidence that all gameplay paths work.
