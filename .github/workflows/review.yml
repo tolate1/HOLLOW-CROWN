@@ -29,13 +29,13 @@ jobs:
         run: |
           git rev-parse HEAD | tee ci_logs/commit.txt
           git hash-object index.html base18.html | tee ci_logs/blobs.txt
-          python build21.py
+          python build22.py
           git diff --exit-code -- index.html
       - name: Deterministic regressions and matched visual fixtures
         run: |
           set -o pipefail
           failed=0
-          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py semantic17.py review18.py semantic18.py campaign18.py progression19.py review20.py review21.py; do
+          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py semantic17.py review18.py semantic18.py campaign18.py progression19.py review20.py review21.py review22.py; do
             if python -u "$test" 2>&1 | tee "ci_logs/${test}.log"; then
               echo "PASS $test" | tee -a ci_logs/suite-summary.txt
             else
@@ -71,6 +71,7 @@ jobs:
             review19/
             review20/
             review21/
+            review22/
             index.html
             qa18/
             runtime_evidence16/
