@@ -38,3 +38,11 @@
 @media(max-width:340px){#controls{gap:5px}#controls .actions{width:142px;gap:4px}#controls .actions button{font-size:9px}#controls .actions .strike{font-size:13px}#hud .hc22-gold{font-size:10px}}
 @media(max-height:450px) and (min-width:500px){#hud #stats{width:270px;padding:7px 9px}#hud .hc22-healthlabel,#hud .hc22-goal{margin-top:5px}#controls .actions{width:168px}#controls .pad{grid-template-columns:repeat(3,44px)}}
 @media(prefers-reduced-motion:reduce){#hud *,#controls *{transition:none!important;animation:none!important}}
+
+/* pass 2: distinguish available, winding, cooling without dimming the icon into the scene */
+#controls .actions .strike[aria-disabled="true"]:not(.hc22-wind){background:linear-gradient(#514b3b,#34382b);color:#cfc1a2;border-color:#928060}
+#controls .actions .strike[aria-disabled="true"]:not(.hc22-wind) svg{color:#b8aa90}
+#controls .actions .strike.hc22-wind .hc22-charge{background:#efd3a0}
+#controls .actions button:disabled .hc22-charge{background:#a8986e}
+#hud .hc22-critical .hc22-health i{background:linear-gradient(#e07c63,#a6483b)}
+#hud #stats .hc22-region b{overflow-wrap:anywhere}

@@ -53,14 +53,16 @@ updateHUD=function(){
  text22(n.objective,alive?'Осталось врагов':remaining?'Соберите добычу':'Область очищена');
  text22(n.count,alive?alive+' / '+total:remaining?remaining:'✓');
  meter22(n.progress,total?(total-alive)/total*100:100);
- const ready=dodgeCD<=0,span=evade.querySelector('span');
+ const ready=dodgeCD<=0&&attackWind<=0,span=evade.querySelector('span');
  if(evade.disabled===ready)evade.disabled=!ready;
- text22(span,ready?'Уклонение':Math.max(0,dodgeCD).toFixed(1)+' с');
- attr22(evade,'aria-label',ready?'Уклонение':'Уклонение, восстановление '+Math.max(0,dodgeCD).toFixed(1)+' секунды');
+ text22(span,ready?'Уклонение':dodgeCD>0?Math.max(0,dodgeCD).toFixed(1)+' с':'Замах');
+ attr22(evade,'aria-label',ready?'Уклонение':dodgeCD>0?'Уклонение, восстановление '+Math.max(0,dodgeCD).toFixed(1)+' секунды':'Уклонение недоступно во время замаха');
  const maxDodge=1.6-.2*rank19('stride');
- charge22(evade,ready?1:1-dodgeCD/Math.max(.8,maxDodge));
- charge22(strike,attackWind>0?0:cool>0?1-cool/.38:1);
+ charge22(evade,ready?1:attackWind>0?0:1-dodgeCD/Math.max(.8,maxDodge));
+ const maxAttack=[.46,.53,.67][hero.weapon]||.46;
+ charge22(strike,attackWind>0||dodgeTime>0?0:cool>0?1-cool/maxAttack:1);
  strike.classList.toggle('hc22-wind',attackWind>0);
+ attr22(strike,'aria-disabled',attackWind>0||cool>0||dodgeTime>0);
 };
 const invBefore22=inventory19;
 function weaponIcon22(i){
