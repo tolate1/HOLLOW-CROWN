@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "tier 2 has 19 physical buildings",
+    "tier 2 no overlapping footprints",
+    "tier 2 suburb fronts accessible",
+    "tier 2 suburb apron paved",
+    "tier 3 has 23 physical buildings",
+    "tier 3 no overlapping footprints",
+    "tier 3 suburb fronts accessible",
+    "tier 3 suburb apron paved",
+    "tier 4 has 25 physical buildings",
+    "tier 4 no overlapping footprints",
+    "tier 4 suburb fronts accessible",
+    "tier 4 suburb apron paved",
+    "suburb lab shared renderer",
+    "no JS errors"
+  ],
+  "errors": []
+}

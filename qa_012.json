@@ -1,0 +1,46 @@
+{
+  "version": "0.12",
+  "baseline": "41fd656b4c8fabb0bf282b2a01629e4a0bb2d763",
+  "assertions": 106,
+  "errors": [],
+  "suites": [
+    [
+      "test.py",
+      26
+    ],
+    [
+      "test_city.py",
+      21
+    ],
+    [
+      "test_actors.py",
+      13
+    ],
+    [
+      "test_feel.py",
+      13
+    ],
+    [
+      "test_living.py",
+      11
+    ],
+    [
+      "test_landmarks.py",
+      7
+    ],
+    [
+      "compare.py",
+      1
+    ],
+    [
+      "test_density.py",
+      14
+    ]
+  ],
+  "paired_combat_snapshots": 120,
+  "limitations": [
+    "Mock storage",
+    "Physical device performance not measured",
+    "Static visual audit only"
+  ]
+}
