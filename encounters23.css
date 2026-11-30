@@ -1,0 +1,8 @@
+
+#hud .hc23-elite{margin-top:8px;padding-top:6px;border-top:1px solid #a88d5c50}
+#hud .hc23-elite[hidden]{display:none}
+#hud .hc23-elite>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center;font:600 11px/1.2 system-ui;color:#dfc28e}
+#hud .hc23-elite small{font:500 10px system-ui;color:#c4b39a}
+#hud .hc23-bar{height:5px;background:#111611;border:1px solid #967d5840;margin-top:4px;overflow:hidden}
+#hud .hc23-bar i{display:block;height:100%;background:#b87e51}
+#hud .hc23-open small{color:#c4d6a6}#hud .hc23-open .hc23-bar i{background:#9eb888}
