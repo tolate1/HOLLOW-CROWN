@@ -17,3 +17,6 @@
 
 ## Acceptance gates
 New save starts empty; find an item via exploration; travel freely without kill count; backtracking preserves local changes; save/reload preserves state. Later gates: enter actual interiors, neutral NPC daily behavior, witnessed crime response, independent streaming performance, long unassisted playthrough. Keep legacy campaign available until migration is tested. Main/PR approval unchanged.
+
+
+Master sequence and quality gates: [MASTER_ROADMAP.md](MASTER_ROADMAP.md).

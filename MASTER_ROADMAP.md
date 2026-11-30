@@ -1,0 +1,39 @@
+# HOLLOW CROWN — Master Roadmap / AAA quality gates
+
+Baseline 0.35. Direction: open-world medieval pixel-art RPG, not combat arenas. Scores below are source/prior-art estimates, not current screenshot certification. 8/10 is a per-component target; technical pass is not aesthetic approval.
+
+## Audit
+World 2/10 (four linked regions); exploration 2 (one cache); NPC life 0.5 (no neutral simulation); interiors 0; RPG progression 3; combat 5; enemy AI 4.5; character art 4.5; animation 4; architecture 6.5; nature 4.5; light/atmosphere 5; VFX 4.5; UI 5; audio N/A; world persistence 3.5; content 3. No AAA pass.
+
+## Ordered work packages (dependencies first, do not jump to cosmetic passes)
+| Order | Priority | Package | Acceptance gate |
+|---|---|---|---|
+| 01 | P0 | Spatial model, stable node/chunk IDs, coordinate transforms, deterministic terrain | Real connected routes; no unreachable transitions; repeatable seed; old save safe |
+| 02 | P0 | Streaming, camera, collision, spatial index, bounded caches | Large traversal with bounded memory; desktop/mobile/WebKit frame timings; no visible seams |
+| 03 | P0 | First 15 minutes: unarmed start, discovery, interaction, onboarding | Unassisted new-player run obtains gear without compulsory killing |
+| 04 | P0 | Actual interiors, doors, rooms, furnishings, containers | Enter/exit multiple houses; unique IDs; persistent opened loot; no overlap or duplicate loot |
+| 05 | P0 | Neutral inhabitants, jobs, daily routines, pathing | NPCs move/work/rest, interact, avoid walls; player can explore without automatic hostility |
+| 06 | P0 | World response: witnesses, crime, local alarm, guard pursuit, factions | Observable causes; escape/de-escalate; persistent consequences; no omniscient NPCs |
+| 07 | P0 | Robust save schema, migration, corruption/rollback tests, state budgets | Reload every location type; no duplicated loot/characters or progress loss |
+| 08 | P1 | Inventory, equipment slots, armor, weapon classes, item rarity, loot economy | Equipment visibly changes player; meaningful tradeoffs, no free power from menu |
+| 09 | P1 | Character art and locomotion: silhouette, directional walk/run, idle, transitions | Matched sprite sheets and live motion; no sliding; clear at phone resolution |
+| 10 | P1 | Combat: input buffer, windup/recovery, impact, stamina if justified, weapon identity | Distinct moves, meaningful timing, collision and balance checks, controller/touch parity |
+| 11 | P1 | Enemy variety, patrols, squad coordination, elites and bosses | Distinct counterplay; readable attacks; avoid simultaneous unavoidable hits |
+| 12 | P1 | Trade, merchants, blacksmiths, shops, resource and gold sinks | Buy/sell with inventory, stock, prices and save integrity; measured economy |
+| 13 | P1 | Skills, attributes, build variety, growth from nobody to regional threat | At least 3 viable playstyles, progression curves from actual sessions |
+| 14 | P1 | World map, landmarks, discovery log, fast travel only when earned | Navigation without HUD spam; clear visited and unknown regions |
+| 15 | P1 | Biomes, terrain, water, bridges, forests, ruins, roads, settlements | Authored identity and useful exploration, no cosmetic copy-paste |
+| 16 | P1 | Quests/events, branching outcomes, inhabitants' stories | Multiple noncombat solutions and consequences; quest state persists |
+| 17 | P1 | Settlements and kingdom-scale escalation, sieges, reputation | Reactive escalation, political geography; meaningful world state changes |
+| 18 | P1 | Architectural composition, interior art, materials, prop grammar | Full-scene matched reference comparison, depth and silhouette coherence |
+| 19 | P1 | Atmosphere, weather/daylight, layered lighting, shadows | Consistent legibility in every condition; no flat/overbright scene |
+| 20 | P1 | VFX and audio, spatial cues, mix, music/ambience | Real recording, no clipping, readable timing; reduced-motion option |
+| 21 | P1 | Premium UI, contextual controls, accessibility, touch/keyboard | 44px targets, safe areas, no overlap, readable typography, low HUD burden |
+| 22 | P2 | Content expansion and balancing | Scale only after complete vertical slice; distinct regions/quests, not empty land |
+| 23 | P2 | Optimization and release QA | Long real unassisted playthroughs, actual device matrix, measured p95 frame time, no blockers |
+
+## Quality process
+Every package: inspect exact HEAD; implement meaningful vertical slice; run unit/logic + actual browser fixtures; compare full gameplay captures against previous version and the original art target at equal scale; document failures and limits; no visual scores without actual images, no animation scores without motion. Freeze only after regression and evidence. A green CI does not imply AAA. Do not merge development without approval. Preserve old campaign during migration. Target minimum 8/10 in each major component, not average.
+
+## 0.36 progress
+Package 01 first slice: three deterministic traversable wilderness links between four settlement nodes, with stable IDs, bounded local tile cache, collision trees, route signage, actual travel and backtracking state. Still discrete maps, not seamless chunk streaming or huge content; next spatial/streaming slice then complete exploration vertical slice. No claim that package 01 is finished.
