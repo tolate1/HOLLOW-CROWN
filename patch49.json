@@ -1,0 +1,30 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.48",
+    "HOLLOW CROWN · DEVELOPMENT 0.49"
+  ],
+  [
+    "attackFacing=facing;attackWind=.13;cool=[.46,.53,.67][hero.weapon]||.46;sound(190)",
+    "attackFacing=facing;const spec=weapon49();attackWind=spec.wind;cool=spec.cool;sound(190)"
+  ],
+  [
+    "let reach=[29,33,38][hero.weapon]||29;for(let f of foes){let dx=f.x-hero.x,dy=f.y-hero.y,ang=Math.atan2(dy,dx)-attackFacing;if(f.hp>0&&Math.hypot(dx,dy)<=reach&&Math.cos(ang)>.25&&clearLine(hero.x,hero.y,f.x,f.y))",
+    "const spec=weapon49();for(let f of foes){if(f.hp>0&&hitGeometry49(hero.x,hero.y,attackFacing,f.x,f.y,spec))"
+  ],
+  [
+    "const reach=weapon===-1?14:([29,33,38][weapon]||29),cone=weapon===-1?.5:.25;\n const valid=ts.filter(t=>Math.hypot(t.v.x-hero.x,t.v.y-hero.y)<=reach&&Math.cos(Math.atan2(t.v.y-hero.y,t.v.x-hero.x)-a)>cone&&clearLine(hero.x,hero.y,t.v.x,t.v.y))",
+    "const spec=weapon49(weapon);\n const valid=ts.filter(t=>hitGeometry49(hero.x,hero.y,a,t.v.x,t.v.y,spec))"
+  ],
+  [
+    "phase='wind';p=1-attackWind/.13",
+    "phase='wind';p=1-attackWind/weapon49().wind"
+  ],
+  [
+    "const own=e.owner08==='hero',life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):25;",
+    "const own=e.owner08==='hero';if(own&&beginning40())continue;const life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):25;"
+  ],
+  [
+    "' · дальность '+[29,33,38][i]+'</p>",
+    "' · дальность '+weapon49(i).reach+(beginning40()?weaponInfo49(i):'')+'</p>"
+  ]
+]

@@ -219,7 +219,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 .hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.48</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.49</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -249,8 +249,8 @@ function clearLine(x,y,tx,ty){let d=Math.hypot(tx-x,ty-y),steps=Math.ceil(d/4);f
 function safeSpawn(u){if(!blocked(u.x,u.y))return;let x=u.x,y=u.y;for(let r=8;r<=160;r+=8)for(let k=0;k<16;k++){let a=k*Math.PI/8,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!blocked(xx,yy)){u.x=xx;u.y=yy;return}}u.x=35;u.y=145}
 const oldSpawn=spawnStage;spawnStage=function(n){return oldSpawn(n).map((f,i)=>({...f,max:f.type==='knight'?f.max+2:f.max,hp:f.type==='knight'?f.hp+2:f.hp,wind:0,angle:0,routeWait:i*.025}))};
 function damageFoe(f,damage){if(f.hp<=0)return;f.hp=Math.max(0,f.hp-damage);fx.push({x:f.x,y:f.y,t:.38,kind:'hit',angle:attackFacing,weapon:hero.weapon});f.flash=.12;if(f.hp)return;fx.push({x:f.x,y:f.y,t:.5,kind:'fall',angle:attackFacing,weapon:hero.weapon,type:f.type});hero.kills++;hero.xp+=10;let next=1+Math.floor(hero.xp/30);if(next>hero.level){hero.hp=Math.min(100,hero.hp+12);hero.talent=(hero.talent||0)+1;sound(660)}hero.level=next;drops.push({x:f.x,y:f.y,gold:12+hero.stage*3,item:hero.kills%7===0?2:hero.kills%3===0?1:null});sound(390)}
-attack=function(){if(!playing||cool>0||dodgeTime>0)return;let target=foes.filter(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<38&&clearLine(hero.x,hero.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];if(target)facing=Math.atan2(target.y-hero.y,target.x-hero.x);attackFacing=facing;attackWind=.13;cool=[.46,.53,.67][hero.weapon]||.46;sound(190)};
-function swing(){fx.push({x:hero.x,y:hero.y,t:.24,kind:'arc',a:attackFacing,owner08:'hero',weapon08:hero.weapon});let reach=[29,33,38][hero.weapon]||29;for(let f of foes){let dx=f.x-hero.x,dy=f.y-hero.y,ang=Math.atan2(dy,dx)-attackFacing;if(f.hp>0&&Math.hypot(dx,dy)<=reach&&Math.cos(ang)>.25&&clearLine(hero.x,hero.y,f.x,f.y))damageFoe(f,items[hero.weapon].power+(hero.talent||0))}sound(125+hero.weapon);save()}
+attack=function(){if(!playing||cool>0||dodgeTime>0)return;let target=foes.filter(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<38&&clearLine(hero.x,hero.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];if(target)facing=Math.atan2(target.y-hero.y,target.x-hero.x);attackFacing=facing;const spec=weapon49();attackWind=spec.wind;cool=spec.cool;sound(190)};
+function swing(){fx.push({x:hero.x,y:hero.y,t:.24,kind:'arc',a:attackFacing,owner08:'hero',weapon08:hero.weapon});const spec=weapon49();for(let f of foes){if(f.hp>0&&hitGeometry49(hero.x,hero.y,attackFacing,f.x,f.y,spec))damageFoe(f,items[hero.weapon].power+(hero.talent||0))}sound(125+hero.weapon);save()}
 function dodge(){if(!playing||dodgeCD>0||attackWind>0)return;dodgeCD=1.6;dodgeTime=.18;fx.push({x:hero.x,y:hero.y,t:.28,kind:'dust',angle:facing+Math.PI});sound(310)}
 function combatStep(dt){if(attackWind>0&&(attackWind-=dt)<=0){attackWind=0;swing()}dodgeCD=Math.max(0,dodgeCD-dt);let evading=dodgeTime>0;dodgeTime=Math.max(0,dodgeTime-dt);cool=Math.max(0,cool-dt);for(let f of foes){if(f.hp<=0)continue;f.flash=Math.max(0,(f.flash||0)-dt);f.cd=Math.max(0,(f.cd||0)-dt);let dx=hero.x-f.x,dy=hero.y-f.y,d=Math.hypot(dx,dy);if(f.wind>0){f.wind=Math.max(0,f.wind-dt);if(f.wind===0){if(evading&&d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&clearLine(f.x,f.y,hero.x,hero.y))ironTrigger24();if(d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&!evading&&clearLine(f.x,f.y,hero.x,hero.y)&&!parryImpact32(f)){hero.hp=Math.max(0,hero.hp-hurtAmount46(f.type==='knight'?12:f.type==='scout'?4:7));fx.push({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:f.angle});sound(90)}fx.push({x:f.x,y:f.y,t:.2,kind:'arc',a:f.angle});f.cd=f.type==='scout'?.85:1.35}continue}if(d<20&&f.cd===0&&clearLine(f.x,f.y,hero.x,hero.y)){f.wind=f.type==='knight'?.62:f.type==='scout'?.32:.48;f.angle=Math.atan2(dy,dx);continue}if(d<180&&d>14){let speed=f.type==='scout'?34:f.type==='knight'?15:23,tx=hero.x,ty=hero.y;if(!clearLine(f.x,f.y,tx,ty)){f.routeWait=(f.routeWait||0)-dt;if(f.routeWait<=0){f.route=pathTo(f.x,f.y,tx,ty,hero.stage);f.routeWait=.5}if(f.route?.length){while(f.route.length>1&&Math.hypot(f.x-f.route[0].x,f.y-f.route[0].y)<3)f.route.shift();tx=f.route[0].x;ty=f.route[0].y}else continue}let vx=tx-f.x,vy=ty-f.y,len=Math.hypot(vx,vy)||1;moveUnit(f,vx/len*speed*dt,vy/len*speed*dt)}}}
 function combatArt(){if(!playing)return;let ox=W/2-hero.x,oy=H/2-hero.y;g.save();g.translate(Math.round(ox),Math.round(oy));for(let f of foes){if(f.hp<=0||!f.wind)continue;let a=f.angle;g.fillStyle='rgba(151,57,38,.22)';g.beginPath();g.moveTo(f.x,f.y);g.arc(f.x,f.y,25,a-.9,a+.9);g.closePath();g.fill();g.strokeStyle='#b46146';g.lineWidth=1;g.stroke();rect(f.x-5,f.y-34,10,2,'#48372d');rect(f.x-5,f.y-34,10*(1-f.wind/(f.type==='knight'?.62:f.type==='scout'?.32:.48)),2,'#f1ba70')}for(let f of fx){if(f.kind==='arc'){let p=1-f.t/(f.owner08==='hero'?.24:.2),r=f.owner08==='hero'?([29,33,38][f.weapon08]||29):23;let n=settings.motion?17:8;for(let j=0;j<n;j++){let a=f.a-1.05+2.1*j/(n-1),k=j/(n-1);if(settings.motion&&k>Math.min(1,p*2+.2))continue;let rr=r-3+Math.sin(k*Math.PI)*3;rect(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr,2,1,j%3?'#e1c98b':'#f8f2d5');if(settings.motion&&p<.65&&j%3===0)rect(f.x+Math.cos(a)*(rr-2),f.y+Math.sin(a)*(rr-2),1,1,f.weapon08===2?'#b8a5cc':'#b9a97f')}}}if(layout(hero.stage).some(b=>hero.x>=b.x-5&&hero.x<=b.x+b.w+13&&hero.y>=b.y-36&&hero.y<b.y+5)){actor(hero.x,hero.y,'#404b55',true)}g.restore()}
@@ -980,7 +980,7 @@ function inventory19(tab='gear'){
  if(tab==='forge'){
   content+='<p class="hc19-intro">Вкладывайте добычу в постоянные улучшения этой хроники.</p>'+forge19.map(d=>{const q=quote19(d.id);return '<article class="hc19-upgrade"><div class="hc19-itemhead"><div class="hc19-emblem">'+icon19(d.icon)+'</div><div><h3>'+d.name+'</h3><div class="hc19-ranks" aria-label="Ранг '+q.rank+' из 3">'+[1,2,3].map(n=>'<i class="'+(n<=q.rank?'on':'')+'"></i>').join('')+'</div></div></div><p>'+d.description+'</p><button class="hc19-purchase" '+(q.ok?'':'disabled')+' onclick="purchase19(\''+d.id+'\')"><span>'+q.reason+'</span>'+(q.rank<d.max?'<b>'+q.cost+' мон.</b>':'')+'</button></article>'}).join('');
  }else{
-  content+='<div class="hc19-metrics hc19-gearstats"><div><small>Урон</small><b>'+damage+'</b></div><div><small>Уклонение</small><b>'+(1.6-.2*rank19('stride')).toFixed(1)+' с</b></div><div><small>Лечение за победу</small><b>'+2*rank19('vow')+'</b></div></div>'+hero.bag.filter(i=>items[i]).map(i=>'<article class="hc19-weapon"><div class="hc19-emblem" style="color:'+items[i].color+'">'+icon19('sword')+'</div><div><h3>'+items[i].name+'</h3><p>Урон '+(items[i].power+(hero.talent||0)+rank)+' · дальность '+[29,33,38][i]+'</p></div><button class="hc19-secondary" '+(hero.weapon===i?'disabled':'')+' onclick="equip('+i+')">'+(hero.weapon===i?'Надето':'Надеть')+'</button></article>').join('');
+  content+='<div class="hc19-metrics hc19-gearstats"><div><small>Урон</small><b>'+damage+'</b></div><div><small>Уклонение</small><b>'+(1.6-.2*rank19('stride')).toFixed(1)+' с</b></div><div><small>Лечение за победу</small><b>'+2*rank19('vow')+'</b></div></div>'+hero.bag.filter(i=>items[i]).map(i=>'<article class="hc19-weapon"><div class="hc19-emblem" style="color:'+items[i].color+'">'+icon19('sword')+'</div><div><h3>'+items[i].name+'</h3><p>Урон '+(items[i].power+(hero.talent||0)+rank)+' · дальность '+weapon49(i).reach+(beginning40()?weaponInfo49(i):'')+'</p></div><button class="hc19-secondary" '+(hero.weapon===i?'disabled':'')+' onclick="equip('+i+')">'+(hero.weapon===i?'Надето':'Надеть')+'</button></article>').join('');
  }
  panel('Снаряжение',content+'<button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
  const back=$('#menu .back');if(back){back.onclick=resume;back.textContent='‹ Назад в бой'}
@@ -1243,7 +1243,7 @@ function pose21(player,entity,x,y){
  let a=0,walk=false,phase='idle',p=0,id=0;
  if(playing&&player){a=attackWind>0?attackFacing:facing;walk=Object.keys(keys).some(k=>keys[k]&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k));id=hero.weapon;
   const arc=fx.find(v=>v.kind==='arc'&&v.owner08==='hero');
-  if(attackWind>0){phase='wind';p=1-attackWind/.13}else if(dodgeTime>0){phase='dodge';p=1-dodgeTime/.18}else if(arc){phase='swing';p=1-arc.t/.24;a=arc.a}
+  if(attackWind>0){phase='wind';p=1-attackWind/weapon49().wind}else if(dodgeTime>0){phase='dodge';p=1-dodgeTime/.18}else if(arc){phase='swing';p=1-arc.t/.24;a=arc.a}
  }else if(playing&&entity){
   const tx=entity.route?.[0]?.x??hero.x,ty=entity.route?.[0]?.y??hero.y;
   a=entity.wind?entity.angle:Math.atan2(ty-y,tx-x);walk=!entity.wind&&Math.hypot(hero.x-x,hero.y-y)>14&&Math.hypot(hero.x-x,hero.y-y)<180;
@@ -1289,7 +1289,7 @@ combatArt=function(){
    g.strokeStyle=wind>.72?'#edb37d':'#a96a4b';g.lineWidth=1;g.stroke();
    rect(f.x-6,f.y-37,12,2,'#302b26');rect(f.x-6,f.y-37,12*clamp21(wind),2,'#e8b57b');
   }
-  for(const e of fx){if(e.kind!=='arc')continue;const own=e.owner08==='hero',life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):25;
+  for(const e of fx){if(e.kind!=='arc')continue;const own=e.owner08==='hero';if(own&&beginning40())continue;const life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):25;
    const n=motion21()?19:9,extent=motion21()?Math.min(1,.32+p*2.4):1,half=own?Math.acos(.25):Math.acos(.4);
    const pal=own?(e.weapon08===2?['#817195','#bda8ce','#f2e3ed']:['#8c7d5f','#d5bc87','#f3ead3']):['#7d4c38','#c78357','#f0c29a'];
    g.globalAlpha=clamp21((1-p)*1.5);
@@ -3372,8 +3372,8 @@ swing=function(){
  if(weapon===-1&&foes.some((f,i)=>f.hp<old[i]))return;
  const ts=civilianTarget44();
  if(guardVisible43(l)&&l.guard.hp>0)ts.push({kind:'guard',v:l.guard});
- const reach=weapon===-1?14:([29,33,38][weapon]||29),cone=weapon===-1?.5:.25;
- const valid=ts.filter(t=>Math.hypot(t.v.x-hero.x,t.v.y-hero.y)<=reach&&Math.cos(Math.atan2(t.v.y-hero.y,t.v.x-hero.x)-a)>cone&&clearLine(hero.x,hero.y,t.v.x,t.v.y)).sort((a,b)=>Math.hypot(a.v.x-hero.x,a.v.y-hero.y)-Math.hypot(b.v.x-hero.x,b.v.y-hero.y));
+ const spec=weapon49(weapon);
+ const valid=ts.filter(t=>hitGeometry49(hero.x,hero.y,a,t.v.x,t.v.y,spec)).sort((a,b)=>Math.hypot(a.v.x-hero.x,a.v.y-hero.y)-Math.hypot(b.v.x-hero.x,b.v.y-hero.y));
  for(const t of (weapon===-1?valid.slice(0,1):valid))hitLocal44(t,Math.max(1,(weapon===-1?1:items[weapon].power)+(hero.talent||0)))
 };
 function tickViolence44(dt){
@@ -3793,6 +3793,50 @@ combatArt=function(){
  g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
  if(l.guard.hp>0&&l.guard.wind44>0)guardSector48(l.guard);
  for(const e of fx)if(e.kind==='guardArc48')guardTrail48(e);
+ }finally{g.restore()}
+};
+
+/* 0.49 — Edge discipline: shared weapon geometry, commitment and feedback. */
+const weaponSpecs49=[
+ {reach:29,cone:.25,wind:.13,cool:.46,label:'Быстрый клинок'},
+ {reach:33,cone:.10,wind:.19,cool:.58,label:'Широкий взмах'},
+ {reach:38,cone:.55,wind:.26,cool:.78,label:'Точный дальний удар'}
+];
+function weapon49(id=hero?.weapon,h=hero){
+ if(id===-1)return {reach:14,cone:.5,wind:.13,cool:.46,label:'Кулаки'};
+ const p=weaponSpecs49[id]||weaponSpecs49[0];
+ return beginning40(h)?p:{...p,cone:.25,wind:.13,cool:[.46,.53,.67][id]||.46}
+}
+function hitGeometry49(x,y,a,tx,ty,s){
+ const dx=tx-x,dy=ty-y;
+ return Math.hypot(dx,dy)<=s.reach&&Math.cos(Math.atan2(dy,dx)-a)>s.cone&&clearLine(x,y,tx,ty)
+}
+function weaponInfo49(id){
+ const p=weapon49(id);
+ return ' · '+p.label+' · '+Math.round(p.wind*1000)+' мс замах'
+}
+function trace49(e){
+ const s=weapon49(e.weapon08),half=Math.acos(s.cone),p=clamp21(1-e.t/.24),n=motion21()?15:7;
+ const extent=motion21()?Math.min(1,.32+p*2.4):1;
+ g.save();try{
+  g.globalAlpha=clamp21((1-p)*1.5);
+  for(let i=0;i<n;i++){
+   const k=i/(n-1);if(k>extent)continue;
+   const a=e.a-half+2*half*k;
+   let r=s.reach;while(r>2&&!clearLine(e.x,e.y,e.x+Math.cos(a)*r,e.y+Math.sin(a)*r))r-=2;
+   if(r<=2)continue;
+   const x=e.x+Math.cos(a)*(r-1),y=e.y+Math.sin(a)*(r-1);
+   rect(x,y,2,1,e.weapon08===2?'#bda8ce':'#d5bc87');
+   if(i%2===0)rect(x,y-1,1,1,'#f3ead3');
+  }
+ }finally{g.restore()}
+}
+const artBefore49=combatArt;
+combatArt=function(){
+ artBefore49();if(!playing||!beginning40())return;
+ // Interior rendering previously suppressed all weapon arcs; the same trace is now drawn in every location.
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
+ for(const e of fx)if(e.kind==='arc'&&e.owner08==='hero')trace49(e);
  }finally{g.restore()}
 };
 
