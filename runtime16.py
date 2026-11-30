@@ -49,8 +49,8 @@ try:
   # Save continuous stream; chunk transfer to avoid giant single protocol payload.
   capture=q.evaluate('''async()=>{let o=cap16;await new Promise(r=>{o.rec.onstop=r;o.rec.stop()});AudioNode.prototype.connect=o.original;let blob=new Blob(o.chunks,{type:o.rec.mimeType});window.record16=blob;return {size:blob.size,type:blob.type,audio:o.stream.getAudioTracks().length,video:o.stream.getVideoTracks().length}}''');check('continuous canvas+audio recording contains both tracks',capture['size']>10000 and capture['audio']==1 and capture['video']==1)
   with (out/'gameplay_audio.webm').open('wb') as f:
-   for off in range(0,capture['size'],262144):
-    data=q.evaluate('''async off=>{let b=record16.slice(off,off+262144);return await new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=fail;r.readAsDataURL(b)})}''',off);f.write(base64.b64decode(data))
+   for off in range(0,capture['size'],32768):
+    data=q.evaluate('''async off=>{let b=record16.slice(off,off+32768);return await new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=fail;r.readAsDataURL(b)})}''',off);chunk=base64.b64decode(data,validate=True);assert len(chunk)==min(32768,capture['size']-off);f.write(chunk)
   report['capture']=capture;check('no JS page errors',not errors);report['status']='passed';video=q.video;ctx.close();report['full_page_video']=Path(video.path()).name if video else None;b.close()
 except Exception as e:
  report['status']='blocked_or_failed';report['error']=str(e);raise
