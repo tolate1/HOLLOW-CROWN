@@ -1,0 +1,26 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.41",
+    "HOLLOW CROWN · DEVELOPMENT 0.42"
+  ],
+  [
+    "</style><canvas id=\"world\">",
+    "\n#talk42{position:absolute;top:calc(100% + 9px);left:0;max-width:240px;width:min(240px,70vw);padding:9px 11px;background:#292d24f5;border:1px solid #9d8e68;border-radius:6px;color:#e6d8b8;font:12px/1.4 system-ui;pointer-events:none}#talk42[hidden]{display:none}#talk42 b{color:#d9bd86;font-size:11px}#talk42 p{margin:4px 0 0}\n</style><canvas id=\"world\">"
+  ],
+  [
+    "<span id=\"stats\"></span><button onclick=\"leave()\">",
+    "<span id=\"stats\"></span><aside id=\"talk42\" hidden role=\"status\"><b></b><p></p></aside><button onclick=\"leave()\">"
+  ],
+  [
+    "civil=type==='citizen',plate=heavy||heroic",
+    "civil=type==='citizen'||type.startsWith('villager42-'),plate=heavy||heroic"
+  ],
+  [
+    "if(n>=2)cityDetails(n,objects);else farmArt(n);if(playing){",
+    "if(n>=2)cityDetails(n,objects);else farmArt(n);if(playing){addResidents42(objects);"
+  ],
+  [
+    "const objects=r.furniture.map(f=>[f[2]+f[4],()=>furniture41(f,opened)]);",
+    "const objects=r.furniture.map(f=>[f[2]+f[4],()=>furniture41(f,opened)]);addResidents42(objects);"
+  ]
+]
