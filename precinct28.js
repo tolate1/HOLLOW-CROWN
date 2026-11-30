@@ -83,3 +83,19 @@ groundArt=function(ox,oy){
    walls, gardens, lamps and roads. This is rendering-only filtering. */
 const propsBefore28=props20;
 props20=function(t){return propsBefore28(t).filter(p=>{const z=precinctAt28(t,p.x,p.y);return !z||z.kind==='garden'||z.kind==='earth'})};
+
+/* Pass 2: stone paths merge into stone courts instead of cutting across them.
+   Clip only the old road surface, never architectural shadow or lighting layers. */
+function paved28(t,x,y){const z=precinctAt28(t,x,y);return !!z&&(z.kind==='brick'||z.kind==='ashlar')}
+const tileBefore28=tiled20,gutterBefore28=gutterPlan26;
+tiled20=function(cache,t,ox,oy,stone){
+ if(!stone||!precincts28[t])return tileBefore28(cache,t,ox,oy,stone);
+ g.save();try{
+  g.beginPath();g.rect(-Math.round(ox)-4,-Math.round(oy)-4,W+8,H+8);
+  for(const z of precincts28[t])if(z.kind==='brick'||z.kind==='ashlar'){
+   z.points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
+  }
+  g.clip('evenodd');tileBefore28(cache,t,ox,oy,stone);
+ }finally{g.restore()}
+};
+gutterPlan26=function(t){return gutterBefore28(t).filter(p=>!paved28(t,p.x,p.y))};

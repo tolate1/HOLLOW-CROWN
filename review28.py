@@ -26,6 +26,7 @@ with sync_playwright() as pw:
    for name,page in [('before',a),('after',q)]:raster(page,f'renderDistrict18({t}).toDataURL()').save(out/f'{name}_district_{t}_{w}.png')
    check(f'{t}: precinct cache identity',q.evaluate(f'precinctLayer28({t})===precinctLayer28({t})'))
    check(f'{t}: no scattered props on paved courts',q.evaluate(f'props20({t}).every(p=>{{let z=precinctAt28({t},p.x,p.y);return !z||z.kind==="garden"||z.kind==="earth"}})'))
+   check(f'{t}: curb accents excluded from paved courts',q.evaluate(f'gutterPlan26({t}).every(p=>!paved28({t},p.x,p.y))'))
    check(f'{t}: distinct authored precinct count',q.evaluate(f'precincts28[{t}].length==={t+2}'))
   check('bounded precinct cache',q.evaluate('precinctCache28.size===3'))
   a.close();q.close()
