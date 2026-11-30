@@ -533,11 +533,7 @@ groundArt=function(ox,oy){
  const stage=playing?hero.stage:3;
  if(stage<2)return;
  const t=Math.min(4,Math.max(2,stage));
- for(const pts of gardens18[t]){
-  poly(pts,'#76974d');
-  const inner=pts.map(([x,y])=>[x+(x<214?5:-5),y+(y<180?4:-4)]);
-  poly(inner,'#85a957');
- }
+ // Garden accents are rendered as bounded planters in cityDetails, not large flat terrain patches.
 };
 function gateTower18(x,y,vertical=false){
  g.save();
@@ -552,15 +548,11 @@ function gateTower18(x,y,vertical=false){
  g.restore();
 }
 function gardenBed18(points,index){
- poly(points,'#657f43');
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
- rect(cx-8,cy-2,16,5,'#536f3f');
- for(let i=0;i<5;i++){
-  const x=cx-10+i*5,y=cy-3-(i%2);
-  rect(x,y,3,3,i%2?'#b9b36f':'#d0a16c');
-  rect(x+1,y-2,1,2,'#78964d');
- }
- rect(cx-12,cy+4,24,1,'#b5a77e');
+ rect(cx-12,cy-7,24,2,'#aaa38a');rect(cx-12,cy+5,24,2,'#aaa38a');rect(cx-12,cy-5,2,10,'#8a8d77');rect(cx+10,cy-5,2,10,'#8a8d77');
+ rect(cx-10,cy-4,20,8,'#71884e');rect(cx-8,cy-2,16,4,'#829957');
+ for(let i=0;i<3;i++){const x=cx-6+i*6,y=cy-1-(i%2);rect(x,y,4,3,i%2?'#567a43':'#66894b');rect(x+1,y-2,2,2,'#93a65f')}
+ rect(cx-1,cy-5,2,2,'#d0b779');
 }
 function drawPlaza18(t,plaza){
  const x=plaza.x,y=plaza.y,w=plaza.w,h=plaza.h;
@@ -649,9 +641,12 @@ function connectorArt18(h){
 building=function(h){
  if(h.connector18){connectorArt18(h);return}
  const mirror=h.orientation18==='mirror'&&!h.precinct17;
- if(mirror){g.save();g.translate(2*h.x+h.w,0);g.scale(-1,1)}
- try{building17b(h);if(h.facade18&&!h.precinct17)facade18(h)}
- finally{if(mirror)g.restore()}
+ g.save();
+ try{
+  if(mirror){g.translate(2*h.x+h.w,0);g.scale(-1,1)}
+  if(!h.precinct17){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.translate(cx,cy);g.scale(.86,.92);g.translate(-cx,-cy)}
+  building17b(h);if(h.facade18&&!h.precinct17)facade18(h)
+ }finally{g.restore()}
 };
 actor=function(x,y,col,player,entity=null){
  const t=playing?hero.stage:3;
