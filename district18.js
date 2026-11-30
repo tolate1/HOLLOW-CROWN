@@ -112,8 +112,9 @@ roadDistance10=function(x,y,t){
  const plaza=p.plaza18;
  d=Math.min(d,Math.max(Math.abs(x-plaza.x)-plaza.w/2,Math.abs(y-plaza.y)-plaza.h/2)-1);
  for(const h of p.houses){
-  const cx=h.x+h.w/2,front=h.y+h.h+5;
-  d=Math.min(d,Math.max(Math.abs(x-cx)-(h.w/2+6),Math.abs(y-front)-6));
+  const cx=h.x+h.w/2,front=h.y+h.h+(h.suburb12?12:5);
+  const halfDepth=h.suburb12?12:6;
+  d=Math.min(d,Math.max(Math.abs(x-cx)-(h.w/2+6),Math.abs(y-front)-halfDepth));
  }
  for(const h of p.connectors18||[]){
   const cx=h.x+h.w/2,front=h.y+h.h+2;
@@ -258,25 +259,40 @@ actor=function(x,y,col,player,entity=null){
  }
  g.restore();
 };
-function renderDistrict18(t){
- const old={w:W,h:H,cw:c.width,ch:c.height,playing,hero,foes,drops,fx,clock};
- const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;snap.getContext('2d').drawImage(c,0,0);
- W=480;H=360;c.width=480;c.height=360;g.imageSmoothingEnabled=false;
- playing=true;hero={x:214,y:145,stage:t};foes=[];drops=[];fx=[];clock=500;
- rect(0,0,W,H,'#85b451');g.save();groundArt(0,0);roads(t,0,0);
- const objects=[];
- for(const h of layout(t))objects.push([h.y+h.h,()=>{g.save();building(h);g.restore()}]);
- cityDetails(t,objects);objects.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());g.restore();
- const out=document.createElement('canvas');out.width=480;out.height=360;out.getContext('2d').drawImage(c,0,0);
- c.width=old.cw;c.height=old.ch;W=old.w;H=old.h;g.imageSmoothingEnabled=false;g.drawImage(snap,0,0);
- playing=old.playing;hero=old.hero;foes=old.foes;drops=old.drops;fx=old.fx;clock=old.clock;
- return out;
+function district18PreviewBounds(t){
+ const shapes=cityPlan(t).solids;
+ const x0=Math.floor(Math.min(0,...shapes.map(h=>h.x))-32),y0=Math.floor(Math.min(0,...shapes.map(h=>h.y))-64);
+ const x1=Math.ceil(Math.max(480,...shapes.map(h=>h.x+h.w))+40),y1=Math.ceil(Math.max(360,...shapes.map(h=>h.y+h.h))+36);
+ return {x0,y0,x1,y1,w:x1-x0,h:y1-y0};
 }
+function renderDistrict18(t,geometryOnly=false){
+ const b=district18PreviewBounds(t),old={w:W,h:H,cw:c.width,ch:c.height,playing,hero,foes,drops,fx,clock};
+ const snap=document.createElement('canvas');snap.width=c.width;snap.height=c.height;snap.getContext('2d').drawImage(c,0,0);
+ const out=document.createElement('canvas');out.width=b.w;out.height=b.h;
+ try{
+  W=b.w;H=b.h;c.width=W;c.height=H;g.imageSmoothingEnabled=false;
+  playing=true;hero={x:214,y:145,stage:t};foes=[];drops=[];fx=[];clock=500;
+  if(!geometryOnly)rect(0,0,W,H,'#85b451');
+  g.save();
+  try{
+   g.translate(-b.x0,-b.y0);
+   if(!geometryOnly){groundArt(-b.x0,-b.y0);roads(t,-b.x0,-b.y0)}
+   const objects=[];
+   for(const h of layout(t))objects.push([h.y+h.h,()=>{g.save();try{building(h)}finally{g.restore()}}]);
+   cityDetails(t,objects);objects.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+  }finally{g.restore()}
+  out.getContext('2d').drawImage(c,0,0);return out;
+ }finally{
+  c.width=old.cw;c.height=old.ch;W=old.w;H=old.h;g.imageSmoothingEnabled=false;g.drawImage(snap,0,0);
+  playing=old.playing;hero=old.hero;foes=old.foes;drops=old.drops;fx=old.fx;clock=old.clock;
+ }
+}
+
 artLab=function(){
  lab17b();
  const panel=document.querySelector('#menu .panel');if(!panel)return;
  const section=document.createElement('section');section.className='district18-atlas';
- section.innerHTML='<p class="eyebrow">Авторские городские ансамбли · 0.18</p><p>Три разных плана: торговый квартал, дворянский город и цитадель. Все превью используют игровой рендерер и общую геометрию столкновений.</p>';
+ section.innerHTML='<p class="eyebrow">Авторские городские ансамбли · 0.18</p><p>Три разных плана: торговый квартал, дворянский город и цитадель. Превью включают пригороды и используют игровые примитивы архитектуры, дорожек и общую геометрию столкновений.</p>';
  for(const t of [2,3,4]){
   const figure=document.createElement('figure');figure.className='district18-figure';
   const label=document.createElement('figcaption');label.textContent=['','', 'II · Торговый город','III · Дворянский квартал','IV · Цитадель'][t];

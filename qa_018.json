@@ -21,12 +21,19 @@
     "Real HTTP progression 1→4 via actual attack, loot, Continue and localStorage reload.",
     "Existing 60-second active RAF, p50/p95 and WebAudio/VP8 runtime evidence retained."
   ],
-  "status": "candidate; CI and independent visual review required",
+  "status": "candidate; full CI and independent review pending",
   "limitations": [
     "Chromium touch emulation is not a physical phone.",
     "Campaign test uses one-enemy fixtures per tier; it is not a full unassisted campaign playthrough.",
     "Headless performance and signal tests do not establish device performance or subjective audio/animation quality.",
     "Automated image masks and renderer mutation checks do not constitute AAA art approval.",
     "Issue #1 remains open; no component is approved and no merge is requested."
+  ],
+  "stabilization": [
+    "Suburb access courts aligned with navigation clearance",
+    "Atlas includes suburbs with transparent geometry bounds checks",
+    "45 outer building dispatch checks",
+    "Actual stage transitions and active-stage reload using controlled encounters",
+    "Complete independent suite summary and runtime evidence"
   ]
 }

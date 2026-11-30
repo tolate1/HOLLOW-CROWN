@@ -25,6 +25,7 @@ jobs:
           sudo apt-get install -y ffmpeg
           mkdir -p video ci_logs
       - name: Record exact source provenance
+        id: provenance
         run: |
           git rev-parse HEAD | tee ci_logs/commit.txt
           git hash-object index.html base18.html | tee ci_logs/blobs.txt
@@ -33,14 +34,24 @@ jobs:
       - name: Deterministic regressions and matched visual fixtures
         run: |
           set -o pipefail
+          failed=0
           for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py semantic17.py review18.py semantic18.py campaign18.py; do
-            python "$test" | tee "ci_logs/\${test}.log"
+            if python -u "$test" 2>&1 | tee "ci_logs/${test}.log"; then
+              echo "PASS $test" | tee -a ci_logs/suite-summary.txt
+            else
+              echo "FAIL $test" | tee -a ci_logs/suite-summary.txt
+              failed=1
+            fi
           done
+          exit "$failed"
       - name: Real origin, reload and 60-second runtime recording
+        id: runtime
+        if: ${{ !cancelled() && steps.provenance.outcome == 'success' }}
         run: |
           set -o pipefail
           python runtime16.py | tee "ci_logs/runtime.log"
       - name: Inspect captured audio and video tracks
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
           set -o pipefail
           ffprobe -v error -show_streams -show_format -of json runtime_evidence16/gameplay_audio.webm | tee ci_logs/media.json

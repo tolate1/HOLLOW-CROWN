@@ -58,3 +58,10 @@ Baseline: exact 0.17 candidate `1b6e1a507a5f4f44e7b33456050308fd01ebabfd`. This 
 - HC-014-04: existing real-origin 60-second active RAF, p50/p95, WebAudio and VP8 recording remains. campaign18.py exercises real attack, loot collection, Continue transitions from stages 1–4 and save/reload on HTTP origin. One-enemy fixtures accelerate progression; this is not a full unassisted campaign or physical-phone test.
 - Candidate only. CI result, actual screenshots/artifact review and independent visual score are pending. Issue #1 remains OPEN; no merge or approval.
 Next: independent review of exact 0.18 SHA and Actions artifact. If art score remains below 8, continue architectural reconstruction rather than treating passing tests as approval.
+
+
+## 0.18 stabilization batch
+- Previous 589358d CI: 8/8 paired visual scope checks passed; two suburb front-road probes failed outside collision padding. Actual suburb courts now extend across the nav-grid clearance; probe at +16. Added pathfinder checks to actual civic plazas.
+- Atlas frames all houses and walls, including suburbs, with padded backing and state restoration in finally. Transparent geometry bounds and individual desktop/mobile captures added.
+- Outer dispatcher role and visible raster checks for 45 city buildings. Campaign preserves actual stage transitions; active stage IV reload; controlled one-enemy fixtures remain.
+- CI runs all independent suites and reports each failure; runtime and media evidence can still run after a regression failure. Failures remain blocking. No AAA approval or merge.
