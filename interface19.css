@@ -57,3 +57,13 @@
 body.lab16 #menu.hc19-screen{justify-content:flex-start;max-width:720px}
 body.lab16 #menu.hc19-screen .panel{max-height:none}
 @media(max-height:600px){#menu.hc19-home,#menu.hc19-screen{justify-content:flex-start;height:100dvh;min-height:0;overflow:auto;padding-top:20px;padding-bottom:45px}#menu.hc19-home h1{font-size:50px;margin-top:12px}#menu.hc19-screen .panel{max-height:none;overflow:visible;flex:none}}
+
+/* Second pass: narrow layout, button states and tactile confirmation. */
+.hc19-screen .back{align-self:flex-start;min-width:80px;padding-right:14px}
+.hc19-screen button:focus-visible,.hc19-home button:focus-visible{outline:2px solid #ebd4a3;outline-offset:2px}
+.hc19-screen button:disabled{cursor:default;transform:none}
+.hc19-purchase:not(:disabled):hover{background:#b49a6c40}
+.hc19-home nav button:active,.hc19-screen button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.hc19-slot p{margin-left:54px}
+@media(max-width:360px){.hc19-slot p{margin-left:0}.hc19-weapon{flex-wrap:wrap}.hc19-weapon>div:nth-child(2){min-width:130px}.hc19-weapon button{margin-left:42px}.hc19-gearstats b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.hc19-screen *, .hc19-home *{transition:none!important;animation:none!important}}

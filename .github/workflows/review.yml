@@ -69,6 +69,7 @@ jobs:
             review17/
             review18/
             review19/
+            index.html
             qa18/
             runtime_evidence16/
             tests*.json

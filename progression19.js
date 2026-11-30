@@ -11,7 +11,7 @@ function quote19(id,h=hero){
  const rank=rank19(id,h),cost=def.cost*(rank+1),stage=h.stage??1;
  return {rank,cost,ok:rank<def.max&&stage>=def.gate&&Number.isFinite(h.gold)&&h.gold>=cost,reason:rank>=def.max?'Максимум':stage<def.gate?'Откроется в области '+def.gate:h.gold<cost?'Не хватает монет':'Улучшить'};
 }
-let forgeOpen19=false;
+let forgeOpen19=false,inventoryOpen19=false;
 function purchase19(id){
  if(!hero||playing||!forgeOpen19)return false;
  const q=quote19(id);if(!q.ok)return false;
@@ -45,14 +45,14 @@ function num19(n){return Math.max(0,Math.floor(Number(n)||0)).toLocaleString('ru
 const homeBefore19=home,panelBefore19=panel,resumeBefore19=resume,startBefore19=start;
 function nav19(){return [['sword','Играть','slots()'],['crown','Профиль','profile()'],['gear','Настройки','options()'],['map','Атлас мира','artLab()'],['exit','Выход','exitGame()']].map(([i,n,action])=>'<button onclick="'+action+'">'+icon19(i)+'<span>'+n+'</span><i aria-hidden="true">›</i></button>').join('')}
 home=function(){
- forgeOpen19=false;homeBefore19();const m=$('#menu');m.className='hc19-home';
+ forgeOpen19=false;inventoryOpen19=false;homeBefore19();const m=$('#menu');m.className='hc19-home';
  m.innerHTML='<div class="hc19-brand"><div class="hc19-crest">'+icon19('crown')+'</div><div class="eyebrow">Пепел королевств</div></div><h1>HOLLOW<br>CROWN</h1><div class="hc19-rule"></div><p class="sub">Ни одна корона не вечна.</p><nav>'+nav19()+'</nav>';
 };
 panel=function(title,html){
- forgeOpen19=false;panelBefore19(title,html);$('#menu').className='hc19-screen';
+ forgeOpen19=false;inventoryOpen19=false;panelBefore19(title,html);$('#menu').className='hc19-screen';
 };
-start=function(i){forgeOpen19=false;startBefore19(i)};
-resume=function(){forgeOpen19=false;resumeBefore19()};
+start=function(i){forgeOpen19=false;inventoryOpen19=false;startBefore19(i)};
+resume=function(){forgeOpen19=false;inventoryOpen19=false;resumeBefore19()};
 slots=function(){
  panel('Хроники',saves.map((s,i)=>'<article class="hc19-slot"><div class="hc19-slothead"><div class="hc19-emblem">'+icon19(s?'crown':'book')+'</div><div><small>Хроника 0'+(i+1)+'</small><h3>'+(s?'Проклятый рыцарь':'Новый поход')+'</h3></div></div><p>'+(s?area19(s.stage)+' · уровень '+num19(s.level)+' · '+num19(s.gold)+' монет':'Начните историю с пепельной деревни.')+'</p><div class="hc19-row"><button class="primary" onclick="start('+i+')">'+(s?'Продолжить':'Начать')+'</button>'+(s?'<button class="hc19-secondary" aria-label="Удалить" onclick="removeSave('+i+')">Удалить</button>':'')+'</div></article>').join(''));
 };
@@ -64,7 +64,7 @@ options=function(){
  panel('Настройки','<section class="hc19-setting"><label for="volume19">Громкость <output id="vol19">'+settings.volume+'%</output></label><input id="volume19" aria-label="Громкость" type="range" min="0" max="100" value="'+settings.volume+'" oninput="settings.volume=+this.value;document.getElementById(\'vol19\').value=this.value+\'%\';persistHC(\'hc.settings\',settings)" onchange="sound()"><p>Громкость всех игровых звуков.</p></section><section class="hc19-setting"><label class="hc19-switchrow" for="motion19"><span>Движение фона</span><input id="motion19" aria-label="Движение фона" type="checkbox" '+(settings.motion?'checked':'')+' onchange="settings.motion=this.checked;persistHC(\'hc.settings\',settings)"></label><p>Анимация окружения и дополнительные движения.</p></section>');
 };
 function inventory19(tab='gear'){
- if(!hero)return;
+ if(!hero||(!playing&&!inventoryOpen19))return;
  if(playing){save();playing=false;keys={};document.body.classList.remove('play')}
  const rank=rank19('edge'),damage=items[hero.weapon].power+(hero.talent||0)+rank;
  let content='<div class="hc19-invhead"><div><small>Уровень '+num19(hero.level)+'</small><h3>'+area19(hero.stage)+'</h3></div><div class="hc19-gold"><small>Монеты</small><b>'+num19(hero.gold)+'</b></div></div><div class="hc19-tabs"><button aria-pressed="'+(tab==='gear')+'" onclick="inventory19(\'gear\')">Снаряжение</button><button aria-pressed="'+(tab==='forge')+'" onclick="inventory19(\'forge\')">Кузница</button></div>';
@@ -75,7 +75,7 @@ function inventory19(tab='gear'){
  }
  panel('Снаряжение',content+'<button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
  const back=$('#menu .back');if(back){back.onclick=resume;back.textContent='‹ Назад в бой'}
- forgeOpen19=tab==='forge';
+ inventoryOpen19=true;forgeOpen19=tab==='forge';
 }
 inventory=function(){if(playing)inventory19()};
-equip=function(i){if(playing||!hero||!hero.bag.includes(i)||!items[i])return;hero.weapon=i;save();inventory19('gear')};
+equip=function(i){if(playing||!inventoryOpen19||!hero||!hero.bag.includes(i)||!items[i])return;hero.weapon=i;save();inventory19('gear')};
