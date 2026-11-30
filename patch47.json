@@ -1,0 +1,14 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.46",
+    "HOLLOW CROWN · DEVELOPMENT 0.47"
+  ],
+  [
+    "clampWorld38();walkTransition39(px39,py39);",
+    "clampWorld38();if(beginning40())stepGait47(px39,py39,place37());const moved47=walkTransition39(px39,py39);if(moved47)resetGait47();"
+  ],
+  [
+    "character21(v.x,v.y,'villager42-'+p.id,v.angle,v.moving,'idle',0,0,clock)",
+    "drawResident47(p,v)"
+  ]
+]
