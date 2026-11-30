@@ -1063,7 +1063,7 @@ function character21(x,y,type,angle=0,walk=false,phase='idle',progress=0,weapon=
  const p=armor21[type]||armor21.guard,heavy=type==='knight',heroic=type==='hero',scout=type==='scout',civil=type==='citizen',plate=heavy||heroic;
  const flip=Math.cos(angle)<-.25?-1:1,back=Math.sin(angle)<-.65,front=Math.sin(angle)>.65;
  const moving=walk&&motion21(),step=moving?Math.floor(frame/88)%6:0,stride=moving?[0,2,3,0,-2,-3][step]:0;
- const bob=moving?[0,1,2,0,1,2][step]:0,wind=phase==='wind',swing=phase==='swing',dash=phase==='dodge',hit=phase==='hurt';
+ const bob=moving?[0,1,2,1,1,2][step]:0,wind=phase==='wind',swing=phase==='swing',dash=phase==='dodge',hit=phase==='hurt';
  const q=clamp21(progress),lean=dash?3:wind?-2:swing?Math.round(3*Math.sin(Math.PI*q)):hit?-2:0;
  const X=Math.round(x)+lean*flip,Y=Math.round(y)-bob+(dash?3:0)+(hit?1:0);
  const B=heavy?9:scout?5:7,headY=heavy?-27:scout?-23:-25;
@@ -1175,11 +1175,11 @@ combatArt=function(){
  try{
   for(const f of foes){if(f.hp<=0||!f.wind)continue;const a=f.angle,wind=1-f.wind/(f.type==='knight'?.62:f.type==='scout'?.32:.48),r=25;
    // Gameplay sector is unchanged; leading edge becomes brighter as hit approaches.
-   g.fillStyle='rgba(135,57,39,'+(.10+.12*wind)+')';g.beginPath();g.moveTo(f.x,f.y);g.arc(f.x,f.y,r,a-.9,a+.9);g.closePath();g.fill();
+   g.fillStyle='rgba(135,57,39,'+(.10+.12*wind)+')';g.beginPath();g.moveTo(f.x,f.y);g.arc(f.x,f.y,r,a-Math.acos(.4),a+Math.acos(.4));g.closePath();g.fill();
    g.strokeStyle=wind>.72?'#edb37d':'#a96a4b';g.lineWidth=1;g.stroke();
    rect(f.x-6,f.y-37,12,2,'#302b26');rect(f.x-6,f.y-37,12*clamp21(wind),2,'#e8b57b');
   }
-  for(const e of fx){if(e.kind!=='arc')continue;const own=e.owner08==='hero',life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):23;
+  for(const e of fx){if(e.kind!=='arc')continue;const own=e.owner08==='hero',life=own?.24:.2,p=clamp21(1-e.t/life),r=own?([29,33,38][e.weapon08]||29):25;
    const n=motion21()?19:9,extent=motion21()?Math.min(1,.32+p*2.4):1,half=own?Math.acos(.25):Math.acos(.4);
    const pal=own?(e.weapon08===2?['#817195','#bda8ce','#f2e3ed']:['#8c7d5f','#d5bc87','#f3ead3']):['#7d4c38','#c78357','#f0c29a'];
    g.globalAlpha=clamp21((1-p)*1.5);
