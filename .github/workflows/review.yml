@@ -22,23 +22,31 @@ jobs:
           python -m playwright install --with-deps chromium
           BROWSER=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
           sudo ln -sf "$BROWSER" /usr/bin/chromium
+          sudo apt-get install -y ffmpeg
           mkdir -p video ci_logs
       - name: Record exact source provenance
         run: |
           git rev-parse HEAD | tee ci_logs/commit.txt
-          git hash-object index.html base.html | tee ci_logs/blobs.txt
-          python build15.py
+          git hash-object index.html base16.html | tee ci_logs/blobs.txt
+          python build16.py
           git diff --exit-code -- index.html
       - name: Deterministic regressions and matched visual fixtures
         run: |
           set -o pipefail
-          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review15.py; do
+          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py; do
             python "$test" | tee "ci_logs/${test}.log"
           done
       - name: Real origin, reload and 60-second runtime recording
         run: |
           set -o pipefail
-          python runtime15.py | tee ci_logs/runtime.log
+          python runtime16.py | tee ci_logs/runtime.log
+      - name: Inspect captured audio and video tracks
+        run: |
+          set -o pipefail
+          ffprobe -v error -show_streams -show_format -of json runtime_evidence16/gameplay_audio.webm | tee ci_logs/media.json
+          ffmpeg -hide_banner -i runtime_evidence16/gameplay_audio.webm -vn -af volumedetect -f null - 2>&1 | tee ci_logs/audio.log
+          python -c 'import json; d=json.load(open("ci_logs/media.json")); assert {s["codec_type"] for s in d["streams"]}>={"audio","video"}'
+          python -c 'import re; s=open("ci_logs/audio.log").read(); m=re.search(r"max_volume: (-?[0-9.]+) dB",s); assert m and float(m.group(1)) > -60, "recorded audio is silent"'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,7 +54,8 @@ jobs:
           path: |
             ci_logs/
             review/
-            runtime_evidence/
+            review16/
+            runtime_evidence16/
             tests*.json
             roofLab15.png
           retention-days: 30

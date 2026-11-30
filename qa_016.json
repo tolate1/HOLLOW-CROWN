@@ -1,0 +1,33 @@
+{
+  "version": "0.16",
+  "baseline_commit": "720d577fab5c097ffd58c03ef7f6f4ad06b0750e",
+  "baseline_blob": "703409af7d20159a17b0004f822ccc23a4f9a5a0",
+  "candidate_blob": "ed9624bf740534635455c38796794d5afe2755bd",
+  "regression_checks": {
+    "tests.json": 26,
+    "tests_compare.json": 1,
+    "tests_landmarks.json": 7,
+    "tests_actors.json": 13,
+    "tests_arch13.json": 9,
+    "tests_living.json": 11,
+    "tests_urban15.json": 9,
+    "tests_ensembles14.json": 9,
+    "tests_city.json": 21,
+    "tests_feel.json": 13,
+    "tests_density.json": 14
+  },
+  "regression_entries": 133,
+  "review_assertions": 49,
+  "short_live_checks": 10,
+  "paired_village_combat_snapshots": 120,
+  "local_runtime_status": "blocked HTTP (ERR_BLOCKED_BY_ADMINISTRATOR), missing full-page video ffmpeg",
+  "independent_review": "pending",
+  "evidence": "review16/review16.json and live16.json; qa16 logs",
+  "limitations": [
+    "overlapping regression checks",
+    "mock storage for deterministic and short live tests",
+    "no physical device test",
+    "runtime CI not yet verified",
+    "no independent art approval"
+  ]
+}
