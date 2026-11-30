@@ -1,0 +1,14 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.37",
+    "HOLLOW CROWN · DEVELOPMENT 0.38"
+  ],
+  [
+    "hero.x=Math.max(-300,Math.min(600,hero.x));hero.y=Math.max(-300,Math.min(500,hero.y));",
+    "clampWorld38();"
+  ],
+  [
+    "const objects=roadPlan36(r).trees.filter(t=>t.x+ox>-30&&t.x+ox<W+30&&t.y+oy>-20&&t.y+oy<H+40).map(t=>[t.y,()=>tree20(t.x,t.y,Math.max(2,r.a),t.kind)]);",
+    "const objects=treesIn38(r,-ox-30,-oy-20,W-ox+30,H-oy+40).map(t=>[t.y,()=>tree20(t.x,t.y,Math.max(2,r.a),t.kind)]);"
+  ]
+]
