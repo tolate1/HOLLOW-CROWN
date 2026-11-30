@@ -6,7 +6,7 @@ const oaths24={
  way:{name:'Клятва пути',icon:'boot',role:'Мобильность',gate:2,cost:80,description:'Победа над врагом восстанавливает 0,6 с уклонения. После победы здоровье восстанавливается на 3.',trigger:'Победа над врагом',charge:'Свободный шаг'}
 };
 function oathData24(h=hero){
- const raw=h?.oaths24||{},owned=Object.keys(oaths24).filter(id=>raw.owned?.includes?.(id)&&typeof raw.owned!=='string');
+ const raw=h?.oaths24||{},owned=Object.keys(oaths24).filter(id=>Array.isArray(raw.owned)&&raw.owned.includes(id));
  return {owned,active:owned.includes(raw.active)?raw.active:null};
 }
 function oath24(){return oathData24().active}
@@ -48,17 +48,6 @@ inventory19=function(tab='gear'){
  oathOpen24=true;forgeOpen19=false;
 };
 function ironTrigger24(){if(oath24()==='iron'&&!chargeState24.iron){chargeState24.iron=true;fx.push({x:hero.x,y:hero.y,t:.45,kind:'oath24',oath:'iron'});sound(540)}}
-const stepBefore24=combatStep;
-combatStep=function(dt){
- if(oath24()==='iron'&&dodgeTime>0){
-  // Read the exact imminent hit geometry; no charge for ordinary movement or wall-blocked attacks.
-  for(const f of foes){if(f.hp<=0)continue;
-   if(f.elite23){if(f.eState23==='wind'&&f.eTimer23<=dt&&hitZone23(f,hero.x,hero.y,f.ePattern23||pattern23(f))&&clearLine(f.x,f.y,hero.x,hero.y)){ironTrigger24();break}}
-   else if(f.wind>0&&f.wind<=dt){const dx=hero.x-f.x,dy=hero.y-f.y,d=Math.hypot(dx,dy);if(d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&clearLine(f.x,f.y,hero.x,hero.y)){ironTrigger24();break}}
-  }
- }
- return stepBefore24(dt);
-};
 const swingBefore24=swing,damageBefore24=damageFoe;
 swing=function(){
  const mode=oath24();if(!mode)return swingBefore24();

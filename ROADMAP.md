@@ -105,3 +105,6 @@ Actual 0.22 CI 46401100690 SUCCESS, 21 suites, 65/65 new HUD checks, 66.23s acti
 
 # 0.24 — Oaths of the Ash
 Opt-in RPG builds, one active oath; unlocks saved per chronicle, free switching outside combat via equipment. Iron charges on an actually avoided hit, Ash charges on three successful swings, Way recovers dodge and health on kill. Bonuses apply once, not per AoE target. Legacy saves have no oath and existing combat remains unchanged. Added actual selection and combat fixture tests, HUD state, distinct visual cues. Pending browser and balance validation. No main merge.
+
+## 0.24 self-correction
+Moved Iron trigger to exact ordinary and elite enemy impact branches, after player swing resolution; wall occlusion and dead attackers cannot award charges. Added wall and multi-target one-time bonus tests. Sanitized corrupt ownership arrays. 0.23 deterministic CI failed; exact failure logs pending retrieval. No visual or gameplay approval of either version.
