@@ -13,7 +13,7 @@ def state(q):return q.evaluate('JSON.stringify({hero,foes,drops,fx,layout:layout
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  for w,h in [(1280,800),(390,844)]:
-  a=make(b,p/'base30.html',w,h);q=make(b,p/'index.html',w,h)
+  a=make(b,p/'base30.html',w,h);q=make(b,p/'base31.html',w,h)
   for t in [1,2,3,4]:
    for page in [a,q]:page.evaluate(f'start(0);hero.stage={t};hero.x=214;hero.y=145;hero.hp=100;foes=[];drops=[];fx=[];clock=500;scene();combatArt();updateHUD()')
    check(f'{w} tier {t} state identity',state(a)==state(q));before,after=img(a),img(q)
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
    perf.append(row)
   a.close();q.close()
  # Actual outer dispatcher, controlled footprint: verify distinct alpha silhouettes, not only color.
- q=make(b,p/'index.html',1280,800);q.evaluate('start(0);hero.stage=4;hero.x=214;hero.y=145')
+ q=make(b,p/'base31.html',1280,800);q.evaluate('start(0);hero.stage=4;hero.x=214;hero.y=145')
  roles=['inn','cottage','townhouse','guild','granary','hall','market']; silhouettes=[]
  for v in roles:
   expr="""(v)=>{c.width=160;c.height=160;g.imageSmoothingEnabled=false;let h={x:48,y:80,w:48,h:36,kind:1,variant:v,facade18:v==='inn'?'timber':v==='townhouse'?'cottage':v,orientation18:'front'};building(h);return c.toDataURL()}"""
