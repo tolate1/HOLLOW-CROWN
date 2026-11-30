@@ -1630,6 +1630,7 @@ function roadPlan25(stage){
   for(let r=0;r<=64&&!chosen;r+=8)for(let j=0;j<(r?16:1)&&!chosen;j++){
    const a=j*Math.PI/8,xx=Math.round(x+r*Math.cos(a)),yy=Math.round(y+r*Math.sin(a));
    if(solidAt(xx,yy,t,10)||points.some(p=>Math.hypot(p.x-xx,p.y-yy)<45))continue;
+   if(Math.hypot(xx-35,yy-145)>=12&&!pathTo(35,145,xx,yy,t).length)continue;
    chosen={x:xx,y:yy,name:d.sites[i]};
   }
   if(chosen)points.push(chosen);
@@ -1703,7 +1704,7 @@ inventory19=function(tab='gear'){
  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===3)));
  while(tabs.nextElementSibling)tabs.nextElementSibling.remove();
  const c=contract25();
- tabs.insertAdjacentHTML('afterend','<p class="hc25-intro">Выберите одно поручение области. Награда выдаётся один раз при зачистке и сборе добычи. Смерть сбрасывает ход поручения, но не выбор.</p><div class="hc25-list">'+contractCard25('road',c)+contractCard25('hunt',c)+'</div>');
+ tabs.insertAdjacentHTML('afterend','<p class="hc25-intro">Выберите одно поручение области. Завершите поручение до полной зачистки. Награда выдаётся один раз после сбора добычи. Смерть сбрасывает ход поручения, но не выбор.</p><div class="hc25-list">'+contractCard25('road',c)+contractCard25('hunt',c)+'</div>');
  contractOpen25=true;forgeOpen19=false;oathOpen24=false;
 };
 const damageBefore25=damageFoe;
@@ -1733,7 +1734,7 @@ updateHUD=function(){
  const c=contract25(),h=contractHUD25;h.e.hidden=!c;if(!c)return;
  const g=goal25(c),p=c.id==='road'?roadPlan25(c.stage)[nextSite25(c)]:null;
  text22(h.n,g.complete?'Поручение выполнено':p?p.name:'Охота');
- text22(h.v,g.complete?'✓':g.done+' / '+g.need+(p?' · '+Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' м':''));
+ text22(h.v,g.complete?'✓':g.done+' / '+g.need+(p?' · '+Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' ед.':''));
  h.e.classList.toggle('is-done',g.complete);
 };
 function mark25(x,y,progress,done){
@@ -1748,7 +1749,7 @@ combatArt=function(){
  g.save();try{
   const ox=Math.round(W/2-hero.x),oy=Math.round(H/2-hero.y);g.translate(ox,oy);
   if(c.id==='road'){
-   const a=roadPlan25(c.stage),i=nextSite25(c),p=a[i];for(let j=0;j<a.length;j++)if(j===i||c.visited?.includes(j))mark25(a[j].x,a[j].y,hold25.site===j?hold25.time/1.2:0,c.visited?.includes(j));
+   const a=roadPlan25(c.stage),i=nextSite25(c),p=a[i];for(let j=0;j<a.length;j++)if(j===i||(Array.isArray(c.visited)&&c.visited.includes(j)))mark25(a[j].x,a[j].y,hold25.site===j?hold25.time/1.2:0,c.visited?.includes(j));
    if(p){const dx=p.x-hero.x,dy=p.y-hero.y,dist=Math.hypot(dx,dy);
     if(p.x+ox<14||p.x+ox>W-14||p.y+oy<14||p.y+oy>H-14){const a=Math.atan2(dy,dx),r=Math.min(29,dist),x=hero.x+Math.cos(a)*r,y=hero.y+Math.sin(a)*r;poly([[x+Math.cos(a)*6,y+Math.sin(a)*6],[x-Math.cos(a)*3-Math.sin(a)*3,y-Math.sin(a)*3+Math.cos(a)*3],[x-Math.cos(a)*3+Math.sin(a)*3,y-Math.sin(a)*3-Math.cos(a)*3]],'#e2c68f')}
    }
