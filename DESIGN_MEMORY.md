@@ -8,3 +8,9 @@ Avoid generic names in inline handlers, especially `write` (document.write can s
 
 ## HC-017 — Focused architectural vertical slice
 One coherent connected landmark with shared material language and courtyard is the unit of art direction, not isolated roof edits. Preserve other tiers in this iteration with exact pixel equality; test local bounds and use actual drawn extent to fit atlases. Prior reviewer status CHANGES REQUIRED. Independent art score not inferred from passing tests.
+
+
+## D018 — district composition as a playable architectural system
+A district is a hierarchy of connected footprints, walkable curved routes, a civic space, material language and landmark silhouette. Do not solve repetition with palette swaps or extra detached houses. All visible connector geometry belongs to the same collision/navigation plan. Preserve the cathedral precinct as one landmark within the tier-4 city, not as the only authored part. Village and isolated HUD statistics remain exact protected regions; changed city regions require geometry-derived masks and paired frames. Passing tests prove implementation and regression coverage, never AAA art quality.
+## D018-QA — independent acceptance remains mandatory
+Use exact candidate SHA, matched desktop/mobile frames, actual Component Lab previews, real HTTP progression and runtime artifacts. Chromium touch emulation is not a physical phone; one-enemy stage fixtures are not a full campaign. Keep Issue #1 open until the independent Reviewer confirms each acceptance criterion and scores components at least 8/10.
