@@ -1,0 +1,27 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.31",
+    "HOLLOW CROWN · DEVELOPMENT 0.32",
+    1
+  ],
+  [
+    "</style><canvas id=\"world\">",
+    "\n#controls .actions{grid-template-columns:repeat(3,minmax(44px,1fr))}\n#controls .actions button:not(.strike){font-size:9px;gap:2px;padding:4px 1px}\n#controls .actions button:not(.strike) svg{width:18px;height:18px}\n#controls .actions button:not(.strike) span{white-space:nowrap}\n#controls .actions #parry32.hc32-guard{border-color:#bdd2bd;background:#435d50}\n#controls .actions #parry32.hc32-counter,#controls .actions .strike.hc32-counter{border-color:#e7c786;background:#655333}\n#controls .actions #parry32 .hc22-charge{background:#b9cbb8}\n@media(max-width:340px){#controls .actions button:not(.strike){font-size:8px}}\n\n</style><canvas id=\"world\">",
+    1
+  ],
+  [
+    "<button onclick=\"inventory()\">Сумка</button>",
+    "<button id=\"parry32\" type=\"button\" onclick=\"activateParry32()\" title=\"Q · Парирование\" aria-label=\"Парирование\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z\"/><path d=\"m8 12 3 3 5-7\"/></svg><span>Парир.</span><i class=\"hc22-charge\"></i></button><button onclick=\"inventory()\">Сумка</button>",
+    1
+  ],
+  [
+    "if(!evading&&hitZone23(f,hero.x,hero.y,p)&&clearLine(f.x,f.y,hero.x,hero.y)){",
+    "if(!evading&&hitZone23(f,hero.x,hero.y,p)&&clearLine(f.x,f.y,hero.x,hero.y)&&!parryImpact32(f)){",
+    1
+  ],
+  [
+    "ironTrigger24();if(d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&!evading&&clearLine(f.x,f.y,hero.x,hero.y)){",
+    "ironTrigger24();if(d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&!evading&&clearLine(f.x,f.y,hero.x,hero.y)&&!parryImpact32(f)){",
+    2
+  ]
+]
