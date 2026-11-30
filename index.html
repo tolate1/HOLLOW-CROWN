@@ -211,7 +211,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 #controls .actions #parry32 .hc22-charge{background:#b9cbb8}
 @media(max-width:340px){#controls .actions button:not(.strike){font-size:8px}}
 
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.33</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.34</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -228,7 +228,7 @@ function equip(i){if(!hero.bag.includes(i))return;hero.weapon=i;save();resume();
 function resume(){playing=true;document.body.classList.add('play');keys={}}
 function attack(){if(!playing||cool>0)return;cool=.38;sound(160);fx.push({x:hero.x,y:hero.y,t:.24,kind:'slash'});for(const f of foes)if(f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<29){f.hp=Math.max(0,f.hp-items[hero.weapon].power-(hero.talent||0));fx.push({x:f.x,y:f.y,t:.45,kind:'hit'});if(!f.hp){hero.kills++;hero.xp+=10;let next=1+Math.floor(hero.xp/30);if(next>hero.level){hero.hp=Math.min(100,hero.hp+12);hero.talent=(hero.talent||0)+1;sound(660)}hero.level=next;drops.push({x:f.x,y:f.y,gold:12+hero.stage*3,item:hero.kills%7===0?2:hero.kills%3===0?1:null})}}save()}
 function advance(){attackWind=0;dodgeTime=0;dodgeCD=0;fx=[];hero.stage++;hero.hp=Math.min(100,hero.hp+25);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();resume()}
-function battleTick(dt){combatStep(dt);for(let i=drops.length-1;i>=0;i--){let d=drops[i];if(Math.hypot(d.x-hero.x,d.y-hero.y)<15){hero.gold+=d.gold;if(d.item!==null&&!hero.bag.includes(d.item))hero.bag.push(d.item);drops.splice(i,1);sound(540);save()}}fx=fx.filter(f=>(f.t-=dt)>0);if(hero.hp<=0){playing=false;document.body.classList.remove('play');hero.hp=100;hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();panel('Падение',`<p>Половина монет потеряна. Снаряжение сохранено.</p><button class="primary" onclick="resume()">Возродиться</button>`)}else if(foes.every(f=>f.hp<=0)&&drops.length===0){playing=false;document.body.classList.remove('play');panel('Поселение пало',`<p>Следующая область: ${hero.stage<2?'город':'укреплённый гарнизон'}</p><button class="primary" onclick="advance()">Продолжить поход</button>`);save()}}
+function battleTick(dt){combatStep(dt);for(let i=drops.length-1;i>=0;i--){let d=drops[i];if(Math.hypot(d.x-hero.x,d.y-hero.y)<15){hero.gold+=d.gold;if(d.item!==null&&!hero.bag.includes(d.item))hero.bag.push(d.item);drops.splice(i,1);sound(540);save()}}fx=fx.filter(f=>(f.t-=dt)>0);if(hero.hp<=0){playing=false;document.body.classList.remove('play');hero.hp=100;hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();panel('Падение',`<p>Половина монет потеряна. Снаряжение сохранено.</p><button class="primary" onclick="resume()">Возродиться</button>`)}else if(finishReady34()){playing=false;document.body.classList.remove('play');panel('Поселение пало',`<p>Следующая область: ${hero.stage<2?'город':'укреплённый гарнизон'}</p><button class="primary" onclick="advance()">Продолжить поход</button>`);save()}}
 onkeydown=e=>{keys[e.key]=true;if(playing&&[' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key===' ')attack();if(e.key==='Shift')dodge();if(e.key==='Escape'&&playing)leave()};onkeyup=e=>keys[e.key]=false;document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});document.addEventListener('click',e=>{if(e.target.closest('button'))sound(280)});function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(settings.motion)clock=t;if(playing){let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);let len=Math.hypot(dx,dy)||1;if(dx||dy)facing=Math.atan2(dy,dx);if(dodgeTime>0)moveUnit(hero,Math.cos(facing)*150*dt,Math.sin(facing)*150*dt);else moveUnit(hero,dx/len*55*dt,dy/len*55*dt);hero.x=Math.max(-300,Math.min(600,hero.x));hero.y=Math.max(-300,Math.min(500,hero.y));battleTick(dt);updateHUD();saveClock+=dt;if(saveClock>=2){saveClock=0;save()}}scene();combatArt();requestAnimationFrame(frame)}// HOLLOW CROWN 0.5 — deterministic navigation and readable melee.
 const BOUNDS={x0:-300,y0:-300,x1:600,y1:500},CELL=8;
 let navCache=new Map(),routeStats={queries:0},facing=0,dodgeTime=0,dodgeCD=0,attackWind=0,attackFacing=0,saveClock=0;
@@ -1681,7 +1681,7 @@ start=function(i){contractOpen25=false;clearHold25();return startBefore25(i)};
 resume=function(){contractOpen25=false;clearHold25();return resumeBefore25()};
 advance=function(){contractOpen25=false;clearHold25();return advanceBefore25()};
 function settleContract25(){
- const c=contract25();if(!c||c.claimed||!goal25(c).complete||foes.some(f=>f.hp>0)||drops.length)return 0;
+ const c=contract25();if(!c||c.claimed||!goal25(c).complete||(!mission34()&&foes.some(f=>f.hp>0))||(mission34()&&!finishReady34())||drops.length)return 0;
  const gold=reward25(c);c.claimed=true;hero.gold+=gold;save();return gold;
 }
 panel=function(title,html){
@@ -1714,7 +1714,7 @@ inventory19=function(tab='gear'){
  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===3)));
  while(tabs.nextElementSibling)tabs.nextElementSibling.remove();
  const c=contract25();
- tabs.insertAdjacentHTML('afterend','<p class="hc25-intro">Выберите одно поручение области. Завершите поручение до полной зачистки. Награда выдаётся один раз после сбора добычи. Смерть сбрасывает ход поручения, но не выбор.</p><div class="hc25-list">'+contractCard25('road',c)+contractCard25('hunt',c)+'</div>');
+ tabs.insertAdjacentHTML('afterend','<p class="hc25-intro">Выберите одно поручение области. Завершите поручение до победы в области. Награда выдаётся один раз после сбора добычи. Смерть сбрасывает ход поручения, но не выбор.</p><div class="hc25-list">'+contractCard25('road',c)+contractCard25('hunt',c)+'</div>');
  contractOpen25=true;forgeOpen19=false;oathOpen24=false;
 };
 const damageBefore25=damageFoe;
@@ -2436,6 +2436,82 @@ combatArt=function(){
   const a=Math.atan2(hero.y-f.y,hero.x-f.x),x=f.x+Math.cos(a)*5,y=f.y+Math.sin(a)*5;
   g.globalAlpha=Math.min(.55,f.cd);rect(x-2,y+2,3,1,'#a89b79');rect(x+2,y+4,2,1,'#80745b')
  }}finally{g.restore()}
+};
+
+/* 0.34 — Siege of the Trade Gate. Campaign objective on entry to region II. */
+let cache34=null,hold34=0;
+function plan34(){
+ if(cache34)return cache34;
+ const used=roadPlan25(2),points=[];
+ for(const [x,y,name] of [[100,140,'Западная баррикада'],[364,141,'Торговые ворота'],[470,145,'Выход на тракт']]){
+  let p=null;
+  for(let r=0;r<=64&&!p;r+=8)for(let i=0;i<(r?16:1)&&!p;i++){
+   const a=i*Math.PI/8,xx=Math.round(x+r*Math.cos(a)),yy=Math.round(y+r*Math.sin(a));
+   if(solidAt(xx,yy,2,12)||[...used,...points].some(q=>Math.hypot(xx-q.x,yy-q.y)<38))continue;
+   if(Math.hypot(xx-35,yy-145)>12&&!pathTo(35,145,xx,yy,2).length)continue;
+   p={x:xx,y:yy,name}
+  }
+  if(!p)return [];points.push(p)
+ }
+ return cache34=points
+}
+function mission34(h=hero){return h?.stage===2&&h?.mission34?.stage===2&&plan34().length===3?h.mission34:null}
+function progress34(){const m=mission34();return m?Math.max(0,Math.min(2,Number.isInteger(m.captured)?m.captured:0)):0}
+function captain34(){return foes.some(f=>f.hp>0&&f.elite23==='sentinel')}
+function activePoint34(){return mission34()?plan34()[progress34()]:null}
+function safePoint34(p){return !!p&&Math.hypot(hero.x-p.x,hero.y-p.y)<=15&&!blocked(hero.x,hero.y)&&clearLine(hero.x,hero.y,p.x,p.y)}
+function contested34(p){return !!p&&foes.some(f=>f.hp>0&&Math.hypot(f.x-p.x,f.y-p.y)<33&&clearLine(f.x,f.y,p.x,p.y))}
+function exitReady34(){return !!mission34()&&progress34()===2&&!captain34()&&!drops.length}
+function finishReady34(){return mission34()?exitReady34()&&safePoint34(plan34()[2])&&!contested34(plan34()[2]):foes.every(f=>f.hp<=0)&&drops.length===0}
+function captureTick34(dt){
+ const m=mission34(),p=activePoint34();
+ if(!playing||!m||progress34()>=2||!safePoint34(p)||contested34(p)||dodgeTime>0){hold34=0;return}
+ hold34+=Math.max(0,Math.min(.1,dt));
+ if(hold34>=2-1e-6){m.captured=progress34()+1;hold34=0;fx.push({x:p.x,y:p.y,t:.45,kind:'oath24',oath:'way'});save();sound(660)}
+}
+const advanceBefore34=advance,startBefore34=start,homeBefore34=home,panelBefore34=panel,tickBefore34=battleTick,invBefore34=inventory19;
+advance=function(){
+ const result=advanceBefore34();hold34=0;
+ if(hero.stage===2&&plan34().length===3){hero.mission34={stage:2,captured:0};save()}
+ else if(hero.mission34){delete hero.mission34;save()}
+ return result
+};
+start=function(i){hold34=0;return startBefore34(i)};
+home=function(){hold34=0;return homeBefore34()};
+inventory19=function(tab){if(playing)hold34=0;return invBefore34(tab)};
+panel=function(title,html){
+ if(title==='Падение'&&mission34()){hero.mission34.captured=0;hold34=0;save()}
+ if(title==='Поселение пало'&&mission34())html='<p>Ворота захвачены. Путь открыт; оставшиеся противники не преследуют вас в следующей области.</p>'+html;
+ return panelBefore34(title,html)
+};
+battleTick=function(dt){tickBefore34(dt);if(playing&&hero.hp>0)captureTick34(dt)};
+const hudBefore34=updateHUD;
+updateHUD=function(){
+ hudBefore34();if(!mission34()||!refs22)return;
+ const n=refs22.nodes,p=activePoint34(),v=progress34();
+ const title=v<2?p.name:captain34()?'Победите стража':drops.length?'Соберите добычу':'Выйдите через ворота';
+ text22(n.objective,title);
+ text22(n.count,v<2?(contested34(p)?'Угроза':safePoint34(p)?Math.round(hold34/2*100)+'%':v+' / 2'):exitReady34()?Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' ед.':'2 / 2');
+ meter22(n.progress,(v+(v<2?hold34/2:0))/2*100)
+};
+const artBefore34=combatArt;
+combatArt=function(){
+ artBefore34();if(!playing||!mission34())return;
+ const p=activePoint34(),v=progress34(),isExit=v===2,ready=!isExit||exitReady34(),near=safePoint34(p),danger=contested34(p);
+ const color=!ready?'#8f9381':danger?'#c58a6b':'#dfc391',ox=Math.round(W/2-hero.x),oy=Math.round(H/2-hero.y);
+ g.save();try{g.translate(ox,oy);
+  for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+   pixelLine08(p.x+dx*15,p.y+dy*8,p.x+dx*8,p.y+dy*8,color,1);
+   pixelLine08(p.x+dx*15,p.y+dy*8,p.x+dx*15,p.y+dy*3,color,1)
+  }
+  const y=near?Math.min(p.y-48,hero.y-48):p.y-19;
+  if(near&&!isExit){rect(p.x-15,y-2,30,6,'#2c3027');rect(p.x-14,y-1,28,4,'#555343');rect(p.x-14,y-1,28*hold34/2,4,color)}
+  else{poly([[p.x-4,y],[p.x,y-5],[p.x+4,y],[p.x,y+5]],'#292d27');poly([[p.x-2,y],[p.x,y-3],[p.x+2,y],[p.x,y+3]],color)}
+  if(p.x+ox<15||p.x+ox>W-15||p.y+oy<15||p.y+oy>H-15){
+   const a=Math.atan2(p.y-hero.y,p.x-hero.x),x=hero.x+Math.cos(a)*29,y=hero.y+Math.sin(a)*29;
+   poly([[x+Math.cos(a)*5,y+Math.sin(a)*5],[x-Math.cos(a)*3-Math.sin(a)*3,y-Math.sin(a)*3+Math.cos(a)*3],[x-Math.cos(a)*3+Math.sin(a)*3,y-Math.sin(a)*3-Math.cos(a)*3]],color)
+  }
+ }finally{g.restore()}
 };
 
 window.addEventListener("blur",()=>{keys={}});home();requestAnimationFrame(frame);</script></html>

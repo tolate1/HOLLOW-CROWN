@@ -1,0 +1,18 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.33",
+    "HOLLOW CROWN · DEVELOPMENT 0.34"
+  ],
+  [
+    "else if(foes.every(f=>f.hp<=0)&&drops.length===0){playing=false;",
+    "else if(finishReady34()){playing=false;"
+  ],
+  [
+    "!goal25(c).complete||foes.some(f=>f.hp>0)||drops.length",
+    "!goal25(c).complete||(!mission34()&&foes.some(f=>f.hp>0))||(mission34()&&!finishReady34())||drops.length"
+  ],
+  [
+    "Завершите поручение до полной зачистки. Награда выдаётся один раз после сбора добычи.",
+    "Завершите поручение до победы в области. Награда выдаётся один раз после сбора добычи."
+  ]
+]

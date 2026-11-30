@@ -37,6 +37,12 @@ try:
     q.keyboard.down('ArrowRight')
     try:q.wait_for_function('drops.length===0',timeout=10000)
     finally:q.keyboard.up('ArrowRight')
+   if stage==2:
+    check('new siege does not auto-complete after ordinary loot',q.evaluate('playing&&mission34()&&progress34()===0'))
+    for j in range(2):
+     q.evaluate(f'hero.x=plan34()[{j}].x;hero.y=plan34()[{j}].y')
+     q.wait_for_function(f'progress34()==={j+1}',timeout=10000)
+    q.evaluate('hero.x=plan34()[2].x;hero.y=plan34()[2].y')
    q.wait_for_function('!playing&&document.querySelector("#menu").textContent.includes("Поселение пало")',timeout=10000)
    check(f'stage {stage}: loot collection increases gold and completes stage',q.evaluate(f'drops.length===0&&hero.gold>{previous["gold"]}'))
    stages.append(stage)
