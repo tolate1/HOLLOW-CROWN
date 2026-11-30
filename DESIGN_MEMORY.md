@@ -76,3 +76,6 @@ First exact candidate mock draw QA: 29/29 assertions; 119/120/123 clear curb pos
 
 # 0.27 — Last Light
 Three tier-specific world-space shadow/illumination layers, cached per tier, mounted facade lamps and plaza inlays, restrained screen wash. Capture marker now brackets the actual interaction zone and raises progress above the hero; HUD reports actual percent or contested state. No simulation, geometry, navigation, combat or economy changes. Added matched review27 at mobile/desktop, state and raster scope, capture progress/threat, cache and light placement checks. Syntax checked; candidate visual score pending. No merge.
+
+## 0.27 correction
+Adjusted mounted lamps to actual walkable frontage rather than collision margins; capture bar remains above hero even when vertically offset; used explicit light function reassignment instead of duplicate declaration. Exact candidate mock DOM/Canvas checks passed: 14/14, placement counts [{"tier":2,"count":10,"mounted":8},{"tier":3,"count":10,"mounted":8},{"tier":4,"count":10,"mounted":8}]. Full raster and runtime still pending. No visual approval.

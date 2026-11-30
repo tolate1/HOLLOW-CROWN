@@ -31,7 +31,7 @@ with sync_playwright() as pw:
   check('threat shown rather than false progress',q.evaluate('contractHUD25.v.textContent==="Угроза"'))
   q.screenshot(path=str(out/f'threat_{w}.png'))
   for t in [2,3,4]:
-   check(f'{t}: mounted lights valid',q.evaluate(f'lamps27({t}).length>=2&&lamps27({t}).every(p=>!solidAt(p.x,p.y,{t},1))'))
+   check(f'{t}: mounted lights valid',q.evaluate(f'lamps27({t}).length>=2&&lamps27({t}).some(p=>p.kind!=="inlay")&&lamps27({t}).every(p=>!solidAt(p.x,p.y,{t},1))'))
   check('static shadows bounded',q.evaluate('shadeCache27.size<=3&&lampCache27.size<=3'))
   a.close();q.close()
  b.close()

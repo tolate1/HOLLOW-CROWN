@@ -1923,7 +1923,7 @@ function lamps27(t){
  const a=[],plan=cityPlan(t);
  for(const h of plan.houses){
   if(h.suburb12||h.connector18||!['inn','market','smith','guild','keep','cathedral','chapel','hall'].includes(h.variant))continue;
-  const x=Math.round(h.x+h.w*.5),y=Math.round(h.y+h.h+5);
+  const x=Math.round(h.x+h.w*.5),y=Math.round(h.y+h.h+12);
   if(!solidAt(x,y,t,1)&&roadDistance10(x,y,t)<=3)a.push({x,y,kind:h.variant==='smith'?'forge':'lantern'});
  }
  const p=plan.plaza18;
@@ -1974,7 +1974,7 @@ cityDetails=function(n,objects){
 /* Lighting is evaluated in world space, not attached to the camera.
    Screen wash is cached; local objective/attack signals are drawn afterwards. */
 let washCache27=null;
-function light20(t){
+light20=function(t){
  const key=W+','+H+','+t;
  if(washCache27?.key!==key){
   const a=document.createElement('canvas');a.width=W;a.height=H;const ctx=a.getContext('2d');
@@ -1985,7 +1985,7 @@ function light20(t){
   vg.addColorStop(0,'#171e1a00');vg.addColorStop(.68,'#171e1a12');vg.addColorStop(1,'#171e1a33');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);washCache27={key,canvas:a};
  }g.drawImage(washCache27.canvas,0,0);
-}
+};
 /* Replace the tiny marker with a ground bracket and an overhead, stateful capture cue. */
 const markBefore27=mark25;
 function captureVisual27(x,y,progress,done){
@@ -2008,7 +2008,7 @@ mark25=function(x,y,progress,done){
   g.globalAlpha=1;
   if(done){rect(x-2,y-2,2,2,color);rect(x,y,2,2,color);rect(x+2,y-4,2,4,color);return}
   if(!s.active)return;
-  const yy=s.near?y-43:y-17;
+  const yy=s.near?Math.min(y-43,hero.y-43):y-17;
   if(s.near){
    rect(x-14,yy-2,28,7,'#292e26');rect(x-13,yy-1,26,5,'#595547');
    rect(x-12,yy,24*s.progress,3,color);
