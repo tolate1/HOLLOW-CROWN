@@ -10,7 +10,7 @@ def make(b,path,w,h):
  q.set_content('<script>window.requestAnimationFrame=()=>0;const store=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}})</script>'+path.read_text())
  return q
 def fixture(q):
- q.evaluate('start(0);hero.stage=4;hero.x=214;hero.y=145;hero.level=5;hero.gold=123;hero.hp=100;hero.bag=[0,1,2];foes=(typeof spawnBefore23==='function'?spawnBefore23:spawnStage)(4);foes.forEach(safeSpawn);drops=[];fx=[];clock=500;scene();combatArt();updateHUD()')
+ q.evaluate('start(0);hero.stage=4;hero.x=214;hero.y=145;hero.level=5;hero.gold=123;hero.hp=100;hero.bag=[0,1,2];foes=(typeof spawnBefore23==="function"?spawnBefore23:spawnStage)(4);foes.forEach(safeSpawn);drops=[];fx=[];clock=500;scene();combatArt();updateHUD()')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  for w,h in [(1280,800),(390,844),(320,568),(844,390)]:

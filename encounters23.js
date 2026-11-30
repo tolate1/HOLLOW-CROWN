@@ -28,7 +28,7 @@ function hitZone23(f,x,y,p=pattern23(f)){
  const d=Math.hypot(dx,dy);return d<=p.range&&(d<.01||along/d>=Math.cos(p.half));
 }
 function approach23(f,dt,speed,stop){
- const d=Math.hypot(hero.x-f.x,hero.y-f.y);if(d>180||d<=stop)return;
+ const d=Math.hypot(hero.x-f.x,hero.y-f.y);if(d>180||(d<=stop&&clearLine(f.x,f.y,hero.x,hero.y)))return;
  let tx=hero.x,ty=hero.y;
  if(!clearLine(f.x,f.y,tx,ty)){
   f.routeWait=(f.routeWait||0)-dt;
@@ -84,18 +84,18 @@ combatStep=function(dt){if(attackWind>0&&(attackWind-=dt)<=0){attackWind=0;swing
 function eliteBody23(x,y,f){
  const s=eliteSpec23[f.elite23],p=f.ePattern23||pattern23(f),wind=f.eState23==='wind',recover=f.eState23==='recover',a=f.eFace23||0;
  const phase=wind?'wind':recover&&f.eTimer23>p.recover*.65?'swing':f.flash>0?'hurt':'idle';
- const kind=f.elite23==='raider'?'scout':'knight',old=armor21[kind];
+ const kind=f.elite23==='raider'?'scout':'knight',old=armor21[kind],oldBlade=blade21;
  const palette={...old,ink:s.ink,mid:s.armor,light:s.edge,edge:'#eddfb8',cloth:s.cloth};
  g.save();try{
   g.translate(x,y);const scale=f.elite23==='marshal'?1.22:1.04;g.scale(scale,scale);g.translate(-x,-y);
-  armor21[kind]=palette;
+  armor21[kind]=palette;if(f.elite23==='raider')blade21=()=>{};
   character21(x,y,kind,a,!wind&&!recover&&Math.hypot(hero.x-x,hero.y-y)>p.trigger,phase,wind?1-f.eTimer23/p.wind:recover?1-f.eTimer23/p.recover:0,0,clock);
   if(f.elite23==='marshal'){poly([[x-7,y-33],[x-6,y-40],[x-2,y-36],[x,y-42],[x+3,y-36],[x+7,y-40],[x+6,y-33]],'#362d27');poly([[x-5,y-34],[x-5,y-37],[x-2,y-34],[x,y-39],[x+3,y-34],[x+5,y-37],[x+5,y-34]],s.edge)}
   if(f.elite23==='raider'){
-   const dx=Math.cos(a),dy=Math.sin(a),hx=x+dx*6,hy=y-9+dy*6;pixelLine08(hx-dx*10,hy-dy*10,hx+dx*22,hy+dy*22,'#372f27',3);pixelLine08(hx-dx*9,hy-dy*9,hx+dx*18,hy+dy*18,'#b29b72');poly([[hx+dx*26,hy+dy*26],[hx+dx*17-dy*3,hy+dy*17+dx*3],[hx+dx*18,hy+dy*18],[hx+dx*17+dy*3,hy+dy*17-dx*3]],'#cbd3c1');
+   const aim=a+(wind?-.20:0),dx=Math.cos(aim),dy=Math.sin(aim),thrust=recover?Math.max(0,1-f.eTimer23/p.recover)*8:wind?-4:0,hx=x+dx*(6+thrust),hy=y-9+dy*(6+thrust);pixelLine08(hx-dx*10,hy-dy*10,hx+dx*22,hy+dy*22,'#372f27',3);pixelLine08(hx-dx*9,hy-dy*9,hx+dx*18,hy+dy*18,'#b29b72');poly([[hx+dx*26,hy+dy*26],[hx+dx*17-dy*3,hy+dy*17+dx*3],[hx+dx*18,hy+dy*18],[hx+dx*17+dy*3,hy+dy*17-dx*3]],'#cbd3c1');
   }
   if(f.elite23==='sentinel'&&!recover){rect(x-11,y-16,3,8,'#e2c87c')}
- }finally{armor21[kind]=old;g.restore()}
+ }finally{armor21[kind]=old;blade21=oldBlade;g.restore()}
 }
 actor=function(x,y,col,player,entity=null){
  if(!player&&entity?.elite23&&eliteSpec23[entity.elite23])return eliteBody23(x,y,entity);
@@ -144,6 +144,6 @@ updateHUD=function(){
  const b=bossHUD23,near=foes.filter(f=>f.elite23&&f.hp>0&&Math.hypot(hero.x-f.x,hero.y-f.y)<145).sort((a,z)=>(z.elite23==='marshal')-(a.elite23==='marshal')||Math.hypot(hero.x-a.x,hero.y-a.y)-Math.hypot(hero.x-z.x,hero.y-z.y))[0];
  b.el.hidden=!near;if(!near)return;
  text22(b.title,eliteSpec23[near.elite23].name);
- text22(b.state,near.eState23==='recover'?'Открыт':near.eState23==='wind'?'Атака':near.elite23==='marshal'&&near.hp<=near.max/2?'Фаза II':near.elite23==='sentinel'?'Защита':'Фаза I');
+ text22(b.state,near.eState23==='recover'?'Открыт':near.eState23==='wind'?'Атака':near.elite23==='marshal'&&near.hp<=near.max/2?'Фаза II':near.elite23==='sentinel'?'Защита':near.elite23==='raider'?'Дистанция':'Фаза I');
  meter22(b.bar,near.hp/near.max*100);b.el.classList.toggle('hc23-open',near.eState23==='recover');
 };
