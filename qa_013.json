@@ -1,0 +1,22 @@
+{
+  "version": "0.13",
+  "baseline": "d0f13b30ced2a6d89e80460a6d04d0004effea23",
+  "checks": {
+    "tests.json": 26,
+    "tests_city.json": 21,
+    "tests_actors.json": 13,
+    "tests_feel.json": 13,
+    "tests_living.json": 11,
+    "tests_landmarks.json": 7,
+    "tests_density.json": 14,
+    "tests_compare.json": 1,
+    "tests_arch13.json": 9
+  },
+  "total": 115,
+  "paired_combat_snapshots": 120,
+  "limitations": [
+    "mock storage",
+    "physical phone performance not measured",
+    "static visual audit only"
+  ]
+}
