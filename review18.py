@@ -48,7 +48,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  browser=b.version
  for w,h in [(1280,800),(390,844)]:
-  old=make(b,p/'base18.html',w,h);new=make(b,p/'index.html',w,h)
+  old=make(b,p/'base18.html',w,h);new=make(b,p/'base20.html',w,h)
   for t in [1,2,3,4]:
    frames=[];stats=[]
    for name,page in [('017',old),('018',new)]:
@@ -107,5 +107,5 @@ with sync_playwright() as pw:
   q.screenshot(path=str(out/f'lab_{w}_bottom.png'));labs.append({'viewport':[w,h],'scroll_height':q.locator('#menu').evaluate('(m)=>m.scrollHeight')});q.close()
  b.close()
 check('no JavaScript page errors',not errors)
-report={'baseline_blob':subprocess.check_output(['git','hash-object',str(p/'base18.html')],text=True).strip(),'candidate_blob':subprocess.check_output(['git','hash-object',str(p/'index.html')],text=True).strip(),'browser':browser,'platform':platform.platform(),'checks':checks,'pairs':pairs,'labs':labs,'errors':errors,'limitations':['Desktop Chromium with mocked storage for paired fixtures; real reload is tested separately by runtime16.py.','Touch is Chromium emulation, not a physical phone.','Localized masks are geometry/path-derived regions, not per-pixel art approval.','No independent visual score or AAA approval is claimed.']}
+report={'baseline_blob':subprocess.check_output(['git','hash-object',str(p/'base18.html')],text=True).strip(),'candidate_blob':subprocess.check_output(['git','hash-object',str(p/'base20.html')],text=True).strip(),'live_candidate_blob':subprocess.check_output(['git','hash-object',str(p/'index.html')],text=True).strip(),'browser':browser,'platform':platform.platform(),'checks':checks,'pairs':pairs,'labs':labs,'errors':errors,'limitations':['Desktop Chromium with mocked storage for paired fixtures; real reload is tested separately by runtime16.py.','Touch is Chromium emulation, not a physical phone.','Localized masks are geometry/path-derived regions, not per-pixel art approval.','No independent visual score or AAA approval is claimed.']}
 (out/'review18.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))

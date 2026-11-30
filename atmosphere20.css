@@ -1,0 +1,9 @@
+
+/* 0.20: headers are legible against the actual world; return action outside scroller. */
+body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#101711f7 0%,#101711dd 34%,#10171130 80%),linear-gradient(0deg,#1017119c,transparent 60%)}
+#menu.hc19-screen .back,#menu.hc19-screen h2{color:#f0e5cd;text-shadow:0 2px 4px #0b100c}
+#menu.hc19-screen .hc20-stickyreturn{flex:none;margin:10px 0 0;min-height:46px;border-radius:5px}
+#menu.hc19-screen:has(.hc20-stickyreturn) .panel{max-height:58dvh}
+.hc19-screen .hc19-tabs{position:sticky;top:-16px;background:#252b22;z-index:1;padding-top:5px}
+@media(max-width:600px){body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(0deg,#101711f9 0%,#101711e6 58%,#10171160 100%)}#menu.hc19-screen .hc19-tabs{top:-13px}#menu.hc19-screen:has(.hc20-stickyreturn) .panel{max-height:55dvh}}
+@media(max-height:600px){#menu.hc19-screen:has(.hc20-stickyreturn) .panel{max-height:none}#menu.hc19-screen .hc19-tabs{position:static}}

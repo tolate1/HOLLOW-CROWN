@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  a=make(b,p/'base16.html',390,844);a.get_by_role('button',name='Настройки',exact=True).click();a.locator('input[aria-label="Громкость"]').fill('37');check('0.15 negative control: settings destroys menu DOM',a.evaluate('!document.getElementById("menu")&&document.body.textContent.includes("hc.settings")'));a.close()
  q=make(b,p/'index.html',390,844);q.get_by_role('button',name='Настройки',exact=True).click();q.locator('input[aria-label="Громкость"]').fill('37');q.locator('input[aria-label="Движение фона"]').uncheck();check('0.16 settings controls preserve DOM and save values (mock storage)',q.evaluate('!!document.getElementById("menu")&&read("hc.settings",{}).volume===37&&read("hc.settings",{}).motion===false'));q.get_by_role('button',name='Назад').click();q.get_by_text('Играть',exact=False).first.click();q.get_by_role('button',name='Начать').first.click();check('visible Back → Play → slot works',q.evaluate('playing&&hero.stage===1'));q.get_by_role('button',name='Пауза').click();check('pause visible menu',q.get_by_text('Играть',exact=False).first.is_visible());q.close()
  for w,h in [(1280,800),(390,844)]:
-  a=make(b,p/'base16.html',w,h);q=make(b,p/'index.html',w,h)
+  a=make(b,p/'base16.html',w,h);q=make(b,p/'base20.html',w,h)
   for t in [1,2,3,4]:
    frames=[];stats=[]
    for name,page in [('015',a),('016',q)]:
@@ -64,5 +64,5 @@ with sync_playwright() as pw:
   height=q.locator('#menu').evaluate('(m)=>m.scrollHeight');q.locator('#menu').evaluate('(m,h)=>{m.style.height=h+"px";m.style.overflow="visible";m.scrollTop=0}',height);q.screenshot(path=str(out/f'lab_{w}_complete.png'),full_page=True);labs.append({'viewport':[w,h],'expanded_content_height':height});q.close()
  b.close()
 check('no JS page errors',not errors)
-report={'baseline_blob':blob(p/'base16.html'),'candidate_blob':blob(p/'index.html'),'browser':browser,'platform':platform.platform(),'checks':checks,'pairs':pairs,'assets':assets,'dispatch':dispatch,'labs':labs,'errors':errors,'limitations':['Deterministic fixture with mock storage; not a full live session.','Stats tested separately from intentional control styling.','Canvas mask excludes intentionally changed city/interior and suburban assets.','0.15 CI vs local differed by one changed pixel in desktop tiers 3 and 4; counts environment-dependent.']}
+report={'baseline_blob':blob(p/'base16.html'),'candidate_blob':blob(p/'base20.html'),'live_candidate_blob':blob(p/'index.html'),'browser':browser,'platform':platform.platform(),'checks':checks,'pairs':pairs,'assets':assets,'dispatch':dispatch,'labs':labs,'errors':errors,'limitations':['Deterministic fixture with mock storage; not a full live session.','Stats tested separately from intentional control styling.','Canvas mask excludes intentionally changed city/interior and suburban assets.','0.15 CI vs local differed by one changed pixel in desktop tiers 3 and 4; counts environment-dependent.']}
 (out/'review16.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
