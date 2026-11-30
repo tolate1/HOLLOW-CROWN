@@ -1,7 +1,7 @@
 
 /* 0.20 — Ashlands: authored material palettes, world-space texture and restrained lighting.
    No changes to collisions, RNG, simulation, actors, combat or stage I canvas. */
-const terrainCache20=new Map(),stoneCache20=new Map(),propCache20=new Map();
+const terrainCache20=new Map(),stoneCache20=new Map(),propCache20=new Map(),distanceCache20=new Map();
 const terrainBefore20=groundArt,roadsBefore20=roads,treeBefore20=tree,detailsBefore20=cityDetails,sceneBefore20=scene;
 const climate20={
  2:{grass:[[63,75,49],[77,88,55],[89,98,63],[102,107,71]],dirt:[[91,82,63],[106,94,70],[122,108,80]],stone:[[111,105,85],[126,119,98],[143,134,111]],leaf:['#293d29','#394e30','#52643b','#77834c']},
@@ -21,7 +21,7 @@ function material20(x,y,t,d=roadDistance10(x,y,t)){
  let wear=Math.max(0,Math.min(1,(7-d)/10))*.68;
  wear=Math.max(wear,Math.max(0,(moist-.64)*1.2));
  let rgb=mix20(grass,p.dirt[Math.min(2,Math.floor(field*3))],wear);
- const bump=grain<.035?-10:grain>.965?10:Math.round((grain-.5)*5);
+ const bump=grain<.025?-7:grain>.98?7:Math.round((grain-.5)*4);
  return rgb.map(v=>Math.max(0,Math.min(255,v+bump)));
 }
 function stonePixel20(x,y,t,d){
@@ -33,18 +33,23 @@ function stonePixel20(x,y,t,d){
  const edge=v===1&&!joint?8:v===5&&!joint?-8:0,grain=r<.04?-9:r>.96?6:0;
  return rgb.map(c=>Math.max(0,Math.min(255,c+edge+grain)));
 }
+function distanceTile20(t,tx,ty){
+ const key=[t,tx,ty].join(',');if(distanceCache20.has(key))return distanceCache20.get(key);
+ const d=new Float32Array(4096);for(let y=0;y<64;y++)for(let x=0;x<64;x++)d[y*64+x]=roadDistance10(tx*64+x,ty*64+y,t);
+ distanceCache20.set(key,d);if(distanceCache20.size>192)distanceCache20.delete(distanceCache20.keys().next().value);return d;
+}
 function cacheTile20(cache,t,tx,ty,stone){
  const key=[t,tx,ty].join(',');if(cache.has(key))return cache.get(key);
- const tile=document.createElement('canvas');tile.width=tile.height=64;const ctx=tile.getContext('2d'),im=ctx.createImageData(64,64);
+ const tile=document.createElement('canvas');tile.width=tile.height=64;const ctx=tile.getContext('2d'),im=ctx.createImageData(64,64),dist=distanceTile20(t,tx,ty);
  for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-  const wx=tx*64+x,wy=ty*64+y,d=roadDistance10(wx,wy,t),rgb=stone?stonePixel20(wx,wy,t,d):material20(wx,wy,t,d);
-  if(!rgb)continue;let i=(y*64+x)*4;im.data.set([rgb[0],rgb[1],rgb[2],255],i);
+  const wx=tx*64+x,wy=ty*64+y,d=dist[y*64+x],rgb=stone?stonePixel20(wx,wy,t,d):material20(wx,wy,t,d);
+  if(!rgb)continue;let i=(y*64+x)*4;im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255;
  }
  ctx.putImageData(im,0,0);
  // Tufts occur in coherent patches, not a uniform confetti pattern; avoid road centers.
  if(!stone){for(let y=2;y<62;y+=3)for(let x=2;x<62;x+=3){
   const wx=tx*64+x,wy=ty*64+y,n=pixelNoise(wx,wy,734);
-  if(n<.87||noise20(wx,wy,23,735)<.45||roadDistance10(wx,wy,t)<5)continue;
+  if(n<.90||noise20(wx,wy,23,735)<.47||dist[y*64+x]<5)continue;
   ctx.fillStyle=climate20[t].leaf[1];ctx.fillRect(x,y,1,2);ctx.fillRect(x-1,y+1,3,1);ctx.fillStyle=climate20[t].leaf[3];ctx.fillRect(x+1,y-1,1,2);
  }}
  cache.set(key,tile);if(cache.size>192)cache.delete(cache.keys().next().value);return tile;
@@ -120,3 +125,26 @@ inventory19=function(tab='gear'){
  const m=$('#menu'),action=m.querySelector('.hc19-return'),p=m.querySelector('.panel');
  if(action&&p){m.appendChild(action);action.classList.add('hc20-stickyreturn')}
 };
+
+/* 0.20 second art pass — lower the architectural value range, preserve roof identity.
+   Color transform is scoped to existing building/stone primitives, never actors or hit signals. */
+const paintRect20=rect,paintPoly20=poly,buildBefore20=building,wallBefore20=cityWall,gateBefore20=gateTower18,plazaBefore20=drawPlaza18,gardenBefore20=gardenBed18;
+let tintDepth20=0;const tintCache20=new Map();
+function tintColor20(col){
+ if(!tintDepth20||typeof col!=='string'||!/^#[0-9a-f]{6}$/i.test(col))return col;
+ if(tintCache20.has(col))return tintCache20.get(col);
+ const rgb=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),lum=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2],chroma=Math.max(...rgb)-Math.min(...rgb);
+ const amount=chroma<55?.16:chroma<90?.09:.035,shade=lum>125?amount:amount*.5;
+ const target=[83,84,73];const v=rgb.map((c,i)=>Math.round(c*(1-shade)+target[i]*shade));
+ const out='#'+v.map(c=>c.toString(16).padStart(2,'0')).join('');tintCache20.set(col,out);return out;
+}
+rect=function(x,y,w,h,col){paintRect20(x,y,w,h,tintColor20(col))};
+poly=function(points,col){paintPoly20(points,tintColor20(col))};
+function tintScope20(fn,args){
+ tintDepth20++;try{return fn(...args)}finally{tintDepth20--}
+}
+building=function(h){if(tier20()<2)return buildBefore20(h);return tintScope20(buildBefore20,[h])};
+cityWall=function(h){return tintScope20(wallBefore20,[h])};
+gateTower18=function(...args){return tintScope20(gateBefore20,args)};
+drawPlaza18=function(...args){return tintScope20(plazaBefore20,args)};
+gardenBed18=function(...args){return tintScope20(gardenBefore20,args)};

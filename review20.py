@@ -27,7 +27,7 @@ with sync_playwright() as pw:
    changed=sum(v!=(0,0,0) for v in diff.getdata());total=x.width*x.height
    check(f'{w} tier {t}: exact state and navigation equality',state(a,t)==state(q,t))
    check(f'{w} tier {t}: intended scope',changed==0 if t==1 else changed/total>.35)
-   check(f'{w} tier {t}: deterministic cold/warm cache',q.evaluate('''()=>{let s=c.toDataURL();terrainCache20.clear();stoneCache20.clear();propCache20.clear();lightCache20=null;scene();combatArt();return s===c.toDataURL()&&g.globalAlpha===1}'''))
+   check(f'{w} tier {t}: deterministic cold/warm cache',q.evaluate('''()=>{let s=c.toDataURL();terrainCache20.clear();stoneCache20.clear();propCache20.clear();distanceCache20.clear();lightCache20=null;scene();combatArt();return s===c.toDataURL()&&g.globalAlpha===1}'''))
    if t>=2:
     check(f'{w} tier {t}: all decorations off roads and collision',q.evaluate('props20(hero.stage).every(a=>!solidAt(a.x,a.y,hero.stage,11)&&roadDistance10(a.x,a.y,hero.stage)>=7)'))
     check(f'{w} tier {t}: darker world value',ImageStat.Stat(y.convert('L')).mean[0]<ImageStat.Stat(x.convert('L')).mean[0]-10)
