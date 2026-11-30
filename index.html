@@ -169,7 +169,22 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 #hud .hc23-bar i{display:block;height:100%;background:#b87e51}
 #hud .hc23-open small{color:#c4d6a6}#hud .hc23-open .hc23-bar i{background:#9eb888}
 
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.23</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button onclick="inventory()">Сумка</button></div></div><script>
+
+#menu .hc19-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#menu .hc19-tabs button{padding:8px 4px;font-size:12px}
+.hc24-oathlist{display:grid;gap:10px}
+.hc24-oath{border:1px solid #9d87554d;padding:11px;border-radius:6px;background:#171f18}
+.hc24-oath.is-active{border-color:#c7b078;background:linear-gradient(125deg,#3c3928,#222a21)}
+.hc24-oathhead{display:flex;gap:9px;align-items:center}.hc24-oathhead>div:nth-child(2){flex:1;min-width:0}
+.hc24-oathhead h3{font-size:16px}.hc24-oathhead small{color:#c5b48d}
+.hc24-equipped{font:600 10px system-ui;color:#ded09a;padding:4px 5px;border:1px solid #aa956a}
+.hc24-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0 10px;color:#c6bca4;font:11px system-ui}
+.hc24-trigger b{font-weight:500;text-align:right;color:#e1c998}
+.hc24-intro{font-size:12px!important}
+#hud .hc24-status{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:6px;padding-top:5px;border-top:1px solid #a88d5c40;color:#c7b9a1;font:10px/1.3 system-ui}
+#hud .hc24-status[hidden]{display:none}#hud .hc24-status.is-ready{color:#ebd5a0}
+
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.24</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button onclick="inventory()">Сумка</button></div></div><script>
 const $=s=>document.querySelector(s),c=$('#world'),g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -1484,6 +1499,110 @@ updateHUD=function(){
  text22(b.title,eliteSpec23[near.elite23].name);
  text22(b.state,near.eState23==='recover'?'Открыт':near.eState23==='wind'?'Атака':near.elite23==='marshal'&&near.hp<=near.max/2?'Фаза II':near.elite23==='sentinel'?'Защита':near.elite23==='raider'?'Дистанция':'Фаза I');
  meter22(b.bar,near.hp/near.max*100);b.el.classList.toggle('hc23-open',near.eState23==='recover');
+};
+
+
+/* 0.24 — Oaths of the Ash. Opt-in specialization, bounded combat resource, no legacy stat mutation. */
+const oaths24={
+ iron:{name:'Железная клятва',icon:'crown',role:'Контратака',gate:2,cost:80,description:'Переживите вражескую атаку уклонением. Следующий удар наносит на 4 больше урона первой цели.',trigger:'Уклонение от попадания',charge:'Контрудар'},
+ ash:{name:'Клятва пепла',icon:'sword',role:'Агрессия',gate:3,cost:110,description:'Три успешных удара заряжают следующий удар: +3 урона первой цели и 5 здоровья.',trigger:'Три успешных удара',charge:'Пламя'},
+ way:{name:'Клятва пути',icon:'boot',role:'Мобильность',gate:2,cost:80,description:'Победа над врагом восстанавливает 0,6 с уклонения. После победы здоровье восстанавливается на 3.',trigger:'Победа над врагом',charge:'Свободный шаг'}
+};
+function oathData24(h=hero){
+ const raw=h?.oaths24||{},owned=Object.keys(oaths24).filter(id=>raw.owned?.includes?.(id)&&typeof raw.owned!=='string');
+ return {owned,active:owned.includes(raw.active)?raw.active:null};
+}
+function oath24(){return oathData24().active}
+let oathOpen24=false,chargeState24={iron:false,ash:0},swing24=null;
+function resetOath24(){chargeState24={iron:false,ash:0};swing24=null}
+function quoteOath24(id,h=hero){
+ const def=oaths24[id],d=oathData24(h);if(!def||!h)return {ok:false};
+ const owned=d.owned.includes(id);
+ return {owned,active:d.active===id,ok:owned||h.stage>=def.gate&&Number.isFinite(h.gold)&&h.gold>=def.cost,cost:owned?0:def.cost};
+}
+function selectOath24(id){
+ if(!hero||playing||!inventoryOpen19||!oathOpen24)return false;
+ const q=quoteOath24(id);if(!q.ok)return false;
+ const d=oathData24();if(!q.owned){d.owned.push(id);hero.gold-=q.cost}
+ d.active=d.active===id?null:id;hero.oaths24=d;resetOath24();save();sound(660);inventory19('oaths');return true;
+}
+const startBefore24=start,advanceBefore24=advance,homeBefore24=home,panelBefore24=panel,resumeBefore24=resume,invBefore24=inventory19;
+start=function(i){resetOath24();oathOpen24=false;return startBefore24(i)};
+advance=function(){resetOath24();return advanceBefore24()};
+home=function(){oathOpen24=false;return homeBefore24()};
+panel=function(title,html){oathOpen24=false;return panelBefore24(title,html)};
+resume=function(){oathOpen24=false;return resumeBefore24()};
+function oathCard24(id){
+ const d=oaths24[id],q=quoteOath24(id);
+ const action=q.active?'Снять клятву':q.owned?'Принять клятву':hero.stage<d.gate?'Область '+d.gate:hero.gold<d.cost?'Недостаточно монет':'Открыть · '+d.cost+' мон.';
+ return '<article class="hc24-oath '+(q.active?'is-active':'')+'"><div class="hc24-oathhead"><div class="hc19-emblem">'+icon19(d.icon)+'</div><div><small>'+d.role+'</small><h3>'+d.name+'</h3></div>'+(q.active?'<span class="hc24-equipped">Активна</span>':'')+'</div><p>'+d.description+'</p><div class="hc24-trigger"><small>Условие</small><b>'+d.trigger+'</b></div><button class="hc19-purchase" '+(q.ok?'':'disabled')+' onclick="selectOath24(\''+id+'\')">'+action+'</button></article>';
+}
+inventory19=function(tab='gear'){
+ if(!hero||(!playing&&!inventoryOpen19))return;
+ invBefore24(tab==='oaths'?'gear':tab);
+ if(!inventoryOpen19)return;
+ const tabs=$('#menu .hc19-tabs');if(!tabs)return;
+ tabs.insertAdjacentHTML('beforeend','<button aria-pressed="'+(tab==='oaths')+'" onclick="inventory19(\'oaths\')">Клятвы</button>');
+ if(tab!=='oaths'){oathOpen24=false;return}
+ tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===2)));
+ const pane=$('#menu .panel');
+ while(tabs.nextElementSibling)tabs.nextElementSibling.remove();
+ tabs.insertAdjacentHTML('afterend','<p class="hc24-intro">Одна клятва действует одновременно. Открытые клятвы сохраняются в хронике, смена бесплатна. Боевой заряд сбрасывается при смене, смерти и начале области.</p><div class="hc24-oathlist">'+Object.keys(oaths24).map(oathCard24).join('')+'</div>');
+ oathOpen24=true;forgeOpen19=false;
+};
+function ironTrigger24(){if(oath24()==='iron'&&!chargeState24.iron){chargeState24.iron=true;fx.push({x:hero.x,y:hero.y,t:.45,kind:'oath24',oath:'iron'});sound(540)}}
+const stepBefore24=combatStep;
+combatStep=function(dt){
+ if(oath24()==='iron'&&dodgeTime>0){
+  // Read the exact imminent hit geometry; no charge for ordinary movement or wall-blocked attacks.
+  for(const f of foes){if(f.hp<=0)continue;
+   if(f.elite23){if(f.eState23==='wind'&&f.eTimer23<=dt&&hitZone23(f,hero.x,hero.y,f.ePattern23||pattern23(f))&&clearLine(f.x,f.y,hero.x,hero.y)){ironTrigger24();break}}
+   else if(f.wind>0&&f.wind<=dt){const dx=hero.x-f.x,dy=hero.y-f.y,d=Math.hypot(dx,dy);if(d<25&&Math.cos(Math.atan2(dy,dx)-f.angle)>.4&&clearLine(f.x,f.y,hero.x,hero.y)){ironTrigger24();break}}
+  }
+ }
+ return stepBefore24(dt);
+};
+const swingBefore24=swing,damageBefore24=damageFoe;
+swing=function(){
+ const mode=oath24();if(!mode)return swingBefore24();
+ const current={mode,hit:false,used:false,primed:mode==='iron'?chargeState24.iron:mode==='ash'?chargeState24.ash>=3:false};
+ swing24=current;
+ try{swingBefore24()}finally{
+  swing24=null;
+  if(mode==='ash'&&current.hit&&!current.used)chargeState24.ash=Math.min(3,chargeState24.ash+1);
+ }
+};
+damageFoe=function(f,damage){
+ if(!f||f.hp<=0)return;
+ const before=f.hp,ctx=swing24,mode=oath24();
+ const empower=ctx&&ctx.primed&&!ctx.used&&(ctx.mode==='iron'||ctx.mode==='ash');
+ damageBefore24(f,damage+(empower?(ctx.mode==='iron'?4:3):0));
+ if(f.hp<before&&ctx){ctx.hit=true;if(empower){ctx.used=true;if(ctx.mode==='iron')chargeState24.iron=false;else{chargeState24.ash=0;hero.hp=Math.min(100,hero.hp+5)}fx.push({x:f.x,y:f.y,t:.45,kind:'oath24',oath:ctx.mode})}}
+ if(before>0&&f.hp===0&&mode==='way'){dodgeCD=Math.max(0,dodgeCD-.6);hero.hp=Math.min(100,hero.hp+3);fx.push({x:hero.x,y:hero.y,t:.45,kind:'oath24',oath:'way'});save()}
+};
+const tickBefore24=battleTick;
+battleTick=function(dt){
+ tickBefore24(dt);
+ if(!playing&&hero?.hp===100&&foes.some(f=>f.hp>0))resetOath24();
+};
+let oathHUD24=null;
+const hudBefore24=updateHUD,combatArtBefore24=combatArt;
+updateHUD=function(){
+ hudBefore24();if(!hero||!refs22)return;
+ if(!oathHUD24){const e=document.createElement('div');e.className='hc24-status';e.hidden=true;e.innerHTML='<span class="hc24-statusname"></span><span class="hc24-statusvalue"></span>';refs22.stats.appendChild(e);oathHUD24={e,n:e.firstElementChild,v:e.lastElementChild}}
+ const m=oath24(),h=oathHUD24;h.e.hidden=!m;if(!m)return;
+ text22(h.n,oaths24[m].charge);
+ text22(h.v,m==='iron'?(chargeState24.iron?'Готов':'Ожидание'):m==='ash'?(chargeState24.ash>=3?'Готов':chargeState24.ash+' / 3'):'Пассивно');
+ h.e.classList.toggle('is-ready',m==='iron'?chargeState24.iron:m==='ash'?chargeState24.ash>=3:false);
+};
+combatArt=function(){
+ combatArtBefore24();if(!playing)return;
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
+  for(const e of fx)if(e.kind==='oath24'){
+   const p=clamp21(e.t/.45),color=e.oath==='iron'?'#e1d5ac':e.oath==='ash'?'#d7a06b':'#b6cf99';
+   g.globalAlpha=p;for(let i=0;i<(motion21()?8:4);i++){const a=i*Math.PI/4,r=6+14*(1-p);rect(e.x+Math.cos(a)*r,e.y-11+Math.sin(a)*r,2,2,color)}
+  }
+ }finally{g.restore()}
 };
 
 window.addEventListener("blur",()=>{keys={}});home();requestAnimationFrame(frame);</script></html>
