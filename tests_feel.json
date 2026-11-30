@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "hit effect tagged with weapon and angle",
+    "recoil and spark drawing pure",
+    "three distinct impact phases",
+    "motion setting reduces effect density",
+    "kill creates visual fall and original loot",
+    "enemy impact uses distinct hurt cue",
+    "dodge dust retains direction",
+    "all audio samples finite and bounded",
+    "audio cues distinct and deterministic",
+    "mute avoids sample allocation",
+    "lab effect preview and audio controls",
+    "audio context runs and caches cue after click",
+    "no JS errors"
+  ],
+  "errors": []
+}

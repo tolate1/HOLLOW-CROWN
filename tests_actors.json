@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "four class silhouettes distinct",
+    "three equipped blade renders distinct",
+    "directional sprites differ",
+    "walk has multiple frames",
+    "motion off freezes walk",
+    "attack poses distinct",
+    "wind pose leaves target HP intact",
+    "attack still applies original damage",
+    "hero swing tagged independently of position",
+    "swing retained while moving",
+    "render does not mutate live state",
+    "character atlas added",
+    "no JS errors"
+  ],
+  "errors": []
+}
