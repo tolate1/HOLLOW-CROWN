@@ -27,19 +27,19 @@ def allowed_mask(old,new,t,size):
  for page in [old,new]:
   houses=page.evaluate(f'cityPlan({t}).houses')
   for h in houses:
-   world_rect(draw,[h['x']-20,h['y']-44,h['x']+h['w']+28,h['y']+h['h']+18],ox,oy)
+   world_rect(draw,[h['x']-32,h['y']-50,h['x']+h['w']+40,h['y']+h['h']+36],ox,oy)
  if t>1:
   cfg=new.evaluate(f'window.district18AllowedRegions({t})')
   for box in cfg['connectors']:world_rect(draw,box,ox,oy)
   for route in cfg['routes']:
-   pts=route['points'];width=max(3,round(route['width']*2+4))
+   pts=route['points'];width=max(3,round(route['width']*2+22))
    add_line(draw,pts,width,ox,oy)
   world_rect(draw,cfg['plaza'],ox,oy)
   for pts in cfg['gardens']:add_poly(draw,pts,ox,oy)
-  for box in [[61,101,81,108],[92,101,112,108],[319,99,339,106],[350,99,370,106],[58,306,78,313],[203,305,223,312],[230,305,250,312],[161,101,176,112],[245,119,260,130],[183,212,198,223],[239,290,254,301]]:world_rect(draw,box,ox,oy)
+  for box in [[42,88,76,128],[87,98,144,128],[275,90,324,132],[337,96,382,137],[42,290,82,332],[176,280,216,332],[238,285,278,332],[43,100,75,129],[291,90,330,130],[348,90,388,134],[43,100,72,129],[145,90,180,123],[225,98,260,129],[170,198,205,232],[225,266,262,300],[402,100,438,133],[142,82,180,137],[226,98,268,145],[166,190,210,239],[224,264,268,314],[180,110,248,172]]:world_rect(draw,box,ox,oy)
   for box in cfg['gates']:world_rect(draw,[box[0]-3,box[1]-12,box[0]+box[2]+8,box[1]+box[3]+8],ox,oy)
   # Previous arterial and lane footprints are protected only where the old renderer actually painted.
-  for pts,width in [([[40,140],[440,140]],30),([[214,12],[214,320]],30),([[45,88],[430,88]],18),([[45,240],[430,240]],20),([[177,12],[177,320]],16),([[246,12],[246,320]],16)]:
+  for pts,width in [([[40,140],[440,140]],36),([[214,12],[214,320]],36),([[45,88],[430,88]],34),([[45,240],[430,240]],34),([[177,12],[177,320]],34),([[246,12],[246,320]],34)]:
    add_line(draw,pts,width,ox,oy)
   world_rect(draw,[166,110,263,170],ox,oy)
   world_rect(draw,[198,112,232,178],ox,oy) # fixed combat actors/effects
