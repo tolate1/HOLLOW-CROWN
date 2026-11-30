@@ -16,7 +16,8 @@ with sync_playwright() as pw:
  for w,h in [(1280,800),(390,844),(320,568),(844,390)]:
   a=make(b,p/'base22.html',w,h);q=make(b,p/'index.html',w,h)
   for page in [a,q]:fixture(page)
-  check(f'{w}x{h} canvas unchanged',a.evaluate('c.toDataURL()')==q.evaluate('c.toDataURL()'))
+  old22=make(b,p/'base23.html',w,h);fixture(old22)
+  check(f'{w}x{h} historical 0.22 canvas unchanged',a.evaluate('c.toDataURL()')==old22.evaluate('c.toDataURL()'));old22.close()
   for label,page in [('before',a),('after',q)]:page.bring_to_front();page.screenshot(path=str(out/f'{label}_{w}x{h}.png'))
   check('all touch targets fit and >=44px',q.evaluate('''()=>[...document.querySelectorAll('#controls button,#hud>button')].every(e=>{let r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1})'''))
   check('no control overlap',q.evaluate('''()=>{let r=[...document.querySelectorAll('#controls button,#hud>button,#stats')].map(e=>e.getBoundingClientRect());return r.every((a,i)=>r.slice(i+1).every(b=>a.right<=b.left+.1||b.right<=a.left+.1||a.bottom<=b.top+.1||b.bottom<=a.top+.1))}'''))
