@@ -1,0 +1,192 @@
+/mnt/data/hc15/review15.py:23: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  diff=ImageChops.difference(*frames);changed=sum(x!=(0,0,0) for x in diff.getdata());assert states[0]==states[1];assert (changed==0 if t==1 else changed>0),(t,w,changed);diff.save(out/f'diff_tier{t}_{w}.png');pairs.append({'tier':t,'viewport':[w,h],'changed_canvas_pixels':changed,'total_canvas_pixels':frames[0].width*frames[0].height,'same_state':True})
+/mnt/data/hc15/review15.py:29: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  buf=base64.b64decode(raw.split(',')[1]);im=Image.open(io.BytesIO(buf)).convert('RGBA');n=sum(a>0 for *_,a in im.getdata());assert n>200,(variant,n);(out/f'asset_{variant}.png').write_bytes(buf);occupancy.append({'variant':variant,'pixels':n,'sha256':hashlib.sha256(buf).hexdigest()})
+{
+  "baseline_blob": "d96d1919a8d114127d0d9c7a22d047c192b066f5",
+  "candidate_blob": "703409af7d20159a17b0004f822ccc23a4f9a5a0",
+  "paired_canvas_frames": [
+    {
+      "tier": 1,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 0,
+      "total_canvas_pixels": 256000,
+      "same_state": true
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 18011,
+      "total_canvas_pixels": 256000,
+      "same_state": true
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 18988,
+      "total_canvas_pixels": 256000,
+      "same_state": true
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 20330,
+      "total_canvas_pixels": 256000,
+      "same_state": true
+    },
+    {
+      "tier": 1,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 0,
+      "total_canvas_pixels": 82290,
+      "same_state": true
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 5564,
+      "total_canvas_pixels": 82290,
+      "same_state": true
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 6111,
+      "total_canvas_pixels": 82290,
+      "same_state": true
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 7710,
+      "total_canvas_pixels": 82290,
+      "same_state": true
+    }
+  ],
+  "asset_occupancy": [
+    {
+      "variant": "cathedral",
+      "pixels": 2722,
+      "sha256": "5e5bca0927daed8e54dbf477eef0ab095858a3a2c2a47f66ce8083c8c010b72f"
+    },
+    {
+      "variant": "chapel",
+      "pixels": 2011,
+      "sha256": "60c74d08dd4dca04326c9a63a4a73d55ed2562a3b323ce63e63e7fbb7711c187"
+    },
+    {
+      "variant": "keep",
+      "pixels": 2598,
+      "sha256": "9f459632399e10d5dc51e057b3e336c87d0ee1d2ca1dfb61d5f922c523293a89"
+    },
+    {
+      "variant": "hall",
+      "pixels": 2095,
+      "sha256": "b85b7e7c92af09d934541468ee1c8ff12d24b1659df6e1eff9b19589d74ac5b5"
+    },
+    {
+      "variant": "market",
+      "pixels": 1910,
+      "sha256": "890c202ddd59e5ef7936044131504846096ec85adc547914269ffafcb49bcaca"
+    },
+    {
+      "variant": "smith",
+      "pixels": 1972,
+      "sha256": "e90c5fd42f02ce9c65df8a5f85ef1bfc886af3f8e1cd1af642bce803bc17b582"
+    },
+    {
+      "variant": "inn",
+      "pixels": 2783,
+      "sha256": "384c35c1edbc6350c4bdf02a485b6551ba6931de210a3df1342d0481cfe937b7"
+    },
+    {
+      "variant": "townhouse",
+      "pixels": 2842,
+      "sha256": "1236546f5adb1e9aae8685b42b6e2d1315792db76a58187c882e28cdf7f0ce95"
+    },
+    {
+      "variant": "guild",
+      "pixels": 2951,
+      "sha256": "25bc166ea9437e2c07d396e8e14714a9ff13e35d03600323b133864164898821"
+    },
+    {
+      "variant": "cottage",
+      "pixels": 2504,
+      "sha256": "66bbe8e8c8299358394144c04835eb8a69f3b9e6ab61868c85987568530f6f9a"
+    },
+    {
+      "variant": "granary",
+      "pixels": 2442,
+      "sha256": "ec7afd70cfbfb6dd6046b4c548fe7de6ca2dd64ea403611ec20f6af144e81743"
+    }
+  ],
+  "negative_control_empty_pixels": 0,
+  "scene_dispatch": {
+    "2": [
+      "chapel",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "market",
+      "smith",
+      "townhouse"
+    ],
+    "3": [
+      "chapel",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "keep",
+      "market",
+      "smith",
+      "townhouse"
+    ],
+    "4": [
+      "cathedral",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "keep",
+      "market",
+      "smith",
+      "townhouse"
+    ]
+  },
+  "errors": [],
+  "limitations": [
+    "RAF disabled for deterministic frames",
+    "mock storage",
+    "not normal gameplay recording",
+    "not performance benchmark"
+  ]
+}

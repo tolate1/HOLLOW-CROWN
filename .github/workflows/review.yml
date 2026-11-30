@@ -1,0 +1,52 @@
+name: HOLLOW CROWN review evidence
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and QA dependencies
+        run: |
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+          BROWSER=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          sudo ln -sf "$BROWSER" /usr/bin/chromium
+          mkdir -p video ci_logs
+      - name: Record exact source provenance
+        run: |
+          git rev-parse HEAD | tee ci_logs/commit.txt
+          git hash-object index.html base.html | tee ci_logs/blobs.txt
+          python build15.py
+          git diff --exit-code -- index.html
+      - name: Deterministic regressions and matched visual fixtures
+        run: |
+          set -o pipefail
+          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review15.py; do
+            python "$test" | tee "ci_logs/${test}.log"
+          done
+      - name: Real origin, reload and 60-second runtime recording
+        run: |
+          set -o pipefail
+          python runtime15.py | tee ci_logs/runtime.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ci_logs/
+            review/
+            runtime_evidence/
+            tests*.json
+            roofLab15.png
+          retention-days: 30

@@ -1,0 +1,28 @@
+{
+  "version": "0.15",
+  "baseline_commit": "b3ca56aab381fcd4eafcb4322d4e801c0154876e",
+  "candidate_blob": "703409af7d20159a17b0004f822ccc23a4f9a5a0",
+  "checks": {
+    "tests.json": 26,
+    "tests_compare.json": 1,
+    "tests_landmarks.json": 7,
+    "tests_actors.json": 13,
+    "tests_arch13.json": 9,
+    "tests_living.json": 11,
+    "tests_urban15.json": 9,
+    "tests_ensembles14.json": 9,
+    "tests_city.json": 21,
+    "tests_feel.json": 13,
+    "tests_density.json": 14
+  },
+  "total": 133,
+  "paired_combat_snapshots": 120,
+  "additional_review": "review/review15.json",
+  "limitations": [
+    "mock storage and disabled RAF in deterministic suite",
+    "recorded WebM is stepped frames, not uninterrupted real-time gameplay",
+    "no physical-device benchmark",
+    "district layout unchanged",
+    "independent approval pending"
+  ]
+}

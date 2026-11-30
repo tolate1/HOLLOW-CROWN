@@ -1,0 +1,1 @@
+Local Chromium, real HTTP origin test: Page.goto failed with net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:34295/index.html. No runtime/persistence performance numbers reported. CI runtime test added but not yet executed.
