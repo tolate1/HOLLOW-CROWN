@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "six civic renderers",
+    "tier 2 state unchanged by rendering",
+    "tier 2 canvas alpha restored",
+    "tier 3 state unchanged by rendering",
+    "tier 3 canvas alpha restored",
+    "tier 4 state unchanged by rendering",
+    "tier 4 canvas alpha restored",
+    "shared ensemble atlas",
+    "no JS errors"
+  ],
+  "errors": []
+}
