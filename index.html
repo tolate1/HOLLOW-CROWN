@@ -215,7 +215,9 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 #interact35{position:absolute;right:0;bottom:calc(100% + 8px);min-height:44px;max-width:190px;padding:8px 12px;border:1px solid #c0ad7b;background:#30382ceF;color:#eadcc0;border-radius:6px;font:600 12px system-ui;text-align:center}#interact35[hidden]{display:none}
 
 #talk42{position:absolute;top:calc(100% + 9px);left:0;max-width:240px;width:min(240px,70vw);padding:9px 11px;background:#292d24f5;border:1px solid #9d8e68;border-radius:6px;color:#e6d8b8;font:12px/1.4 system-ui;pointer-events:none}#talk42[hidden]{display:none}#talk42 b{color:#d9bd86;font-size:11px}#talk42 p{margin:4px 0 0}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.44</div><div id="hud"><span id="stats"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+
+.hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.45</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -225,7 +227,7 @@ function actor(x,y,col,player){let walk=playing&&(player?Object.values(keys).som
 function resize(){W=Math.ceil(innerWidth/2);H=Math.ceil(innerHeight/2);c.width=W;c.height=H;g.imageSmoothingEnabled=false}onresize=resize;resize();function home(){playing=false;document.body.classList.remove('play');$('#menu').innerHTML=`<div class="eyebrow">✦ &nbsp; Пепел королевств</div><h1>HOLLOW<br>CROWN</h1><div class="rule"></div><div class="sub">Ни одна корона не вечна.</div><nav><button onclick="slots()">Играть <span style="float:right">›</span></button><button onclick="profile()">Профиль</button><button onclick="options()">Настройки</button><button onclick="artLab()">Атлас мира</button><button onclick="exitGame()">Выход</button></nav>`}function artLab(){panel('Атлас мира',`<p>Библиотека архитектуры и персонажей</p><canvas id="atlas" width="260" height="160" style="position:static;width:100%;height:auto;image-rendering:pixelated"></canvas>`);let a=$('#atlas'),old=g;let snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(c,0,0);g.save();g.clearRect(0,0,W,H);rect(0,0,260,160,'#85b451');house(15,35,32,25);house(75,35,42,32,'#546c9c');tower(160,45);tree(220,55);actor(35,120,'#404b55',true);actor(85,120,'#a35340',false);actor(135,120,'#71818c',false);a.getContext('2d').drawImage(c,0,0,260,160,0,0,260,160);g.restore();g.drawImage(snap,0,0)}function panel(title,html){$('#menu').innerHTML=`<button class="back" onclick="home()">‹ Назад</button><div class="eyebrow">Hollow Crown</div><h2>${title}</h2><div class="panel">${html}</div>`}function slots(){panel('Хроники',saves.map((s,i)=>`<div class="slot"><div><strong>${s?'Проклятый рыцарь':'Пустая хроника'}</strong><small>${s?'Уровень '+s.level+' · '+s.gold+' монет':'Сохранение '+(i+1)}</small></div><button class="primary" onclick="start(${i})">${s?'Продолжить':'Начать'}</button>${s?`<button aria-label="Удалить" onclick="removeSave(${i})">×</button>`:''}</div>`).join(''))}function removeSave(i){if(confirm('Удалить хронику?')){saves[i]=null;persistHC('hc.saves',saves);slots()}}function options(){panel('Настройки',`<div class="setting">Громкость <input aria-label="Громкость" type="range" min="0" max="100" value="${settings.volume}" oninput="settings.volume=+this.value;persistHC('hc.settings',settings)" onchange="sound()"></div><div class="setting">Движение фона <input aria-label="Движение фона" type="checkbox" ${settings.motion?'checked':''} onchange="settings.motion=this.checked;persistHC('hc.settings',settings)"></div>`)}function profile(){panel('Профиль',`<div class="eyebrow">Проклятый рыцарь</div><div class="setting">Хроники <strong>${saves.filter(Boolean).length} / 3</strong></div><div class="setting">Побеждено врагов <strong>${saves.reduce((n,s)=>n+(s?.kills||0),0)}</strong></div>`)}function exitGame(){panel('Покинуть игру?',`<p>Прогресс сохраняется в этом браузере. Закрой вкладку для выхода.</p><button class="primary" onclick="home()">Вернуться</button>`)}const items=[{name:'Железный меч',power:2,color:'#c3c4b8'},{name:'Стальной клинок',power:3,color:'#83b68a'},{name:'Клинок сумерек',power:5,color:'#b49bd4'}];let drops=[],fx=[],cool=0,notice='',noticeTime=0;
 function spawnStage(n){return Array.from({length:Math.min(7+n*2,25)},(_,j)=>({x:105+(j%7)*43,y:105+Math.floor(j/7)*38,hp:2+n,max:2+n,cd:0,type:j%5===0?'scout':j%4===0?'knight':'guard'}))}
 function start(i){slot=i;hero=saves[i]?structuredClone(saves[i]):{x:70,y:145,hp:100,level:1,gold:0,kills:0};hero.stage??=1;hero.talent??=0;hero.bag??=[0];hero.weapon??=0;hero.xp??=0;foes=hero.foes||spawnStage(hero.stage);for(const f of foes)safeSpawn(f);if(blocked(hero.x,hero.y)){hero.x=35;hero.y=145;}drops=hero.drops||[];fx=[];cool=0;attackWind=0;dodgeCD=0;dodgeTime=0;facing=0;playing=true;document.body.classList.add('play');save();sound(330)}
-function save(){if(!hero)return;saves[slot]=structuredClone({...hero,foes,drops});persistHC('hc.saves',saves)}
+function save(){if(!hero)return;saves[slot]=structuredClone({...hero,foes,drops});commitSave45(saves)}
 function leave(){save();keys={};home()}
 function inventory(){if(!playing)return;save();playing=false;keys={};document.body.classList.remove('play');panel('Снаряжение',`<p>Уровень ${hero.level} · ${hero.gold} монет</p>${hero.bag.map(i=>`<div class="slot"><strong style="color:${items[i].color}">${items[i].name}</strong><button class="primary" onclick="equip(${i})">${hero.weapon===i?'Надето':'Надеть'}</button></div>`).join('')}<button onclick="resume()">Вернуться в бой</button>`)}
 function equip(i){if(!hero.bag.includes(i))return;hero.weapon=i;save();resume();inventory()}
@@ -3425,5 +3427,108 @@ addResidents42=function(objects){
 updateHUD=function(){
  hudBefore44();const l=law43();if(villageLocal43()&&l?.violent44&&l.bounty&&refs22)text22(refs22.nodes.objective,'Вооружённый розыск')
 };
+
+/* 0.45 — Chronicle integrity: versioned snapshots, verified backup and fail-closed recovery. */
+const keys45={primary:'hc.saves.v2',backup:'hc.saves.v2.backup',legacy:'hc.saves'};
+const saveStatus45={mode:'ready',message:'',seq:0,locked:false};
+const record45=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const finite45=(x,a,b)=>typeof x==='number'&&Number.isFinite(x)&&x>=a&&x<=b;
+function hash45(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0')}
+function validFoes45(a){return Array.isArray(a)&&a.length<=1000&&a.every(f=>record45(f)&&finite45(f.x,-10000,10000)&&finite45(f.y,-10000,10000)&&finite45(f.hp,0,1e8)&&finite45(f.max,1,1e8))}
+function validDrops45(a){return Array.isArray(a)&&a.length<=2000&&a.every(f=>record45(f)&&finite45(f.x,-10000,10000)&&finite45(f.y,-10000,10000)&&finite45(f.gold,0,1e9)&&(f.item===null||Number.isInteger(f.item)&&!!items[f.item]))}
+function validArea45(a){return record45(a)&&validFoes45(a.foes)&&validDrops45(a.drops)}
+function validSlot45(h){
+ if(h===null)return true;
+ if(!record45(h)||!finite45(h.x,-10000,10000)||!finite45(h.y,-10000,10000)||!finite45(h.hp,0,100)||!finite45(h.gold,0,1e9)||!finite45(h.level,1,1e6))return false;
+ if(h.stage!==undefined&&(!Number.isInteger(h.stage)||h.stage<1||h.stage>10000))return false;
+ if(h.bag!==undefined&&(!Array.isArray(h.bag)||h.bag.some(i=>!Number.isInteger(i)||i<0||!items[i])))return false;
+ if(h.weapon!==undefined&&(!Number.isInteger(h.weapon)||h.weapon!==-1&&!items[h.weapon]))return false;
+ if(h.foes!==undefined&&!validFoes45(h.foes)||h.drops!==undefined&&!validDrops45(h.drops))return false;
+ if(h.world35!==undefined){
+  const w=h.world35;
+  if(!record45(w)||w.v!==1||!record45(w.regions)||Object.values(w.regions).some(a=>!validArea45(a)))return false;
+  if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;
+  if(w.inside41!==undefined&&(!record45(w.inside41)||w.road36!==undefined||!houses41().some(r=>r.id===w.inside41.id)||!validArea45(w.inside41.outside)))return false;
+  if(w.life42!==undefined){
+   const l=w.life42;
+   if(!record45(l)||l.v!==1||!finite45(l.minute,0,1440)||!record45(l.people)||Object.values(l.people).some(p=>!record45(p)||!finite45(p.distance,0,10000)||(p.hp44!==undefined&&!finite45(p.hp44,0,10))))return false
+  }
+  if(w.law43!==undefined){
+   const l=w.law43,g=l?.guard;
+   if(!record45(l)||l.v!==1||!finite45(l.bounty,0,1e9)||!Array.isArray(l.pending)||l.pending.length>1000||l.pending.some(q=>!record45(q)||!finite45(q.left,0,1000)||!finite45(q.x,-300,600)||!finite45(q.y,-300,500))||!record45(g)||!finite45(g.x,-300,600)||!finite45(g.y,-300,500)||!Array.isArray(g.route)||g.route.some(p=>!record45(p)||!finite45(p.x,-300,600)||!finite45(p.y,-300,500))||![0,1].includes(g.patrol))return false
+  }
+ }
+ return true
+}
+function validSlots45(a){return Array.isArray(a)&&a.length===3&&a.every(validSlot45)}
+function encode45(a,seq){const payload=JSON.stringify(a);return JSON.stringify({schema:2,seq,payload,checksum:hash45('2:'+seq+':'+payload)})}
+function decode45(raw){
+ if(raw===null||raw===undefined)return {kind:'missing'};
+ try{
+  const e=JSON.parse(raw);
+  if(record45(e)&&Number.isInteger(e.schema)&&e.schema>2)return {kind:'future'};
+  if(!record45(e)||e.schema!==2||!Number.isSafeInteger(e.seq)||e.seq<0||typeof e.payload!=='string'||e.checksum!==hash45('2:'+e.seq+':'+e.payload))return {kind:'invalid'};
+  const a=JSON.parse(e.payload);return validSlots45(a)?{kind:'valid',seq:e.seq,slots:a}:{kind:'invalid'}
+ }catch{return {kind:'invalid'}}
+}
+function get45(k,storage=localStorage){return storage.getItem(k)}
+function loadChronicles45(storage=localStorage){
+ const state={mode:'ready',message:'',seq:0,locked:false,slots:[null,null,null]};
+ try{
+  const p=decode45(get45(keys45.primary,storage)),b=decode45(get45(keys45.backup,storage));
+  if(p.kind==='future'||b.kind==='future')return {...state,locked:true,mode:'future',message:'Хроники созданы более новой версией. Запись заблокирована.'};
+  if(p.kind==='valid'||b.kind==='valid'){
+   const recovered=p.kind!=='valid'||b.kind==='valid'&&b.seq>p.seq,q=recovered?b:p;
+   return {...state,seq:q.seq,slots:q.slots,mode:recovered?'recovered':'ready',message:recovered?'Хроники восстановлены из резервной копии. Последний прогресс мог быть потерян.':''}
+  }
+  if(p.kind!=='missing'||b.kind!=='missing')return {...state,locked:true,mode:'corrupt',message:'Хроники повреждены. Автозапись заблокирована, исходные данные сохранены.'};
+  const raw=get45(keys45.legacy,storage);if(raw===null)return state;
+  const a=JSON.parse(raw);
+  if(!validSlots45(a))return {...state,locked:true,mode:'corrupt',message:'Старые хроники повреждены. Автозапись заблокирована.'};
+  return {...state,slots:a,mode:'legacy',message:'Старые хроники готовы к переносу.'}
+ }catch{return {...state,locked:true,mode:'unavailable',message:'Хранилище хроник недоступно. Запись заблокирована.'}}
+}
+function writeChronicles45(a,storage=localStorage,state=saveStatus45,deleted=false){
+ if(state.locked)return false;
+ try{
+  const plain=JSON.parse(JSON.stringify(a));if(!validSlots45(plain))throw Error('invalid snapshot');
+  const old=get45(keys45.primary,storage),backup=get45(keys45.backup,storage),p=decode45(old),b=decode45(backup);
+  if(p.kind==='future'||b.kind==='future'){state.locked=true;state.mode='future';state.message='Новая версия хроник: запись заблокирована.';return false}
+  const seq=Math.max(state.seq,p.seq||0,b.seq||0)+1,raw=encode45(plain,seq);
+  // Preserve a verified previous primary before updating it. Never replace a good backup with corrupt bytes.
+  if(p.kind==='valid'&&(b.kind!=='valid'||p.seq>=b.seq))storage.setItem(keys45.backup,old);
+  else if(b.kind!=='valid')storage.setItem(keys45.backup,raw);
+  storage.setItem(keys45.primary,raw);
+  if(get45(keys45.primary,storage)!==raw)throw Error('readback mismatch');
+  state.seq=seq;
+  // Explicit deletion must not resurrect a deleted slot through backup recovery.
+  if(deleted){storage.setItem(keys45.backup,raw);if(get45(keys45.backup,storage)!==raw)throw Error('backup readback mismatch')}
+  state.mode='ready';state.message='';return true
+ }catch{state.mode='write-error';state.message='Не удалось сохранить хроники. Проверьте свободное место и доступ к хранилищу.';return false}
+}
+function bootChronicles45(){
+ const state=loadChronicles45();saves=state.slots;Object.assign(saveStatus45,state);
+ if(state.mode==='legacy'){
+  if(writeChronicles45(saves)){saveStatus45.message='Старые хроники перенесены. Исходная копия сохранена.'}
+ }
+}
+function commitSave45(a){return writeChronicles45(a)}
+const oldSlots45=slots,oldStart45=start,oldNew45=startWorld35;
+slots=function(){
+ oldSlots45();if(!saveStatus45.message)return;
+ const p=document.createElement('p');p.className='hc45-save-status';p.setAttribute('role','status');p.textContent=saveStatus45.message;$('#menu').appendChild(p);
+ if(saveStatus45.locked)for(const button of $('#menu').querySelectorAll('.hc19-slot button'))button.disabled=true
+};
+start=function(i){if(saveStatus45.locked)return false;return oldStart45(i)};
+startWorld35=function(i){if(saveStatus45.locked)return false;return oldNew45(i)};
+removeSave=function(i){
+ if(saveStatus45.locked||!Number.isInteger(i)||i<0||i>=saves.length||!confirm('Удалить хронику?'))return;
+ const next=saves.slice();next[i]=null;
+ if(writeChronicles45(next,localStorage,saveStatus45,true))saves=next;
+ slots()
+};
+const hudBefore45=updateHUD;
+updateHUD=function(){hudBefore45();const e=$('#saveWarn45');if(e){e.hidden=!playing||saveStatus45.mode!=='write-error';if(!e.hidden)text22(e,'Сохранение недоступно')}};
+bootChronicles45();
 
 window.addEventListener("blur",()=>{keys={}});home();requestAnimationFrame(frame);</script></html>
