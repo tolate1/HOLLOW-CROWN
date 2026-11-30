@@ -1164,7 +1164,7 @@ function blade21(x,y,a,id){
  if(id===2)for(let i=6;i<L-4;i+=4){const q=pt(i,0);rect(q[0],q[1],1,1,'#dfb7dd')}
 }
 function character21(x,y,type,angle=0,walk=false,phase='idle',progress=0,weapon=0,frame=0){
- const p=armor21[type]||armor21.guard,heavy=type==='knight',heroic=type==='hero',scout=type==='scout',civil=type==='citizen'||type.startsWith('villager42-'),plate=heavy||heroic;
+ const p=armor21[type]||armor21.guard,heavy=type==='knight',heroic=type==='hero',scout=type==='scout',civil=type==='citizen'||(typeof type==='string'&&type.startsWith('villager42-')),plate=heavy||heroic;
  const flip=Math.cos(angle)<-.25?-1:1,back=Math.sin(angle)<-.65,front=Math.sin(angle)>.65;
  const moving=walk&&motion21(),step=moving?Math.floor(frame/88)%6:0,stride=moving?[0,2,3,0,-2,-3][step]:0;
  const bob=moving?[0,1,2,1,1,2][step]:0,wind=phase==='wind',swing=phase==='swing',dash=phase==='dodge',hit=phase==='hurt';
@@ -3317,7 +3317,7 @@ const poseBefore44=residentPose42;
 residentPose42=function(p,l=world35()?.life42){
  const s=l?.people?.[p.id];if(!s||s.hp44===0)return null;
  const v=poseBefore44(p,l);if(!v||!s.fear44)return v;
- if(v.place==='settlement:1'){v.angle=Math.atan2(p.route[1].y-p.route[0].y,p.route[1].x-p.route[0].x)+Math.PI;v.activity='Спасается бегством'}
+ if(v.place==='settlement:1'){v.activity='Спасается бегством'}
  return v
 };
 function civilianTarget44(){

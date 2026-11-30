@@ -14,7 +14,7 @@ const poseBefore44=residentPose42;
 residentPose42=function(p,l=world35()?.life42){
  const s=l?.people?.[p.id];if(!s||s.hp44===0)return null;
  const v=poseBefore44(p,l);if(!v||!s.fear44)return v;
- if(v.place==='settlement:1'){v.angle=Math.atan2(p.route[1].y-p.route[0].y,p.route[1].x-p.route[0].x)+Math.PI;v.activity='Спасается бегством'}
+ if(v.place==='settlement:1'){v.activity='Спасается бегством'}
  return v
 };
 function civilianTarget44(){

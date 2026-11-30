@@ -26,5 +26,9 @@
   [
     "character21(g.x,g.y,'guard',g.angle,!!g.route.length,'idle',0,0,clock);\n  if(l.bounty){rect(g.x-1,g.y-35,2,5,'#cfa36e');rect(g.x-1,g.y-28,2,2,'#cfa36e')}",
     "drawGuard44(g,l);"
+  ],
+  [
+    "civil=type==='citizen'||type.startsWith('villager42-')",
+    "civil=type==='citizen'||(typeof type==='string'&&type.startsWith('villager42-'))"
   ]
 ]
