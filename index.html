@@ -653,10 +653,10 @@ building=function(h){
  try{building17b(h);if(h.facade18&&!h.precinct17)facade18(h)}
  finally{if(mirror)g.restore()}
 };
-actor=function(x,y,col,player){
+actor=function(x,y,col,player,entity=null){
  const t=playing?hero.stage:3;
- if(t<2)return actor17b(x,y,col,player);
- g.save();g.translate(x,y);g.scale(.9,.92);actor17b(0,0,col,player);
+ if(t<2)return actor17b(x,y,col,player,entity);
+ g.save();g.translate(x,y);g.scale(.9,.92);actor17b(0,0,col,player,entity);
  if(player){
   rect(-5,-7,10,4,'#aeb7a7');rect(-3,-6,6,2,'#68796e');rect(-7,-8,3,8,'#743d35');rect(5,-11,2,12,'#e1d7b8');
  }else if(col==='#71818c'){
