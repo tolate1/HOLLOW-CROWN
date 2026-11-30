@@ -1,0 +1,18 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.34",
+    "HOLLOW CROWN · DEVELOPMENT 0.35"
+  ],
+  [
+    "</style><canvas id=\"world\">",
+    "\n#interact35{position:absolute;right:0;bottom:calc(100% + 8px);min-height:44px;max-width:190px;padding:8px 12px;border:1px solid #c0ad7b;background:#30382ceF;color:#eadcc0;border-radius:6px;font:600 12px system-ui;text-align:center}#interact35[hidden]{display:none}\n</style><canvas id=\"world\">"
+  ],
+  [
+    "</div></div><script>\nconst $=",
+    "</div><button id=\"interact35\" hidden onclick=\"interact35()\">Действие</button></div><script>\nconst $="
+  ],
+  [
+    "hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();",
+    "hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;if(!world35()){foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[]}save();"
+  ]
+]

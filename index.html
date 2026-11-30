@@ -211,7 +211,9 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 #controls .actions #parry32 .hc22-charge{background:#b9cbb8}
 @media(max-width:340px){#controls .actions button:not(.strike){font-size:8px}}
 
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.34</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div></div><script>
+
+#interact35{position:absolute;right:0;bottom:calc(100% + 8px);min-height:44px;max-width:190px;padding:8px 12px;border:1px solid #c0ad7b;background:#30382ceF;color:#eadcc0;border-radius:6px;font:600 12px system-ui;text-align:center}#interact35[hidden]{display:none}
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.35</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -228,7 +230,7 @@ function equip(i){if(!hero.bag.includes(i))return;hero.weapon=i;save();resume();
 function resume(){playing=true;document.body.classList.add('play');keys={}}
 function attack(){if(!playing||cool>0)return;cool=.38;sound(160);fx.push({x:hero.x,y:hero.y,t:.24,kind:'slash'});for(const f of foes)if(f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<29){f.hp=Math.max(0,f.hp-items[hero.weapon].power-(hero.talent||0));fx.push({x:f.x,y:f.y,t:.45,kind:'hit'});if(!f.hp){hero.kills++;hero.xp+=10;let next=1+Math.floor(hero.xp/30);if(next>hero.level){hero.hp=Math.min(100,hero.hp+12);hero.talent=(hero.talent||0)+1;sound(660)}hero.level=next;drops.push({x:f.x,y:f.y,gold:12+hero.stage*3,item:hero.kills%7===0?2:hero.kills%3===0?1:null})}}save()}
 function advance(){attackWind=0;dodgeTime=0;dodgeCD=0;fx=[];hero.stage++;hero.hp=Math.min(100,hero.hp+25);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();resume()}
-function battleTick(dt){combatStep(dt);for(let i=drops.length-1;i>=0;i--){let d=drops[i];if(Math.hypot(d.x-hero.x,d.y-hero.y)<15){hero.gold+=d.gold;if(d.item!==null&&!hero.bag.includes(d.item))hero.bag.push(d.item);drops.splice(i,1);sound(540);save()}}fx=fx.filter(f=>(f.t-=dt)>0);if(hero.hp<=0){playing=false;document.body.classList.remove('play');hero.hp=100;hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[];save();panel('Падение',`<p>Половина монет потеряна. Снаряжение сохранено.</p><button class="primary" onclick="resume()">Возродиться</button>`)}else if(finishReady34()){playing=false;document.body.classList.remove('play');panel('Поселение пало',`<p>Следующая область: ${hero.stage<2?'город':'укреплённый гарнизон'}</p><button class="primary" onclick="advance()">Продолжить поход</button>`);save()}}
+function battleTick(dt){combatStep(dt);for(let i=drops.length-1;i>=0;i--){let d=drops[i];if(Math.hypot(d.x-hero.x,d.y-hero.y)<15){hero.gold+=d.gold;if(d.item!==null&&!hero.bag.includes(d.item))hero.bag.push(d.item);drops.splice(i,1);sound(540);save()}}fx=fx.filter(f=>(f.t-=dt)>0);if(hero.hp<=0){playing=false;document.body.classList.remove('play');hero.hp=100;hero.gold=Math.floor(hero.gold*.5);hero.x=35;hero.y=145;if(!world35()){foes=spawnStage(hero.stage);for(const f of foes)safeSpawn(f);drops=[]}save();panel('Падение',`<p>Половина монет потеряна. Снаряжение сохранено.</p><button class="primary" onclick="resume()">Возродиться</button>`)}else if(finishReady34()){playing=false;document.body.classList.remove('play');panel('Поселение пало',`<p>Следующая область: ${hero.stage<2?'город':'укреплённый гарнизон'}</p><button class="primary" onclick="advance()">Продолжить поход</button>`);save()}}
 onkeydown=e=>{keys[e.key]=true;if(playing&&[' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key===' ')attack();if(e.key==='Shift')dodge();if(e.key==='Escape'&&playing)leave()};onkeyup=e=>keys[e.key]=false;document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});document.addEventListener('click',e=>{if(e.target.closest('button'))sound(280)});function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(settings.motion)clock=t;if(playing){let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);let len=Math.hypot(dx,dy)||1;if(dx||dy)facing=Math.atan2(dy,dx);if(dodgeTime>0)moveUnit(hero,Math.cos(facing)*150*dt,Math.sin(facing)*150*dt);else moveUnit(hero,dx/len*55*dt,dy/len*55*dt);hero.x=Math.max(-300,Math.min(600,hero.x));hero.y=Math.max(-300,Math.min(500,hero.y));battleTick(dt);updateHUD();saveClock+=dt;if(saveClock>=2){saveClock=0;save()}}scene();combatArt();requestAnimationFrame(frame)}// HOLLOW CROWN 0.5 — deterministic navigation and readable melee.
 const BOUNDS={x0:-300,y0:-300,x1:600,y1:500},CELL=8;
 let navCache=new Map(),routeStats={queries:0},facing=0,dodgeTime=0,dodgeCD=0,attackWind=0,attackFacing=0,saveClock=0;
@@ -2511,6 +2513,127 @@ combatArt=function(){
    const a=Math.atan2(p.y-hero.y,p.x-hero.x),x=hero.x+Math.cos(a)*29,y=hero.y+Math.sin(a)*29;
    poly([[x+Math.cos(a)*5,y+Math.sin(a)*5],[x-Math.cos(a)*3-Math.sin(a)*3,y-Math.sin(a)*3+Math.cos(a)*3],[x-Math.cos(a)*3+Math.sin(a)*3,y-Math.sin(a)*3-Math.cos(a)*3]],color)
   }
+ }finally{g.restore()}
+};
+
+/* 0.35 — Wanderer: persistent, freely traversable region graph and weapon discovery. */
+const worldNames35=['','Пепельная деревня','Торговый город','Дворянский квартал','Цитадель'];
+const worldPlanCache35=new Map();
+items[-1]={name:'Без оружия',power:1,color:'#b8a78e'};
+function world35(h=hero){return h?.world35?.v===1?h.world35:null}
+function findPoint35(stage,x,y,pad=8){
+ for(let r=0;r<=96;r+=8)for(let i=0;i<(r?16:1);i++){
+  const a=i*Math.PI/8,xx=Math.round(x+r*Math.cos(a)),yy=Math.round(y+r*Math.sin(a));
+  if(!solidAt(xx,yy,stage,pad)&&(Math.hypot(xx-35,yy-145)<12||pathTo(35,145,xx,yy,stage).length))return {x:xx,y:yy}
+ }return null
+}
+function worldPlan35(stage){
+ if(worldPlanCache35.has(stage))return worldPlanCache35.get(stage);
+ const west=findPoint35(stage,15,145),east=findPoint35(stage,470,145);
+ const houses=layout(stage).filter(h=>!h.wall&&h.y+h.h<140);
+ let cache=null;
+ if(stage===1)for(const h of houses){
+  cache=findPoint35(stage,h.x+h.w/2,h.y+h.h+19,8);
+  if(cache&&Math.hypot(cache.x-35,cache.y-145)<150)break;
+  cache=null
+ }
+ if(stage===1&&!cache)cache=findPoint35(1,95,145);
+ const p={west,east,cache};worldPlanCache35.set(stage,p);return p
+}
+function startWorld35(i){
+ if(!Number.isInteger(i)||i<0||i>=saves.length||saves[i])return false;
+ const p=worldPlan35(1);if(!p.cache||!p.east||!p.west)return false;
+ saves[i]={x:35,y:145,hp:100,level:1,gold:0,kills:0,stage:1,talent:0,bag:[],weapon:-1,xp:0,world35:{v:1,regions:{},cacheTaken:false}};
+ start(i);return true
+}
+function action35(){
+ const w=world35();if(!playing||!w)return null;
+ const p=worldPlan35(hero.stage),near=q=>q&&Math.hypot(hero.x-q.x,hero.y-q.y)<=16&&clearLine(hero.x,hero.y,q.x,q.y);
+ if(hero.stage===1&&!w.cacheTaken&&near(p.cache))return {kind:'cache',p:p.cache,label:'Обыскать тайник'};
+ if(hero.stage>1&&near(p.west))return {kind:'travel',p:p.west,target:hero.stage-1,label:'В '+worldNames35[hero.stage-1]};
+ if(hero.stage<4&&near(p.east))return {kind:'travel',p:p.east,target:hero.stage+1,label:'В '+worldNames35[hero.stage+1]};
+ return null
+}
+function interact35(){
+ const w=world35(),a=action35();if(!w||!a||attackWind>0||dodgeTime>0||parry32.window>0)return false;
+ if(foes.some(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<25&&clearLine(f.x,f.y,hero.x,hero.y)))return false;
+ if(a.kind==='cache'){
+  w.cacheTaken=true;if(!hero.bag.includes(0))hero.bag.push(0);
+  if(hero.weapon===-1)hero.weapon=0;
+  fx.push({x:a.p.x,y:a.p.y,t:.45,kind:'oath24',oath:'way'});save();sound(540);return true
+ }
+ const target=a.target,arrival=worldPlan35(target)[target>hero.stage?'west':'east'];if(!arrival)return false;
+ w.regions[hero.stage]=structuredClone({foes,drops,contract:hero.contract25??null});
+ const stored=w.regions[target];hero.stage=target;hero.x=arrival.x;hero.y=arrival.y;
+ foes=stored?structuredClone(stored.foes):spawnStage(target);foes.forEach(safeSpawn);
+ drops=stored?structuredClone(stored.drops):[];hero.contract25=stored?structuredClone(stored.contract):null;
+ delete hero.mission34;delete w.regions[target];fx=[];keys={};cool=attackWind=dodgeTime=0;reset32();resetOath24();clearHold25();hold34=0;
+ save();sound(330);return true
+}
+const finishBefore35=finishReady34;
+finishReady34=function(){return world35()?false:finishBefore35()};
+const slotsBefore35=slots;
+slots=function(){
+ slotsBefore35();
+ const rows=[...document.querySelectorAll('.hc19-slot')];
+ rows.forEach((row,i)=>{
+  if(saves[i])return;
+  const p=row.querySelector('p'),buttons=row.querySelector('.hc19-row'),old=buttons?.querySelector('button');if(!buttons||!old)return;
+  p.textContent='Открытый мир: начните без оружия, исследуйте поселения и возвращайтесь в них.';
+  old.classList.remove('primary');old.classList.add('hc19-secondary');old.title='Старая линейная кампания';
+  const fresh=document.createElement('button');fresh.className='primary';fresh.textContent='Открытый мир';fresh.onclick=()=>startWorld35(i);buttons.prepend(fresh)
+ })
+};
+const swingBefore35=swing,attackBefore35=attack,parryBefore35=activateParry32;
+attack=function(){if(!world35()||hero.weapon!==-1)return attackBefore35();
+ if(!playing||cool>0||dodgeTime>0||parry32.window>0)return;
+ const f=foes.filter(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<19&&clearLine(hero.x,hero.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+ if(f)facing=Math.atan2(f.y-hero.y,f.x-hero.x);attackFacing=facing;attackWind=.13;cool=.46;sound(190)
+};
+swing=function(){
+ if(!world35()||hero.weapon!==-1)return swingBefore35();
+ const a=attackFacing;
+ const f=foes.filter(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<=14&&Math.cos(Math.atan2(f.y-hero.y,f.x-hero.x)-a)>.5&&clearLine(hero.x,hero.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))[0];
+ fx.push({x:hero.x+Math.cos(a)*9,y:hero.y+Math.sin(a)*9,t:.18,kind:'punch35',a});
+ if(f)damageFoe(f,1+(hero.talent||0));save();sound(125)
+};
+activateParry32=function(){if(world35()&&hero.weapon===-1)return false;return parryBefore35()};
+const actorBefore35=actor;
+actor=function(x,y,col,player,entity=null){
+ if(!player||!world35()||hero.weapon!==-1)return actorBefore35(x,y,col,player,entity);
+ const v=pose21(true,entity,x,y),p=fx.find(e=>e.kind==='punch35');
+ g.save();try{g.translate(x,y);g.scale(.91,.94);g.translate(-x,-y);
+ character21(x,y,'citizen',v.a,v.walk,p?'swing':v.phase,p?1-p.t/.18:v.p,0,clock);
+ if(p){const a=p.a;pixelLine08(x,y-12,x+Math.cos(a)*10,y-12+Math.sin(a)*5,'#8e7760',3);rect(x+Math.cos(a)*10-1,y-12+Math.sin(a)*5-1,3,3,'#c7aa89')}
+ }finally{g.restore()}
+};
+const keyBefore35=onkeydown;
+onkeydown=function(e){if(playing&&world35()&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact35();return}return keyBefore35(e)};
+const hudBefore35=updateHUD;
+updateHUD=function(){
+ hudBefore35();const el=$('#interact35'),w=world35();
+ if(!el)return;
+ const a=w&&playing?action35():null;el.hidden=!a;if(a)text22(el,a.label+' · E');
+ if(!w||!refs22)return;
+ const n=refs22.nodes,p=worldPlan35(hero.stage);
+ text22(n.objective,!w.cacheTaken&&hero.stage===1?'Найдите оружие': 'Свободное исследование');
+ text22(n.count,!w.cacheTaken&&hero.stage===1&&p.cache?Math.round(Math.hypot(hero.x-p.cache.x,hero.y-p.cache.y))+' ед.':foes.filter(f=>f.hp>0).length+' враг.');
+ if(hero.weapon===-1){$('#parry32').disabled=true;text22($('#parry32 span'),'Без меча');attr22($('#parry32'),'aria-label','Парирование недоступно без оружия')}
+};
+const artBefore35=combatArt;
+combatArt=function(){
+ artBefore35();const w=world35();if(!playing||!w)return;
+ const p=worldPlan35(hero.stage);g.save();try{
+ const ox=Math.round(W/2-hero.x),oy=Math.round(H/2-hero.y);g.translate(ox,oy);
+ if(hero.stage===1&&!w.cacheTaken&&p.cache){
+  const {x,y}=p.cache;rect(x-7,y-1,15,4,'#303329');rect(x-6,y-7,12,8,'#695039');rect(x-6,y-8,12,3,'#a0895c');rect(x-1,y-5,2,3,'#d6bb79');rect(x-6,y-1,12,1,'#392f24');
+  if(x+ox<15||x+ox>W-15||y+oy<15||y+oy>H-15){const a=Math.atan2(y-hero.y,x-hero.x),xx=hero.x+Math.cos(a)*29,yy=hero.y+Math.sin(a)*29;poly([[xx+Math.cos(a)*5,yy+Math.sin(a)*5],[xx-Math.cos(a)*3-Math.sin(a)*3,yy-Math.sin(a)*3+Math.cos(a)*3],[xx-Math.cos(a)*3+Math.sin(a)*3,yy-Math.sin(a)*3-Math.cos(a)*3]],'#d6bb79')}
+ }
+ for(const [q,dir] of [[hero.stage>1?p.west:null,-1],[hero.stage<4?p.east:null,1]])if(q){
+  rect(q.x-9,q.y-3,18,6,'#333b2d');rect(q.x-8,q.y-2,16,1,'#b8a477');rect(q.x-8,q.y+2,16,1,'#b8a477');
+  pixelLine08(q.x-dir*4,q.y,q.x+dir*4,q.y,'#e1c991',1);pixelLine08(q.x+dir,q.y-3,q.x+dir*4,q.y,'#e1c991',1);pixelLine08(q.x+dir,q.y+3,q.x+dir*4,q.y,'#e1c991',1)
+ }
+ for(const e of fx)if(e.kind==='punch35'){g.globalAlpha=Math.max(0,e.t/.18);rect(e.x-2,e.y-10,4,2,'#dec5a2')}
  }finally{g.restore()}
 };
 
