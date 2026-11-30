@@ -530,7 +530,9 @@ roadDistance10=function(x,y,t){
 const grassGround18=ground17b;
 groundArt=function(ox,oy){
  grassGround18(ox,oy);
- const t=Math.min(4,Math.max(2,playing?hero.stage:3));
+ const stage=playing?hero.stage:3;
+ if(stage<2)return;
+ const t=Math.min(4,Math.max(2,stage));
  for(const pts of gardens18[t]){
   poly(pts,'#76974d');
   const inner=pts.map(([x,y])=>[x+(x<214?5:-5),y+(y<180?4:-4)]);
