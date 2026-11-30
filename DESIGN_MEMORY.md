@@ -61,3 +61,6 @@ Moved Iron trigger to exact ordinary and elite enemy impact branches, after play
 
 ## 0.23 failure root cause and repair
 CI 46402329281: 21/22 suites passed, review23 failed at Playwright evaluate of arrow-function assignment (Playwright auto-called setup23 without a kind). Runtime and media steps passed. Fixed fixture registration using a non-function result (`;void 0`) for both review23 and review24; preserved all assertions. No claim of pass until next CI. This is a test harness error, not evidence that all gameplay paths work.
+
+# 0.25 — Ashen Roads / area contracts
+Optional one-per-area choice: sequential exploration with 1.2s uncontested site hold or a bounty for the highest available elite (ordinary patrol fallback). Four area-specific route plans, world-space markers, distance cue, HUD progress, one-time bonus at real clear/loot completion, death resets objective progress, save persistence, next-stage availability. No default mechanics changed, no new spawn spam. Actual clear summary for all campaigns. Added review25 for routing, selection, contested hold, persistence, completion, one-time reward, death, next stage and responsive tabs. Source syntax passed; balance and browser evidence pending. No merge.

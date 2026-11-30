@@ -184,7 +184,24 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 #hud .hc24-status{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:6px;padding-top:5px;border-top:1px solid #a88d5c40;color:#c7b9a1;font:10px/1.3 system-ui}
 #hud .hc24-status[hidden]{display:none}#hud .hc24-status.is-ready{color:#ebd5a0}
 
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.24</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button onclick="inventory()">Сумка</button></div></div><script>
+
+#menu .hc19-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .hc19-tabs button{padding:7px 2px;font-size:11px;min-width:0}
+.hc25-list{display:grid;gap:10px}.hc25-card{border:1px solid #9d87554d;background:#19211a;padding:12px;border-radius:6px}
+.hc25-card.is-active{border-color:#c4ae77;background:linear-gradient(135deg,#393827,#20281e)}
+.hc25-head,.hc25-result-top{display:flex;align-items:center;gap:9px}.hc25-head>div:nth-child(2){flex:1;min-width:0}
+.hc25-head h3{font-size:16px}.hc25-head small{color:#bbaa85}.hc25-reward{color:#e1c38a;font:600 11px system-ui;white-space:nowrap}
+.hc25-track{height:4px;background:#101610;margin:8px 0 4px}.hc25-track i{display:block;height:100%;background:#d0b77e}
+.hc25-card>button{margin-top:10px}.hc25-intro{font-size:12px!important}
+.hc25-result{padding:0 0 10px;border-bottom:1px solid #a78e594d}.hc25-result-top svg{width:32px;height:32px;color:#d6bd83}
+.hc25-summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:12px;background:#9b835c44;border:1px solid #9b835c44}
+.hc25-summary>div{background:#20281e;padding:10px;display:grid;gap:3px}.hc25-summary b{font:500 20px Georgia;color:#e0c489}
+.hc25-result .hc25-success{color:#c3d6a7}
+#hud .hc25-status{display:flex;gap:5px;justify-content:space-between;align-items:center;margin-top:5px;padding-top:5px;border-top:1px solid #b09b7040;font:10px/1.25 system-ui;color:#d6c49d}
+#hud .hc25-status[hidden]{display:none}#hud .hc25-status b{white-space:nowrap;font-weight:500}#hud .hc25-status.is-done{color:#c3d6a7}
+@media(max-width:360px){#menu .hc19-tabs button{font-size:10px}.hc25-head{flex-wrap:wrap}.hc25-reward{margin-left:51px}}
+
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.25</div><div id="hud"><span id="stats"></span><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button onclick="inventory()">Сумка</button></div></div><script>
 const $=s=>document.querySelector(s),c=$('#world'),g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -1592,6 +1609,150 @@ combatArt=function(){
    const p=clamp21(e.t/.45),color=e.oath==='iron'?'#e1d5ac':e.oath==='ash'?'#d7a06b':'#b6cf99';
    g.globalAlpha=p;for(let i=0;i<(motion21()?8:4);i++){const a=i*Math.PI/4,r=6+14*(1-p);rect(e.x+Math.cos(a)*r,e.y-11+Math.sin(a)*r,2,2,color)}
   }
+ }finally{g.restore()}
+};
+
+
+/* 0.25 — Ashen Roads. Optional, mutually exclusive area contracts with world-space goals.
+   Core campaign remains clear foes + collect loot. No implicit state change in old saves. */
+const roadSpec25={
+ 1:{name:'Забытые очаги',sites:['Деревенский очаг','Пограничный камень'],anchors:[[35,145],[214,140]],reward:35},
+ 2:{name:'Печати торгового города',sites:['Западные ворота','Городская площадь'],anchors:[[15,145],[214,145]],reward:50},
+ 3:{name:'Утраченные донесения',sites:['Северный дозор','Торговый тракт','Южный дозор'],anchors:[[214,-20],[364,141],[214,350]],reward:65},
+ 4:{name:'Печати цитадели',sites:['Западный дозор','Казначейский тракт','Восточный дозор'],anchors:[[15,145],[214,145],[470,145]],reward:80}
+};
+const siteCache25=new Map();
+function roadPlan25(stage){
+ const t=Math.min(4,Math.max(1,stage));if(siteCache25.has(t))return siteCache25.get(t);
+ const d=roadSpec25[t],points=[];
+ for(let i=0;i<d.anchors.length;i++){
+  const [x,y]=d.anchors[i];let chosen=null;
+  for(let r=0;r<=64&&!chosen;r+=8)for(let j=0;j<(r?16:1)&&!chosen;j++){
+   const a=j*Math.PI/8,xx=Math.round(x+r*Math.cos(a)),yy=Math.round(y+r*Math.sin(a));
+   if(solidAt(xx,yy,t,10)||points.some(p=>Math.hypot(p.x-xx,p.y-yy)<45))continue;
+   chosen={x:xx,y:yy,name:d.sites[i]};
+  }
+  if(chosen)points.push(chosen);
+ }
+ siteCache25.set(t,points);return points;
+}
+const clampInt25=(v,max)=>Number.isInteger(v)?Math.max(0,Math.min(max,v)):0;
+function contract25(h=hero){
+ const c=h?.contract25;if(!c||c.stage!==h.stage||!['road','hunt'].includes(c.id))return null;
+ return c;
+}
+function goal25(c=contract25()){
+ if(!c)return {done:0,need:0,complete:false};
+ const need=c.id==='road'?roadPlan25(c.stage).length:clampInt25(c.need,5);
+ const done=c.id==='road'?new Set((Array.isArray(c.visited)?c.visited:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<need)).size:clampInt25(c.kills,need);
+ return {done,need,complete:need>0&&done>=need};
+}
+function huntTarget25(){
+ const alive=foes.filter(f=>f.hp>0),k=['marshal','raider','sentinel'].find(id=>alive.some(f=>f.elite23===id));
+ return k?{target:k,need:1,name:eliteSpec23[k].name}: {target:'any',need:Math.min(3,alive.length),name:'Вражеский дозор'};
+}
+function reward25(c){
+ const t=Math.min(4,Math.max(1,c.stage));
+ return c.id==='road'?roadSpec25[t].reward:25+15*t;
+}
+let contractOpen25=false,hold25={site:-1,time:0},contractHUD25=null;
+function clearHold25(){hold25={site:-1,time:0}}
+function nextSite25(c=contract25()){if(c?.id!=='road')return -1;const visited=Array.isArray(c.visited)?c.visited:[];return roadPlan25(c.stage).findIndex((_,i)=>!visited.includes(i))}
+function acceptContract25(id){
+ if(!hero||playing||!inventoryOpen19||!contractOpen25||contract25()||!['road','hunt'].includes(id)||!foes.some(f=>f.hp>0))return false;
+ const hunt=huntTarget25();if(id==='road'&&!roadPlan25(hero.stage).length||id==='hunt'&&!hunt.need)return false;
+ hero.contract25={stage:hero.stage,id,visited:[],kills:0,target:id==='hunt'?hunt.target:null,need:id==='hunt'?hunt.need:0,claimed:false};
+ clearHold25();save();sound(540);inventory19('contracts');return true;
+}
+const invBefore25=inventory19,homeBefore25=home,panelBefore25=panel,startBefore25=start,resumeBefore25=resume,advanceBefore25=advance;
+home=function(){contractOpen25=false;return homeBefore25()};
+start=function(i){contractOpen25=false;clearHold25();return startBefore25(i)};
+resume=function(){contractOpen25=false;clearHold25();return resumeBefore25()};
+advance=function(){contractOpen25=false;clearHold25();return advanceBefore25()};
+function settleContract25(){
+ const c=contract25();if(!c||c.claimed||!goal25(c).complete||foes.some(f=>f.hp>0)||drops.length)return 0;
+ const gold=reward25(c);c.claimed=true;hero.gold+=gold;save();return gold;
+}
+panel=function(title,html){
+ contractOpen25=false;
+ const c=contract25();
+ if(title==='Падение'&&c&&!c.claimed){c.visited=[];c.kills=0;clearHold25();save()}
+ if(title==='Поселение пало'&&hero&&!playing){
+  const reward=settleContract25(),g=goal25(c);
+  const summary='<div class="hc25-result"><div class="hc25-result-top">'+icon19('crown')+'<div><small>Область '+hero.stage+'</small><h3>'+area19(hero.stage)+'</h3></div></div><div class="hc25-summary"><div><small>Золото</small><b>'+num19(hero.gold)+'</b></div><div><small>Уровень</small><b>'+num19(hero.level)+'</b></div></div>'+(c?'<p class="'+(g.complete?'hc25-success':'')+'">Поручение: '+(g.complete?'выполнено · +'+reward25(c)+' мон.':g.done+' / '+g.need+' · не выполнено')+'</p>':'<p>Область очищена. Дополнительное поручение не было принято.</p>')+'</div>';
+  html=summary+html;
+ }
+ return panelBefore25(title,html);
+};
+function contractCard25(id,c){
+ const t=Math.min(4,Math.max(1,hero.stage)),spec=roadSpec25[t],hunt=huntTarget25(),active=c?.id===id,done=active?goal25(c):null;
+ const title=id==='road'?spec.name:'Охота: '+(active&&c.target!=='any'?eliteSpec23[c.target]?.name||'Дозор':hunt.name);
+ const text=id==='road'?'Последовательно посетите '+roadPlan25(hero.stage).length+' отмеченных точек. Оставайтесь рядом 1,2 с без врагов поблизости.':'Победите '+(active?c.need:hunt.need)+' отмеченную цель или бойца дозора.';
+ const locked=!!c||!foes.some(f=>f.hp>0);
+ const g=active?reward25(c):reward25({stage:hero.stage,id});
+ const details=active?'<div class="hc25-track"><i style="width:'+Math.round(done.done/Math.max(1,done.need)*100)+'%"></i></div><small>'+done.done+' / '+done.need+' · '+(done.complete?'Готово к награде':'В процессе')+'</small>':'';
+ return '<article class="hc25-card '+(active?'is-active':'')+'"><div class="hc25-head"><div class="hc19-emblem">'+icon19(id==='road'?'map':'sword')+'</div><div><small>'+(id==='road'?'Исследование':'Охота')+'</small><h3>'+title+'</h3></div><b class="hc25-reward">+'+g+' мон.</b></div><p>'+text+'</p>'+details+'<button class="hc19-purchase" '+(locked?'disabled':'')+' onclick="acceptContract25(\''+id+'\')">'+(active?'Принято':c?'Выбрано другое поручение':'Принять поручение')+'</button></article>';
+}
+inventory19=function(tab='gear'){
+ if(!hero||(!playing&&!inventoryOpen19))return;
+ invBefore25(tab==='contracts'?'gear':tab);
+ if(!inventoryOpen19)return;
+ const tabs=$('#menu .hc19-tabs');if(!tabs)return;
+ tabs.insertAdjacentHTML('beforeend','<button aria-pressed="'+(tab==='contracts')+'" onclick="inventory19(\'contracts\')">Поручения</button>');
+ if(tab!=='contracts'){contractOpen25=false;return}
+ tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===3)));
+ while(tabs.nextElementSibling)tabs.nextElementSibling.remove();
+ const c=contract25();
+ tabs.insertAdjacentHTML('afterend','<p class="hc25-intro">Выберите одно поручение области. Награда выдаётся один раз при зачистке и сборе добычи. Смерть сбрасывает ход поручения, но не выбор.</p><div class="hc25-list">'+contractCard25('road',c)+contractCard25('hunt',c)+'</div>');
+ contractOpen25=true;forgeOpen19=false;oathOpen24=false;
+};
+const damageBefore25=damageFoe;
+damageFoe=function(f,damage){
+ const alive=f?.hp>0;damageBefore25(f,damage);
+ const c=contract25();
+ if(alive&&f.hp===0&&c?.id==='hunt'&&!c.claimed&&!goal25(c).complete&&(c.target==='any'||c.target===f.elite23)){
+  c.kills=Math.min(c.need,(c.kills||0)+1);save();sound(540);
+ }
+};
+function siteTick25(dt){
+ const c=contract25();if(!playing||!c||c.id!=='road'||c.claimed||goal25(c).complete){clearHold25();return}
+ const i=nextSite25(c),p=roadPlan25(c.stage)[i];if(!p){clearHold25();return}
+ const nearby=Math.hypot(hero.x-p.x,hero.y-p.y)<=13&&!blocked(hero.x,hero.y)&&clearLine(hero.x,hero.y,p.x,p.y);
+ const threatened=foes.some(f=>f.hp>0&&Math.hypot(f.x-p.x,f.y-p.y)<34&&clearLine(f.x,f.y,p.x,p.y));
+ if(!nearby||threatened||dodgeTime>0){clearHold25();return}
+ if(hold25.site!==i)hold25={site:i,time:0};
+ hold25.time+=Math.max(0,Math.min(.1,dt));
+ if(hold25.time>=1.2-1e-6){c.visited=[...new Set([...(Array.isArray(c.visited)?c.visited:[]),i])];clearHold25();fx.push({x:p.x,y:p.y,t:.45,kind:'oath24',oath:'way'});save();sound(660)}
+}
+const tickBefore25=battleTick;
+battleTick=function(dt){tickBefore25(dt);if(playing&&hero.hp>0)siteTick25(dt)};
+const hudBefore25=updateHUD,artBefore25=combatArt;
+updateHUD=function(){
+ hudBefore25();if(!hero||!refs22)return;
+ if(!contractHUD25){const e=document.createElement('div');e.className='hc25-status';e.hidden=true;e.innerHTML='<span></span><b></b>';refs22.stats.appendChild(e);contractHUD25={e,n:e.firstElementChild,v:e.lastElementChild}}
+ const c=contract25(),h=contractHUD25;h.e.hidden=!c;if(!c)return;
+ const g=goal25(c),p=c.id==='road'?roadPlan25(c.stage)[nextSite25(c)]:null;
+ text22(h.n,g.complete?'Поручение выполнено':p?p.name:'Охота');
+ text22(h.v,g.complete?'✓':g.done+' / '+g.need+(p?' · '+Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' м':''));
+ h.e.classList.toggle('is-done',g.complete);
+};
+function mark25(x,y,progress,done){
+ const color=done?'#91b884':'#dfc18b';g.save();try{
+  g.globalAlpha=.8;poly([[x-8,y],[x,y-4],[x+8,y],[x,y+4]],'#363b2f');g.strokeStyle=color;g.lineWidth=1;g.beginPath();g.moveTo(x-8,y);g.lineTo(x,y-4);g.lineTo(x+8,y);g.lineTo(x,y+4);g.closePath();g.stroke();
+  rect(x-2,y-11,4,8,'#535342');rect(x-3,y-13,6,3,color);
+  if(!done&&progress>0){rect(x-9,y-17,18,2,'#35382d');rect(x-9,y-17,18*progress,2,color)}
+ }finally{g.restore()}
+}
+combatArt=function(){
+ artBefore25();const c=contract25();if(!playing||!c||c.claimed)return;
+ g.save();try{
+  const ox=Math.round(W/2-hero.x),oy=Math.round(H/2-hero.y);g.translate(ox,oy);
+  if(c.id==='road'){
+   const a=roadPlan25(c.stage),i=nextSite25(c),p=a[i];for(let j=0;j<a.length;j++)if(j===i||c.visited?.includes(j))mark25(a[j].x,a[j].y,hold25.site===j?hold25.time/1.2:0,c.visited?.includes(j));
+   if(p){const dx=p.x-hero.x,dy=p.y-hero.y,dist=Math.hypot(dx,dy);
+    if(p.x+ox<14||p.x+ox>W-14||p.y+oy<14||p.y+oy>H-14){const a=Math.atan2(dy,dx),r=Math.min(29,dist),x=hero.x+Math.cos(a)*r,y=hero.y+Math.sin(a)*r;poly([[x+Math.cos(a)*6,y+Math.sin(a)*6],[x-Math.cos(a)*3-Math.sin(a)*3,y-Math.sin(a)*3+Math.cos(a)*3],[x-Math.cos(a)*3+Math.sin(a)*3,y-Math.sin(a)*3-Math.cos(a)*3]],'#e2c68f')}
+   }
+  }else if(!goal25(c).complete){for(const f of foes)if(f.hp>0&&(c.target==='any'||f.elite23===c.target)){const y=f.y-(f.elite23==='marshal'?60:45);poly([[f.x,y-3],[f.x+3,y],[f.x,y+3],[f.x-3,y]],'#dec28e')}}
  }finally{g.restore()}
 };
 
