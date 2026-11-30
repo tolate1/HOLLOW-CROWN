@@ -1,0 +1,30 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.43",
+    "HOLLOW CROWN · DEVELOPMENT 0.44"
+  ],
+  [
+    "const s=l.people[p.id],target=working42(l.minute)?p.length:0,delta=target-s.distance;",
+    "const s=l.people[p.id];if(s.hp44===0)continue;const target=working42(l.minute)&&!s.fear44?p.length:0,delta=target-s.distance;"
+  ],
+  [
+    "RESIDENT_SPEED42*step)",
+    "RESIDENT_SPEED42*(s.fear44?1.8:1)*step)"
+  ],
+  [
+    "const day=working42(l.minute),d=Math.max(0,Math.min(p.length,s.distance));",
+    "const day=working42(l.minute)&&!s.fear44,d=Math.max(0,Math.min(p.length,s.distance));"
+  ],
+  [
+    "l.bounty+=fine43;l.reported++;g.last={x:q.x,y:q.y};",
+    "l.bounty+=q.fine??fine43;l.reported++;if(q.violent)l.violent44=true;g.last={x:q.x,y:q.y};"
+  ],
+  [
+    "l.pending=l.pending.filter(q=>q.left>1e-6);\n const sight=",
+    "l.pending=l.pending.filter(q=>q.left>1e-6);\n if(g.hp===0||g.wind44>0)return;\n const sight="
+  ],
+  [
+    "character21(g.x,g.y,'guard',g.angle,!!g.route.length,'idle',0,0,clock);\n  if(l.bounty){rect(g.x-1,g.y-35,2,5,'#cfa36e');rect(g.x-1,g.y-28,2,2,'#cfa36e')}",
+    "drawGuard44(g,l);"
+  ]
+]
