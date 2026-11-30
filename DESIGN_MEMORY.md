@@ -73,3 +73,6 @@ Art-only iteration: three independently authored civic plaza paving motifs (mark
 
 ## 0.26 correction
 First exact candidate mock draw QA: 29/29 assertions; 119/120/123 clear curb positions; 24 distinct boss pose streams, no state mutation. Self-review found crown potentially intersecting existing health/contract markers and avoidable per-frame curb draw calls. Raised those markers above the crown, cached static curb marks per tier, restored shadow alpha with save/restore, added thrust-vs-sweep raster and bounded cache tests. 0.25 24/24 browser suites completed; runtime pending at this check. No candidate visual score before screenshots.
+
+# 0.27 — Last Light
+Three tier-specific world-space shadow/illumination layers, cached per tier, mounted facade lamps and plaza inlays, restrained screen wash. Capture marker now brackets the actual interaction zone and raises progress above the hero; HUD reports actual percent or contested state. No simulation, geometry, navigation, combat or economy changes. Added matched review27 at mobile/desktop, state and raster scope, capture progress/threat, cache and light placement checks. Syntax checked; candidate visual score pending. No merge.
