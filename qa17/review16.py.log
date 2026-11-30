@@ -1,0 +1,273 @@
+/mnt/data/hc17/review16.py:35: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  diff=ImageChops.difference(*frames);changed=sum(x!=(0,0,0) for x in diff.getdata());mask=Image.new('L',diff.size);draw=ImageDraw.Draw(mask)
+/mnt/data/hc17/review16.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  outside=Image.composite(Image.new('RGB',diff.size),diff,mask);outside_count=sum(x!=(0,0,0) for x in outside.getdata());check(f'tier {t} {w}: allowed world mask',outside_count==0 and (changed==0 if t==1 else changed>0));diff.save(out/f'diff_tier{t}_{w}.png');mask.save(out/f'mask_tier{t}_{w}.png');pairs.append({'tier':t,'viewport':[w,h],'changed_canvas_pixels':changed,'outside_mask_pixels':outside_count,'total_canvas_pixels':diff.width*diff.height})
+/mnt/data/hc17/review16.py:56: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  buf=base64.b64decode(raw.split(',')[1]);im=Image.open(io.BytesIO(buf)).convert('RGBA');return buf,sum(a>0 for *_,a in im.getdata())
+{
+  "baseline_blob": "703409af7d20159a17b0004f822ccc23a4f9a5a0",
+  "candidate_blob": "d213b3df208768241dd64ad4b06940c9c542d13c",
+  "browser": "144.0.7559.96",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "checks": [
+    "0.15 negative control: settings destroys menu DOM",
+    "0.16 settings controls preserve DOM and save values (mock storage)",
+    "visible Back \u2192 Play \u2192 slot works",
+    "pause visible menu",
+    "tier 1 1280: unchanged isolated stats pixels",
+    "tier 1 1280: allowed world mask",
+    "tier 2 1280: unchanged isolated stats pixels",
+    "tier 2 1280: allowed world mask",
+    "tier 3 1280: unchanged isolated stats pixels",
+    "tier 3 1280: allowed world mask",
+    "tier 4 1280: unchanged isolated stats pixels",
+    "tier 4 1280: allowed world mask",
+    "tier 1 390: unchanged isolated stats pixels",
+    "tier 1 390: allowed world mask",
+    "tier 2 390: unchanged isolated stats pixels",
+    "tier 2 390: allowed world mask",
+    "tier 3 390: unchanged isolated stats pixels",
+    "tier 3 390: allowed world mask",
+    "tier 4 390: unchanged isolated stats pixels",
+    "tier 4 390: allowed world mask",
+    "tier 2: physical blocks connected",
+    "tier 2: exact expected scene dispatch",
+    "tier 2: clear authored spawns and routes",
+    "tier 2: collision stops melee through joined structure",
+    "tier 3: physical blocks connected",
+    "tier 3: exact expected scene dispatch",
+    "tier 3: clear authored spawns and routes",
+    "tier 3: collision stops melee through joined structure",
+    "tier 4: physical blocks connected",
+    "tier 4: exact expected scene dispatch",
+    "tier 4: clear authored spawns and routes",
+    "tier 4: collision stops melee through joined structure",
+    "cathedral: rendered pixels and removed-variant negative control",
+    "chapel: rendered pixels and removed-variant negative control",
+    "cottage: rendered pixels and removed-variant negative control",
+    "granary: rendered pixels and removed-variant negative control",
+    "guild: rendered pixels and removed-variant negative control",
+    "hall: rendered pixels and removed-variant negative control",
+    "inn: rendered pixels and removed-variant negative control",
+    "keep: rendered pixels and removed-variant negative control",
+    "market: rendered pixels and removed-variant negative control",
+    "smith: rendered pixels and removed-variant negative control",
+    "townhouse: rendered pixels and removed-variant negative control",
+    "distinct asset hashes",
+    "lab 1280: footer hidden, sequential nonoverlapping canvases",
+    "lab 1280: scroll reaches last canvas",
+    "lab 390: footer hidden, sequential nonoverlapping canvases",
+    "lab 390: scroll reaches last canvas",
+    "no JS page errors"
+  ],
+  "pairs": [
+    {
+      "tier": 1,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 0,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 256000
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 100820,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 256000
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 102008,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 256000
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_canvas_pixels": 104739,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 256000
+    },
+    {
+      "tier": 1,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 0,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 82290
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 46074,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 82290
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 45662,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 82290
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_canvas_pixels": 47932,
+      "outside_mask_pixels": 0,
+      "total_canvas_pixels": 82290
+    }
+  ],
+  "assets": [
+    {
+      "variant": "cathedral",
+      "pixels": 2798,
+      "mutation_pixels": 0,
+      "sha256": "2fabfe8c6944cdf62658c6f586917cf87c487a2899ef942716ee5774057ed940"
+    },
+    {
+      "variant": "chapel",
+      "pixels": 2102,
+      "mutation_pixels": 0,
+      "sha256": "06da5ce8f8b3d2fc5507bc50ba415324bc902b9daec3620b2b27591ac829e633"
+    },
+    {
+      "variant": "cottage",
+      "pixels": 2594,
+      "mutation_pixels": 0,
+      "sha256": "a8f74a917f2e320b97a703cdc6769d51e26e572928573f390f12bbc01dff38d5"
+    },
+    {
+      "variant": "granary",
+      "pixels": 2434,
+      "mutation_pixels": 0,
+      "sha256": "6e2e8a747fddc1e23ef586cdce4733d64278a2669fcff81ea51a06330d653e77"
+    },
+    {
+      "variant": "guild",
+      "pixels": 2937,
+      "mutation_pixels": 0,
+      "sha256": "84cf745e046f81b4c7fdf2cd57364ce344a2c2aceaed5c3ddfd82398f0890900"
+    },
+    {
+      "variant": "hall",
+      "pixels": 2204,
+      "mutation_pixels": 0,
+      "sha256": "39e0b6419cff0ec103ade37a97971b8acaa3d54eac53149d8bc4ef228b8fecf5"
+    },
+    {
+      "variant": "inn",
+      "pixels": 2801,
+      "mutation_pixels": 0,
+      "sha256": "a21f59907c27988f1e282d4b78a8789ed4109940a53afd8df571d133eccd7a56"
+    },
+    {
+      "variant": "keep",
+      "pixels": 2638,
+      "mutation_pixels": 0,
+      "sha256": "5a72a8c94bd6e14c036d86b9247cf54b1faf651713f7a4b32d9e9162b283714e"
+    },
+    {
+      "variant": "market",
+      "pixels": 1872,
+      "mutation_pixels": 0,
+      "sha256": "e5c1ed7d5310b707ce4170829b29489833eacbca0d6384e7807e24bd5d5d0308"
+    },
+    {
+      "variant": "smith",
+      "pixels": 1981,
+      "mutation_pixels": 0,
+      "sha256": "fc750f7d0c69e2b824723858006627cb7000351489e99049c3b5cd3edae34862"
+    },
+    {
+      "variant": "townhouse",
+      "pixels": 2936,
+      "mutation_pixels": 0,
+      "sha256": "d96268b52e2d294167fc15406517bf7a6d5571a4a9bb2c39062855266eba7590"
+    }
+  ],
+  "dispatch": {
+    "2": [
+      "chapel",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "market",
+      "smith",
+      "townhouse"
+    ],
+    "3": [
+      "chapel",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "keep",
+      "market",
+      "smith",
+      "townhouse"
+    ],
+    "4": [
+      "cathedral",
+      "cottage",
+      "granary",
+      "guild",
+      "hall",
+      "inn",
+      "keep",
+      "market",
+      "smith",
+      "townhouse"
+    ]
+  },
+  "labs": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "expanded_content_height": 4486
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "expanded_content_height": 2898
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Deterministic fixture with mock storage; not a full live session.",
+    "Stats tested separately from intentional control styling.",
+    "Canvas mask excludes intentionally changed city/interior and suburban assets.",
+    "0.15 CI vs local differed by one changed pixel in desktop tiers 3 and 4; counts environment-dependent."
+  ]
+}

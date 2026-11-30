@@ -27,13 +27,13 @@ jobs:
       - name: Record exact source provenance
         run: |
           git rev-parse HEAD | tee ci_logs/commit.txt
-          git hash-object index.html base16.html | tee ci_logs/blobs.txt
-          python build16.py
+          git hash-object index.html base17.html | tee ci_logs/blobs.txt
+          python build17.py
           git diff --exit-code -- index.html
       - name: Deterministic regressions and matched visual fixtures
         run: |
           set -o pipefail
-          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py; do
+          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py review17.py semantic17.py; do
             python "$test" | tee "ci_logs/${test}.log"
           done
       - name: Real origin, reload and 60-second runtime recording
@@ -55,6 +55,7 @@ jobs:
             ci_logs/
             review/
             review16/
+            review17/
             runtime_evidence16/
             tests*.json
             roofLab15.png

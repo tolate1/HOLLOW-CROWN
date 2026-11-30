@@ -5,3 +5,6 @@ Reference: user-provided medieval pixel-art city screenshot (cropped game portio
 City tier composition is part of the art contract. Actual footprint arrangement, navigation and renderer share the same data. Six joined groups per tier are a first composition pass, not evidence of AAA. Match the user's screenshot's hierarchy and density without sacrificing playable routes. World outside deliberate masks and unchanged HUD statistics must remain pixel-equivalent. Control styling may change explicitly; preserve input and tap targets. Independent Reviewer decides approval.
 ## D017 — runtime persistence regression
 Avoid generic names in inline handlers, especially `write` (document.write can shadow it). Use explicit unique `persistHC`; real visible settings and reload are mandatory QA. Mock storage and stepped recordings are not real reload or motion evidence.
+
+## HC-017 — Focused architectural vertical slice
+One coherent connected landmark with shared material language and courtyard is the unit of art direction, not isolated roof edits. Preserve other tiers in this iteration with exact pixel equality; test local bounds and use actual drawn extent to fit atlases. Prior reviewer status CHANGES REQUIRED. Independent art score not inferred from passing tests.
