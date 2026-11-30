@@ -20,7 +20,7 @@ def state(q,t):
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  for w,h in [(1280,800),(390,844)]:
-  a=make(b,p/'base20.html',w,h);q=make(b,p/'index.html',w,h)
+  a=make(b,p/'base20.html',w,h);q=make(b,p/'base21.html',w,h)
   for t in [1,2,3,4]:
    for page in [a,q]:fixture(page,t)
    x,y=raw(a),raw(q);diff=ImageChops.difference(x,y)
