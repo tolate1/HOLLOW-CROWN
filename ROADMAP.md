@@ -129,3 +129,6 @@ Three tier-specific world-space shadow/illumination layers, cached per tier, mou
 
 ## 0.27 correction
 Adjusted mounted lamps to actual walkable frontage rather than collision margins; capture bar remains above hero even when vertically offset; used explicit light function reassignment instead of duplicate declaration. Exact candidate mock DOM/Canvas checks passed: 14/14, placement counts [{"tier":2,"count":10,"mounted":8},{"tier":3,"count":10,"mounted":8},{"tier":4,"count":10,"mounted":8}]. Full raster and runtime still pending. No visual approval.
+
+# 0.28 — Three Courts
+0.26 CI 25/25, review26 58/58; 0.27 CI 26/26, review27 39/39. Runtime 67.56s and 67.46s, no errors. p95 16.8 vs 33.2ms on different hardware: performance risk, not a controlled comparison. Actual 0.27 frame inspected: lighting remains flat, architecture reads as isolated houses on grass, repetitive bright roofs. 0.28 replaces isolated lawn composition with 15 authored district-scale precinct ground plans across three cities, separate brick/ashlar/earth/parterre materials, coherent boundaries, and filters random props out of paved courts. No collision, geometry, navigation, combat, reward or spawn changes. Cached static layer (3 x 480x330). New matched full district and gameplay fixtures. Source syntax checked; visual results and full CI pending. No merge.
