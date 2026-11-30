@@ -37,3 +37,6 @@ Every package: inspect exact HEAD; implement meaningful vertical slice; run unit
 
 ## 0.36 progress
 Package 01 first slice: three deterministic traversable wilderness links between four settlement nodes, with stable IDs, bounded local tile cache, collision trees, route signage, actual travel and backtracking state. Still discrete maps, not seamless chunk streaming or huge content; next spatial/streaming slice then complete exploration vertical slice. No claim that package 01 is finished.
+
+# 0.37 — Crossroads / P0 spatial graph
+0.36 CI 46415854469 failed review22 and review32 due to hidden contextual interaction button included in 44px geometry checks; runtime and media passed. Corrected selectors to check visible controls only and added live visible interaction geometry/overlap checks in review37 at four sizes. New two bidirectional alternate routes, stable settlement/road IDs, normalized world coordinates, persistent discovery, branch gates, reachable terrain, no mandatory linear order. 4 settlements + 5 traversable links; still discrete maps, not chunk streaming. Exact syntax and 17/17 isolated mocked DOM checks passed. Browser results and actual appearance pending. Review36 pinned to exact historical baseline. No merge or AAA approval.

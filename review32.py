@@ -27,8 +27,8 @@ fixture();cool=.1;chk('recovery cannot cancel',!activateParry32());
 fixture();activateParry32();playing=false;chk('not outside combat',!activateParry32());reset32();chk('reset transient',!parry32.cd&&!parry32.window&&!parry32.charge);
 return results;}"""):check(str(w)+' '+row['name'],row['pass'])
   q.evaluate('start(0);hero.stage=1;hero.x=214;hero.y=145;hero.hp=100;hero.weapon=0;hero.talent=0;foes=[{x:234,y:145,type:"guard",hp:20,max:20,wind:.05,angle:Math.PI,cd:0}];drops=[];fx=[];reset32();scene();combatArt();updateHUD()')
-  check('44px viewport bounds',q.evaluate('''()=>[...document.querySelectorAll('#controls button,#hud>button')].every(e=>{let r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1})'''))
-  check('no overlapping controls',q.evaluate('''()=>{let r=[...document.querySelectorAll('#controls button,#hud>button,#stats')].map(e=>e.getBoundingClientRect());return r.every((a,i)=>r.slice(i+1).every(b=>a.right<=b.left+.1||b.right<=a.left+.1||a.bottom<=b.top+.1||b.bottom<=a.top+.1))}'''))
+  check('44px viewport bounds',q.evaluate('''()=>[...document.querySelectorAll('#controls button,#hud>button')].filter(e=>!e.hidden).every(e=>{let r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+.1&&r.bottom<=innerHeight+.1})'''))
+  check('no overlapping controls',q.evaluate('''()=>{let r=[...document.querySelectorAll('#controls button,#hud>button,#stats')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());return r.every((a,i)=>r.slice(i+1).every(b=>a.right<=b.left+.1||b.right<=a.left+.1||a.bottom<=b.top+.1||b.bottom<=a.top+.1))}'''))
   q.bring_to_front();q.screenshot(path=str(out/f'ready_{w}x{h}.png'))
   q.get_by_role('button',name='Парирование',exact=True).click()
   q.evaluate('scene();combatArt();updateHUD()');check('real button window',q.evaluate('parry32.window>0&&refs22.evade.disabled'))
