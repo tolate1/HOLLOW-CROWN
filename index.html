@@ -220,7 +220,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
 .hc65-dialogue{display:grid;gap:12px}.hc65-line{margin:0;padding:14px 12px;border-left:2px solid #a68c61;background:#292b25;color:#e3d6ba;line-height:1.55}.hc65-actions{display:grid;gap:8px}.hc65-actions .hc19-upgrade{margin:0}.hc65-dialogue>.hc19-secondary{min-height:44px}.hc66-notice{margin:0;padding:10px 12px;border:1px solid #68735a;background:#29352b;color:#d4dec3;font-size:13px;line-height:1.4}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.67</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.68</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -2231,11 +2231,43 @@ function ridge30(x,y,w,r,p,kind){
  }
  rect(l,y,w+5,2,p[0]);rect(l+1,y,w+3,1,p[2]);
 }
+// 0.68 — facade material strata: lime plaster, timber and dressed stone.
+function facadeMaterial68(x,y,w,z,stone,v){
+ const B=y+z,seed=680+Math.floor(pixelNoise(x,y,680)*17);
+ // Paint strictly inside the front wall; windows and structural beams are painted later.
+ if(stone){
+  for(let yy=y+2,row=0;yy<B-4;yy+=5,row++){
+   const shift=row%2*4;
+   for(let xx=x+1-shift;xx<x+w-1;xx+=9){
+    const l=Math.max(x+1,xx),r=Math.min(x+w-1,xx+8),hh=Math.min(4,B-4-yy);
+    if(r<=l||hh<=0)continue;
+    const n=pixelNoise(xx,yy,seed),col=n<.22?'#8f9280':n>.8?'#b0af99':'#a0a18a';
+    rect(l,yy,r-l,hh,col);
+    rect(l,yy,r-l,1,'#b4b39d');
+    if(hh>2)rect(l,yy+hh-1,r-l,1,'#777e71');
+   }
+  }
+ }else{
+  const tones=v==='inn'?['#a38d6c','#b39b78','#bda680']:['#a99376','#baa483','#c3ae8b'];
+  for(let yy=y+2;yy<B-4;yy+=3)for(let xx=x+2;xx<x+w-2;xx+=3){
+   const f=noise20(xx,yy,16,seed),grain=pixelNoise(xx,yy,seed+1);
+   const k=f<.34?0:f>.69?2:1;
+   rect(xx,yy,Math.min(3,x+w-2-xx),Math.min(3,B-4-yy),tones[k]);
+   if(grain>.96)rect(xx,yy,1,1,'#8e7c63');
+  }
+  // Rain-darkened plinth and restrained streaking below timber edges.
+  for(let xx=x+3;xx<x+w-3;xx+=4){
+   const n=pixelNoise(xx,B,seed+2);
+   if(n>.48){const len=1+Math.floor(n*4);rect(xx,B-4-len,2,len,'#9b886c')}
+  }
+ }
+ if(z>12){rect(x+1,y+1,w-2,1,stone?'#777e70':'#8c765a');rect(x+1,B-5,w-2,1,stone?'#7b8273':'#a08a6b')}
+}
 function wall30(h,p){
  const {x,y,w,h:z,variant:v}=h,B=y+z,stone=v==='guild'||v==='granary';
  const base=stone?'#a09f89':v==='inn'?'#b09a76':'#bba483',dark=stone?'#636b60':'#624a37',trim=stone?'#c0beaa':'#ab8c63';
  rect(x-2,B-1,w+10,3,'#656758');poly([[x+w,y],[x+w+7,y-5],[x+w+7,B-5],[x+w,B]],stone?'#6c766c':'#85745b');rect(x,y,w,z,base);rect(x,B-4,w,4,stone?'#777d70':'#8f795d');
- for(let yy=y+4;yy<B-5;yy+=5)for(let xx=x+3+(Math.floor(yy/5)%2)*4;xx<x+w-3;xx+=8){const n=pixelNoise(xx,yy,301);if(stone||n>.75){rect(xx,yy,Math.min(6,x+w-xx),1,stone?'#7c8274':'#a68d6c');if(n>.68)rect(xx,yy+1,3,1,trim)}}
+ facadeMaterial68(x,y,w,z,stone,v);
  if(!stone){rect(x,y,2,z,dark);rect(x+w-2,y,2,z,dark);rect(x,y+3,w,2,dark);if(v!=='cottage'){const a=y+Math.round(z*.48);rect(x,a,w,3,dark);rect(x,a,w,1,trim);for(let xx=x+5;xx<x+w-3;xx+=12)rect(xx,a+3,2,B-a-7,dark)}}
  const mid=Math.round(x+w*.5),dw=v==='granary'?12:8;rect(mid-dw/2-2,B-14,dw+4,14,dark);rect(mid-dw/2,B-12,dw,12,'#51483b');rect(mid-dw/2+1,B-11,dw-2,11,'#786348');rect(mid-1,B-11,1,10,'#aa8f64');rect(mid+2,B-5,1,2,'#d0b87d');rect(mid-dw/2-2,B,dw+4,1,trim);
  if(v==='granary'){for(let xx=x+5;xx<x+w-9;xx+=13){rect(xx,y+7,8,10,dark);rect(xx+1,y+8,6,8,'#8f7d57');for(let j=1;j<7;j+=3)rect(xx+1,y+8+j,6,1,'#645843')}}

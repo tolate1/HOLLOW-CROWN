@@ -270,3 +270,6 @@ CI run 46584690768: review66 37/37, runtime and media passed; restitution61, rec
 
 # 0.67 — Street material pass
 Reworked city stone setts: stagger variation, chipped joints, directional bevel, coherent dampness and wear. Existing collision, road masks, actors and HUD unchanged. Added deterministic material checks for three city tiers and two viewport captures. Visual acceptance pending; no AAA approval.
+
+# 0.68 — Facade material pass
+Replaced repetitive front-wall marks with bounded dressed stone courses and coherent lime-plaster wear for five building roles. Existing windows, timber structure, roofs, collision and cache dispatch retained. Deterministic bounds and palette checks plus desktop/mobile screenshots added; visual acceptance pending.

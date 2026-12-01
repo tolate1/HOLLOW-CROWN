@@ -2231,11 +2231,43 @@ function ridge30(x,y,w,r,p,kind){
  }
  rect(l,y,w+5,2,p[0]);rect(l+1,y,w+3,1,p[2]);
 }
+// 0.68 — facade material strata: lime plaster, timber and dressed stone.
+function facadeMaterial68(x,y,w,z,stone,v){
+ const B=y+z,seed=680+Math.floor(pixelNoise(x,y,680)*17);
+ // Paint strictly inside the front wall; windows and structural beams are painted later.
+ if(stone){
+  for(let yy=y+2,row=0;yy<B-4;yy+=5,row++){
+   const shift=row%2*4;
+   for(let xx=x+1-shift;xx<x+w-1;xx+=9){
+    const l=Math.max(x+1,xx),r=Math.min(x+w-1,xx+8),hh=Math.min(4,B-4-yy);
+    if(r<=l||hh<=0)continue;
+    const n=pixelNoise(xx,yy,seed),col=n<.22?'#8f9280':n>.8?'#b0af99':'#a0a18a';
+    rect(l,yy,r-l,hh,col);
+    rect(l,yy,r-l,1,'#b4b39d');
+    if(hh>2)rect(l,yy+hh-1,r-l,1,'#777e71');
+   }
+  }
+ }else{
+  const tones=v==='inn'?['#a38d6c','#b39b78','#bda680']:['#a99376','#baa483','#c3ae8b'];
+  for(let yy=y+2;yy<B-4;yy+=3)for(let xx=x+2;xx<x+w-2;xx+=3){
+   const f=noise20(xx,yy,16,seed),grain=pixelNoise(xx,yy,seed+1);
+   const k=f<.34?0:f>.69?2:1;
+   rect(xx,yy,Math.min(3,x+w-2-xx),Math.min(3,B-4-yy),tones[k]);
+   if(grain>.96)rect(xx,yy,1,1,'#8e7c63');
+  }
+  // Rain-darkened plinth and restrained streaking below timber edges.
+  for(let xx=x+3;xx<x+w-3;xx+=4){
+   const n=pixelNoise(xx,B,seed+2);
+   if(n>.48){const len=1+Math.floor(n*4);rect(xx,B-4-len,2,len,'#9b886c')}
+  }
+ }
+ if(z>12){rect(x+1,y+1,w-2,1,stone?'#777e70':'#8c765a');rect(x+1,B-5,w-2,1,stone?'#7b8273':'#a08a6b')}
+}
 function wall30(h,p){
  const {x,y,w,h:z,variant:v}=h,B=y+z,stone=v==='guild'||v==='granary';
  const base=stone?'#a09f89':v==='inn'?'#b09a76':'#bba483',dark=stone?'#636b60':'#624a37',trim=stone?'#c0beaa':'#ab8c63';
  rect(x-2,B-1,w+10,3,'#656758');poly([[x+w,y],[x+w+7,y-5],[x+w+7,B-5],[x+w,B]],stone?'#6c766c':'#85745b');rect(x,y,w,z,base);rect(x,B-4,w,4,stone?'#777d70':'#8f795d');
- for(let yy=y+4;yy<B-5;yy+=5)for(let xx=x+3+(Math.floor(yy/5)%2)*4;xx<x+w-3;xx+=8){const n=pixelNoise(xx,yy,301);if(stone||n>.75){rect(xx,yy,Math.min(6,x+w-xx),1,stone?'#7c8274':'#a68d6c');if(n>.68)rect(xx,yy+1,3,1,trim)}}
+ facadeMaterial68(x,y,w,z,stone,v);
  if(!stone){rect(x,y,2,z,dark);rect(x+w-2,y,2,z,dark);rect(x,y+3,w,2,dark);if(v!=='cottage'){const a=y+Math.round(z*.48);rect(x,a,w,3,dark);rect(x,a,w,1,trim);for(let xx=x+5;xx<x+w-3;xx+=12)rect(xx,a+3,2,B-a-7,dark)}}
  const mid=Math.round(x+w*.5),dw=v==='granary'?12:8;rect(mid-dw/2-2,B-14,dw+4,14,dark);rect(mid-dw/2,B-12,dw,12,'#51483b');rect(mid-dw/2+1,B-11,dw-2,11,'#786348');rect(mid-1,B-11,1,10,'#aa8f64');rect(mid+2,B-5,1,2,'#d0b87d');rect(mid-dw/2-2,B,dw+4,1,trim);
  if(v==='granary'){for(let xx=x+5;xx<x+w-9;xx+=13){rect(xx,y+7,8,10,dark);rect(xx+1,y+8,6,8,'#8f7d57');for(let j=1;j<7;j+=3)rect(xx+1,y+8+j,6,1,'#645843')}}
