@@ -3897,6 +3897,39 @@ function face83(R,s,side,back,p){
   if(!side)R(3,-21,1,1,p.skinShade)
  }
 }
+// 0.84 — native-pixel armor material construction with directional highlights.
+function mail84(R,P,line,B,p,back){
+ const l=-B+2,r=B-2;
+ for(let y=-17;y<=-9;y+=2){
+  for(let x=l+((y+17)%4===2?1:0);x<r;x+=3){
+   R(x,y,Math.min(2,r-x),1,x<0?'#b1b9ad':'#89958c');
+   if(x+1<r)R(x+1,y+1,1,1,'#46534d');
+  }
+ }
+ R(l,-18,r-l,1,'#a8b1a4');R(l,-8,r-l,1,'#394540');
+ if(back){R(-1,-17,2,8,'#657268');R(-1,-17,1,7,'#8e9b90')}
+ else{R(-1,-19,2,2,'#303a35');R(-2,-18,1,2,'#bbc3b6')}
+ P([[-B,-17],[-B+3,-19],[-B+3,-16],[-B+1,-14]],'#78877d');
+ line(-B+1,-17,-B+3,-18,'#c0c8b9');
+}
+function leather84(R,P,line,B,p,back){
+ P([[-B+2,-17],[-2,-19],[0,-17],[-1,-10],[-B+2,-9]],'#a07b55');
+ P([[1,-18],[B-2,-16],[B-2,-9],[1,-10]],'#74533c');
+ R(-B+2,-16,1,7,'#c09a6e');R(B-3,-15,1,6,'#513d30');
+ line(-B+3,-11,B-3,-11,'#604633');
+ for(let x=-B+3;x<=B-3;x+=2)R(x,-10,1,1,'#b8956b');
+ if(back){R(-1,-17,2,6,'#604936');R(0,-17,1,6,'#9b7955')}
+ else{R(-1,-17,2,6,'#49372c');for(let y=-16;y<=-12;y+=2)R(0,y,1,1,'#c3a378')}
+}
+function helmet84(R,P,line,p,side,back){
+ P([[-6,-26],[-4,-30],[3,-30],[6,-26],[5,-20],[-5,-20]],'#303936');
+ P([[-5,-26],[-3,-29],[2,-29],[5,-26],[4,-23],[-4,-23]],'#77867e');
+ R(-3,-29,5,1,'#c4cabe');R(-4,-28,2,3,'#aab6ab');R(3,-27,1,3,'#515f57');
+ R(-5,-24,10,1,'#a7b3a5');R(-5,-23,10,1,'#444f49');
+ if(back){R(-4,-22,8,2,'#6d7a70');R(-3,-21,6,2,'#4e5b54');R(-1,-28,1,7,'#8e9c90')}
+ else{R(-3,-22,6,4,p.skin);R(side?3:0,-24,2,6,'#7e8d82');R(side?3:0,-24,1,5,'#c0c9bc');R(side?2:-2,-22,1,1,p.ink);if(!side)R(2,-22,1,1,p.ink)}
+ R(-4,-24,1,1,'#d1d2c3');R(4,-24,1,1,'#6b7469')
+}
 function drawPerson47(x,y,opt){
  const {role='wanderer',body=null,head=null,charm=null,weapon=-1,angle=0,moving=false,distance=0,phase='idle',progress=0,strikeShape='cone',fierce=false}=opt;
  const p=palette47(role,body),dir=dir47(angle),walk=stride47(distance,moving&&phase==='idle',dir),side=walk.side,back=dir==='north',flip=dir==='west'?-1:1;
@@ -3932,15 +3965,13 @@ function drawPerson47(x,y,opt){
  P([[-B,-17],[-3,-20],[3,-20],[B,-17],[B-1,-7],[-B+1,-6]],p.ink);
  P([[-B+1,-16],[-3,-19],[3,-19],[B-1,-16],[B-2,-8],[-B+2,-7]],p.mid);
  if(body==='mail'){
-  for(let yy=-17;yy<=-9;yy+=2)for(let xx=-B+2+(yy%4===-1?1:0);xx<=B-3;xx+=3){R(xx,yy,2,1,p.light);R(xx+1,yy+1,1,1,p.shadow)}
-  R(-B+2,-18,2*B-4,1,p.edge)
+  mail84(R,P,line,B,p,back)
  }else if(body==='leather'){
-  R(-B+2,-16,1,8,p.light);R(B-3,-16,1,8,p.shadow);
-  for(let yy=-16;yy<-8;yy+=3)R(side?0:-1,yy,2,1,p.edge)
+  leather84(R,P,line,B,p,back)
  }else{
   line(-B+2,-17,-B+3,-9,p.light);line(B-3,-16,B-4,-9,p.shadow);R(-2,-18,4,1,p.edge)
  }
- if(back){R(-3,-18,6,10,p.shadow);R(-2,-17,4,8,p.mid);R(-2,-17,1,7,p.light)}
+ if(back&&!body){R(-3,-18,6,10,p.shadow);R(-2,-17,4,8,p.mid);R(-2,-17,1,7,p.light)}
  else if(role==='carpenter'){R(-4,-13,4,5,'#59432e');R(-3,-14,2,2,'#bd9b68')}
  else if(role==='farmer'){R(-B+2,-10,4,3,'#b39e76')}
  else if(role==='keeper'){R(-2,-13,5,4,'#867a64');R(0,-13,1,3,'#c0a779')}
@@ -3954,9 +3985,7 @@ function drawPerson47(x,y,opt){
   P([[-5,-24],[-2,-28],[0,-29],[4,-25],[4,-21],[-4,-21]],p.mid);
   R(-2,-27,1,5,p.light);if(!back){R(-2,-23,5,4,p.skinShade);R(1,-23,1,1,p.ink)}R(-4,-20,8,2,p.shadow);
  }else if(head==='helmet'){
-  P([[-5,-26],[-3,-29],[3,-29],[5,-26],[5,-20],[-5,-20]],'#303735');
-  R(-4,-27,8,5,p.metal);R(-3,-28,6,1,p.metalEdge);R(-4,-24,8,1,'#a0ada2');
-  if(!back){R(-3,-22,6,4,p.skin);R(side?3:0,-24,2,5,p.metal);R(side?3:2,-22,1,1,p.ink)}else R(-3,-23,6,4,'#56635d')
+  helmet84(R,P,line,p,side,back)
  }else{
   R(-5,-27,10,9,p.ink);R(-4,-25,8,6,back?p.shadow:p.skin);
   R(-5,-28,10,4,p.shadow);R(-4,-28,7,1,p.light);

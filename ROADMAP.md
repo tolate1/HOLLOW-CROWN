@@ -318,3 +318,6 @@ Four outer inhabitants use individual muted textile palettes, apron/shawl/carryi
 
 # 0.83 — Civilian physique
 Four outer residents now have role-specific width/height, facial complexion and beard detail; transform applies only to unarmed civilian art, preserving player, weapon and collision geometry. Native-pixel silhouette bounds and atlas checks added. Visual and runtime acceptance pending. CI 0.78 complete success (46590351325).
+
+# 0.84 — Armor materials
+Reworked mail weave, leather panels/seams and helmet faceting at native pixel scale. Directional details and back-facing armor preserved; no combat/stat changes. Added 24 deterministic equipment/direction raster checks and canvas atlas. CI 0.79 succeeded; 0.84 visual acceptance pending.
