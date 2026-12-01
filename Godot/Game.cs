@@ -23,6 +23,7 @@ public partial class Game : Control
     int cueCount;
     double checkpointClock;
     string qaDir;
+    bool qaHeadless;
     readonly Queue<Vector2> route=new();
     double walkClock;
     public override void _Ready()
@@ -34,7 +35,7 @@ public partial class Game : Control
             combatAudio=new AudioStreamPlayer{VolumeDb=-9,MaxPolyphony=4};AddChild(combatAudio);
             foreach(int id in new[]{90,125,126,127,190,310,390,540,660}){var sound=GD.Load<AudioStream>("res://Content/LegacyArt/cue"+id+".wav");if(sound!=null)cues[id]=sound;}
             qaDir=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--hc-qa="))?.Substring(8);
-            qa=qaDir!=null;
+            qa=qaDir!=null;qaHeadless=OS.GetCmdlineUserArgs().Contains("--hc-headless-qa");
             NewWorld("godot-chronicle-01");
             if(qa) RunQa();
         } catch(Exception e){GD.PushError(e.ToString());GetTree().Quit(1);}
@@ -182,7 +183,8 @@ public partial class Game : Control
     }
     async System.Threading.Tasks.Task Capture(string name)
     {
-        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);if(qaHeadless)return;
+        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         var path=System.IO.Path.Combine(qaDir,name+".png");
         var im=GetViewport().GetTexture().GetImage();if(im==null||im.IsEmpty()||im.SavePng(path)!=Error.Ok)throw new Exception("Capture failed: "+name);
         if(new System.IO.FileInfo(path).Length<5000)throw new Exception("Empty capture");
@@ -217,7 +219,7 @@ public partial class Game : Control
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
             if((int)world["version"]!=18||world["governance"]==null)throw new Exception("v18 career state lost in battle");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

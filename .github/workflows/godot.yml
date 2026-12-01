@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: godot-native-v2
+  group: godot-native-v3
   cancel-in-progress: true
 jobs:
   simulation:
@@ -147,10 +147,39 @@ jobs:
           dotnet build Godot/HollowCrown.csproj -c Debug
           "$GODOT" --headless --path Godot --editor --import --quit
           mkdir -p "$PWD/build-native/windows"
-          "$GODOT" --headless --path Godot --export-release "Windows Desktop" "$PWD/build-native/windows/HollowCrown.exe"
+          set -o pipefail
+          "$GODOT" --headless --path Godot --export-release "Windows Desktop" "$PWD/build-native/windows/HollowCrown.exe" 2>&1 | tee export-windows.log
+          if grep -Eq '^ERROR:|^SCRIPT ERROR:' export-windows.log; then exit 1; fi
           test -s build-native/windows/HollowCrown.exe
           test -s build-native/windows/HollowCrown.pck
+          find build-native/windows -name 'HollowCrown.dll' -print | grep .
+          find build-native/windows -name 'Jint.dll' -print | grep .
       - uses: actions/upload-artifact@v4
         with:
           name: HollowCrown-Godot-Windows
           path: build-native/windows
+  windows-launch:
+    needs: windows
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HollowCrown-Godot-Windows
+          path: player
+      - name: Run packaged Windows .NET game and validate real gameplay
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "windows-qa"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $exe = Join-Path $PWD "player/HollowCrown.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList @('--headless','--','--hc-headless-qa',("--hc-qa="+$out)) -WorkingDirectory (Join-Path $PWD "player") -RedirectStandardOutput (Join-Path $out 'stdout.log') -RedirectStandardError (Join-Path $out 'stderr.log') -PassThru
+          if (!$p.WaitForExit(180000)) { $p.Kill(); throw "Windows player timed out" }
+          if ($p.ExitCode -ne 0) { throw "Windows player exit $($p.ExitCode)" }
+          $r=Get-Content (Join-Path $out 'runtime-report.json') -Raw | ConvertFrom-Json
+          if ($r.status -ne 'passed' -or $r.schema -ne 18 -or $r.graphical -ne $false) { throw "Unexpected Windows report" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-packaged-runtime-QA
+          path: windows-qa

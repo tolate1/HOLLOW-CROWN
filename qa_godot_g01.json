@@ -1,0 +1,29 @@
+{
+  "run": 46648493355,
+  "commit": "42e9761a65ea7f402e5299b64ff300b75cbbbe54",
+  "native": {
+    "status": "passed",
+    "width": 1280,
+    "height": 800,
+    "screenshots": 6,
+    "ticks": 46,
+    "schema": 18,
+    "saveReload": true,
+    "fixture": "prepared armed hero",
+    "renderer": "OpenGL llvmpipe"
+  },
+  "windows": {
+    "status": "failed",
+    "reason": "Missing .sln and managed dependencies despite export success status",
+    "artifact": "not approved"
+  },
+  "visual": {
+    "combat": 4,
+    "district": 2,
+    "interface": 2,
+    "map": "N/A",
+    "sound": "N/A",
+    "performance": "N/A",
+    "AAA": "fail"
+  }
+}
