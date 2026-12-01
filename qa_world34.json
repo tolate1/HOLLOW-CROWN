@@ -1,12 +1,13 @@
 {
-  "assertions": 918,
+  "assertions": 930,
   "appointments": 6,
   "grants": 6,
   "supplies": 6,
   "projects": 6,
   "shifts": 6,
   "expiries": 6,
-  "npcGrants": 0,
+  "npcGrants": 4,
   "status": "passed",
-  "fixtures": "Prepared capital start, candidate support, literacy and conserved food/funds/materials; actual election and actions."
+  "fixtures": "Prepared capital start, candidate support, literacy and conserved food/funds/materials; actual election and actions.",
+  "npcFixture": "Four actual weekly NPC grants in prepared poor-town fixtures, conserved transfers; natural frequency unverified."
 }
