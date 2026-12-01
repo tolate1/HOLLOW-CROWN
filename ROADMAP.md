@@ -252,3 +252,6 @@ At the city scribe, pay 40 gold per point of notoriety after clearing bounty and
 
 # 0.62 — Personal memory
 Seven named civilians track direct injuries independently; completed quests contribute personal goodwill to sender and recipient once. Personal standing bounded -3..3, injury memory capped at three and validated in optional save field. Fresh dialogue reacts to personal standing; no witness omniscience, no trading changes. Build reconstruction matched; focused regression added; runtime and visual confirmation pending. No AAA approval.
+
+# 0.63 — Personal services and reconciliation
+Smith and baker refuse trade at negative personal standing; interaction becomes dialogue. Nearby civilian reconciliation costs 25 gold per injury memory point, requires safe interaction and verified save; does not alter public notoriety. No new save schema. Build reconstruction matched; tests pending.

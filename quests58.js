@@ -98,6 +98,41 @@ function restitutionCard61(){
  const reason=restitutionReason61();
  return '<article class="hc19-upgrade hc61-restitution"><div class="hc46-title"><b>Возмещение ущерба</b><span>Дурная слава: '+l.notoriety60+'</span></div><p>Взнос в городской фонд через Эдмунда уменьшает дурную славу на один пункт. Не заменяет штраф.</p><p>'+ (reason||'Доверие можно восстановить')+'</p><button class="hc19-purchase" '+(reason?'disabled':'')+' onclick="restitute61()">Внести '+restitutionCost61+' мон.</button></article>'
 }
+// 0.63 — personal service refusal and direct reconciliation.
+function merchantRefuses63(kind,h=hero){
+ const id=kind==='armor'?'smith54':kind==='food'?'baker54':null;
+ return !!id&&personalStanding62(id,h)<0
+}
+const shopBefore63=nearShop54,actionBefore63=action35;
+nearShop54=function(kind){return !merchantRefuses63(kind)&&shopBefore63(kind)};
+action35=function(){
+ const a=actionBefore63();
+ if(a?.kind==='talk54'&&a.shop&&merchantRefuses63(a.shop))return {...a,shop:null,label:'Поговорить · '+a.resident.name};
+ return a
+};
+const reconciliationCost63=25;
+function reconciliationReason63(id){
+ if(!personalIds62.includes(id)||!(world35()?.personal62?.[id]>0))return 'Нет личной обиды';
+ if(playing||!inventoryOpen19||!questOpen58||!nearQuestNpc58(id))return 'Подойдите к жителю вне боя и розыска';
+ if(hero.gold<reconciliationCost63)return 'Недостаточно монет';
+ return ''
+}
+function reconcile63(id){
+ if(reconciliationReason63(id))return false;
+ const next=structuredClone({...hero,foes,drops}),m=next.world35.personal62;
+ next.gold-=reconciliationCost63;
+ if(--m[id]===0)delete m[id];
+ const a=saves.slice();a[slot]=next;
+ if(!writeChronicles45(a))return false;
+ hero.gold=next.gold;world35().personal62=m;saves=a;sound(330);inventory19('quests58');return true
+}
+function reconciliationCards63(){
+ const m=world35()?.personal62;if(!m)return '';
+ return personalIds62.filter(id=>m[id]>0&&npc58(id)&&nearQuestNpc58(id)).map(id=>{
+  const n=npc58(id),reason=reconciliationReason63(id);
+  return '<article class="hc19-upgrade hc63-reconcile"><div class="hc46-title"><b>Примирение · '+n.p.name+'</b><span>Отношение '+personalStanding62(id)+'</span></div><p>Личное возмещение за нанесённый ущерб. Не снимает розыск и городскую дурную славу.</p><button class="hc19-purchase" '+(reason?'disabled':'')+' onclick="reconcile63(\''+id+'\')">Возместить '+reconciliationCost63+' мон.</button></article>'
+ }).join('')
+}
 function questCard58(id){
  const spec=quests58[id],q=journal58(),state=q.states[id],ready=questReady58(id),accept=state===0,allowed=accept?nearQuestNpc58(spec.from):ready&&nearQuestNpc58(spec.to);
  const blocked=questBlock581(id);
@@ -112,7 +147,7 @@ inventory19=function(tab='gear'){
  if(!inventoryOpen19||!journal58())return ret;
  if(tab==='quests58'){
   questOpen58=true;
-  panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+restitutionCard61()+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
+  panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+restitutionCard61()+reconciliationCards63()+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
   inventoryOpen19=true;questOpen58=true;const back=$('#menu .back');if(back)back.onclick=()=>inventory19('gear')
  }else if(tab==='gear'){
   const el=$('#menu .hc19-gearstats');if(el)el.insertAdjacentHTML('afterend','<button class="hc19-secondary" onclick="inventory19(\'quests58\')">Поручения жителей · '+Object.keys(quests58).filter(id=>journal58().states[id]===1&&!questBlock581(id)).length+'</button>')
