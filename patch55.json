@@ -1,0 +1,26 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.54",
+    "HOLLOW CROWN · DEVELOPMENT 0.55"
+  ],
+  [
+    "bootChronicles45();\n\n/* 0.47",
+    "/* 0.47"
+  ],
+  [
+    "if(w.town54!==undefined&&!validTown54(w.town54))return false;",
+    "if(w.town54!==undefined&&!validTown54(w.town54))return false;\n  if(w.law55!==undefined&&!validCityLaw55(w.law55))return false;"
+  ],
+  [
+    "const d=t.people[p.id],target=working42(minute)?p.length:0,delta=target-d;",
+    "const state=townState55(p.id);if(state?.hp===0)continue;const d=t.people[p.id],target=townDay55(p)?p.length:0,delta=target-d;"
+  ],
+  [
+    "Math.min(dt,.05)*19)",
+    "Math.min(dt,.05)*19*(state?.fear>0?1.8:1))"
+  ],
+  [
+    "const d=Math.max(0,Math.min(p.length,t.people[p.id]??0)),day=working42(l.minute);",
+    "if(townState55(p.id,h)?.hp===0)return null;\n const d=Math.max(0,Math.min(p.length,t.people[p.id]??0)),day=townDay55(p,h);"
+  ]
+]
