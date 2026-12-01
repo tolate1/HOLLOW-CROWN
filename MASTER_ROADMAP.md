@@ -82,3 +82,6 @@
 
 ## 0.31 — базовый инвентарь
 Inventory capacity, equipment quality, loot, resale and expanded types. 1998 new and 3373 regression model assertions passed. Browser verification pending; multiple copies per type, unique item instances, actual enemy inventories, cargo weight, balance and artistic review remain open.
+
+## 0.32 — Гарнизоны и военная служба
+Named local garrisons, bounded budgets, supplies, service ranks and guard/patrol credit. 4330 new model checks and 1998 inventory regression checks passed; 0.31 browser CI passed. 0.32 browser CI pending. Military campaigns, officers with command powers and territorial war remain open. Next 0.33: actual civil appointment/authority and limited public budgets, with permissions and succession audit.

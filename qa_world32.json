@@ -1,0 +1,38 @@
+{
+  "version": "0.32",
+  "sourceCandidate": "6e94a67ed944f761fe7f8f61594b955737971332",
+  "assertions": 650,
+  "seeds": 8,
+  "simulatedDays": 218,
+  "plannedDays": 224,
+  "recruits": 148,
+  "wages": 4774,
+  "rations": 2387,
+  "departures": 32,
+  "drills": 24,
+  "patrols": 8,
+  "edgeTests": {
+    "assertions": 3680,
+    "paid": 6,
+    "departures": 6,
+    "bridgeCredits": 6,
+    "guardCredits": 6,
+    "status": "passed",
+    "runtime": "JavaScript model, synthetic Canvas outcome"
+  },
+  "regression": {
+    "world31": 1998
+  },
+  "status": "passed_model",
+  "browserCI": {
+    "status": "configured_not_verified"
+  },
+  "limitations": [
+    "Named existing guards only; no physical barracks or soldier movement, formations or wars yet",
+    "Hero military ranks are service progression, not officer command powers",
+    "Autonomous simulation ended six days early because a hero died; no survival or career balance gate passed",
+    "Service tests use prepared legal status, stock, funds and gear when needed; Canvas credit test uses synthetic outcomes",
+    "Additional service rations are separate from civilian aggregate food consumption; no independent garrison inventory",
+    "Browser and visual, audio, performance, actual combat review of 0.32 pending; only world31 regression rerun locally, full model CI configured"
+  ]
+}

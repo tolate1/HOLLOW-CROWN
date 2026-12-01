@@ -1,0 +1,9 @@
+{
+  "assertions": 3680,
+  "paid": 6,
+  "departures": 6,
+  "bridgeCredits": 6,
+  "guardCredits": 6,
+  "status": "passed",
+  "runtime": "JavaScript model, synthetic Canvas outcome"
+}

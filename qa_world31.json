@@ -13,7 +13,10 @@
   },
   "status": "passed_model",
   "browserCI": {
-    "status": "configured_not_verified"
+    "status": "passed",
+    "run": 46631916320,
+    "conclusion": "success",
+    "note": "All model and browser jobs passed; screenshots not artistically reviewed."
   },
   "limitations": [
     "Additive schema v16; older items default to ordinary quality; no unique item instance IDs or multiple copies of a type",

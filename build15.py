@@ -8,7 +8,7 @@ assert s.count(marker)==1
 
 # Reproduce the original canvas-world bridge without changing legacy art/build inputs.
 s=(p/'index.html').read_text()
-scripts=["world15.js","world16.js","world17.js","world18.js","district18.js","world19.js","world20.js","world21.js","world22.js","world23.js","world24.js","world25.js","world26.js","world27.js","world28.js","world29.js","world30.js","battleBridge30.js"]
+scripts=["world15.js","world16.js","world17.js","world18.js","district18.js","world19.js","world20.js","world21.js","world22.js","world23.js","world24.js","world25.js","world26.js","world27.js","world28.js","world29.js","world30.js","world32.js","battleBridge30.js"]
 tags=''.join('<script src="'+name+'"></script>' for name in scripts)
 marker='</div></div><script>\nconst $='
 assert s.count(marker)==1

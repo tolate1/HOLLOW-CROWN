@@ -52,7 +52,7 @@ function createPopulation(B){
  for(const k of ["mayor","nobility","crown"]){const target=clamp(s.grievances[k]+Math.floor(p.hunger/3)+Math.floor((p.temper-50)/5));p.opinions[k]=clamp(p.opinions[k]+Math.sign(target-p.opinions[k])*Math.min(3,Math.abs(target-p.opinions[k])));}
  p.lastStrike=!!jobs[p.job].pay&&p.opinions.mayor>=75&&p.temper>=45&&w.day%7<3;if(p.lastStrike)strikers++;
  p.location=p.lastStrike?"street":p.piety>=60&&w.day%7===0?"church":jobs[p.job].pay?"work":"home";
- if(p.location==="work"&&!w.employment?.some(e=>e.worker===p.id)){const wage=jobs[p.job].pay+Math.min(2,Math.floor(p.skill/10));const unassigned=Math.max(0,s.household-purseSum(w,s.id));if(unassigned>=wage){h.gold+=wage;p.earned+=wage;p.worked++;if(p.worked%5===0)p.skill++;}}
+ if(p.location==="work"&&!w.employment?.some(e=>e.worker===p.id)&&!w.military?.garrisons.some(g=>g.roster.some(r=>r.resident===p.id))){const wage=jobs[p.job].pay+Math.min(2,Math.floor(p.skill/10));const unassigned=Math.max(0,s.household-purseSum(w,s.id));if(unassigned>=wage){h.gold+=wage;p.earned+=wage;p.worked++;if(p.worked%5===0)p.skill++;}}
  spend(w,s,h,p);
  if(p.hunger>=60&&p.piety>=40&&w.day%7===0){const church=w.institutions.find(i=>i.settlement===s.id&&i.type==="church");if(church?.treasury>=2){pay(church,"treasury",s,"household",2);h.gold+=2;s.social.relief+=2;}}
  if(p.health===0||age>=85&&rnd(w,p.id,w.day)%360===0){p.alive=false;p.location="home";p.lastStrike=false;s.social.deaths++;event(w,p.name+" умер в "+s.name);}
