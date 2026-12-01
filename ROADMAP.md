@@ -303,3 +303,6 @@ Four named residents across tiers 3–4, deterministic collision-checked home/wo
 
 # 0.78 — Expansion regression contracts
 CI run 46589011823 failed seven historical assertions after 0.74; review74 itself passed all three tiers. Updated exact building counts, retained core joined-block invariant, and checked full navigation delta against the precise collision footprint of each new outer house (all other state must match). No production gameplay change. Full rerun pending.
+
+# 0.79 — Outer jurisdiction ledger
+Independent tier 3/4 fines, four-second delayed reports from surviving witnesses, atomic restitution at local resident, shelter refusal while wanted, strict save validation. Added browser checks for witness scope, dead witness, isolation, failed write and reload. No guard patrol or enforcement combat yet. Runtime/visual acceptance pending.

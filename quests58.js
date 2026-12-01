@@ -331,7 +331,58 @@ swing=function(){
  const targets=visibleOuter77().filter(({v})=>hitGeometry49(hero.x,hero.y,attackFacing,v.x,v.y,weapon49()));
  targets.sort((a,b)=>Math.hypot(hero.x-a.v.x,hero.y-a.v.y)-Math.hypot(hero.x-b.v.x,hero.y-b.v.y));
  for(const {p,v} of hero.weapon===-1?targets.slice(0,1):targets){
+  const witness=visibleOuter77().find(a=>a.p.id!==p.id&&Math.hypot(a.v.x-hero.x,a.v.y-hero.y)<=95&&clearLine(a.v.x,a.v.y,hero.x,hero.y));
   const s=outerState77(p);s.hp=Math.max(0,s.hp-Math.max(1,(hero.weapon===-1?1:items[hero.weapon].power)+(hero.talent||0)));s.fear=25;
+  report79(hero.stage,witness?.p.id||(s.hp>0?p.id:null),s.hp===0);
   fx.push(materialEvent51({x:v.x,y:v.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)},'cloth'));save()
  }
+};
+
+// 0.79 — distinct outer jurisdictions, surviving witnesses, restitution.
+function validLaw79(m){
+ return record45(m)&&Object.entries(m).every(([t,l])=>['3','4'].includes(t)&&record45(l)&&Number.isSafeInteger(l.bounty)&&l.bounty>=0&&l.bounty<=1e9&&Array.isArray(l.pending)&&l.pending.length<=1000&&l.pending.every(q=>record45(q)&&outerPeople77.some(p=>p.id===q.witness&&p.t===Number(t))&&finite45(q.left,0,4)&&[40,100].includes(q.fine)))
+}
+function law79(t=hero.stage,h=hero,create=false){
+ const w=world35(h);if(!w||![3,4].includes(t))return null;
+ if(!create)return w.law79?.[t]||null;
+ return (w.law79??={})[t]??={bounty:0,pending:[]}
+}
+function report79(t,witness,fatal,h=hero){
+ if(!witness||!outerPeople77.some(p=>p.id===witness&&p.t===t))return false;
+ const l=law79(t,h,true);if(!l||l.pending.length>=1000)return false;
+ l.pending.push({witness,left:4,fine:fatal?100:40});return true
+}
+function tickLaw79(dt){
+ if(!playing||!beginning40()||!Number.isFinite(dt)||dt<=0)return;
+ const step=Math.min(.05,dt);let changed=false;
+ for(const t of [3,4]){
+  const l=law79(t);if(!l)continue;
+  for(const q of l.pending){
+   q.left=Math.max(0,q.left-step);
+   if(q.left<=1e-6&&world35().outer77?.[q.witness]?.hp>0){l.bounty=Math.min(1e9,l.bounty+q.fine);changed=true}
+  }
+  const n=l.pending.length;l.pending=l.pending.filter(q=>q.left>1e-6);changed=changed||n!==l.pending.length
+ }
+ if(changed)save()
+}
+function wanted79(t=hero.stage,h=hero){const l=law79(t,h);return !!(l&&(l.bounty>0||l.pending.length))}
+function pay79(){
+ const a=action35(),l=law79();
+ if(a?.kind!=='fine79'||!safeInteraction41()||!l||l.pending.length||!l.bounty||hero.gold<l.bounty)return false;
+ const next=structuredClone({...hero,foes,drops});next.gold-=l.bounty;next.world35.law79[hero.stage].bounty=0;
+ const candidate=saves.slice();candidate[slot]=next;if(!writeChronicles45(candidate))return false;
+ hero.gold=next.gold;l.bounty=0;saves=candidate;sound(330);return true
+}
+const tickBefore79=battleTick,actionBefore79=action35,interactBefore79=interact35,restBefore79=restReady76;
+battleTick=function(dt){const ret=tickBefore79(dt);tickLaw79(dt);return ret};
+restReady76=function(){return !wanted79()&&restBefore79()};
+action35=function(){
+ const a=actionBefore79();if(a?.kind!=='talk77')return a;
+ const l=law79();if(!l||(!l.bounty&&!l.pending.length))return a;
+ if(l.pending.length)return {...a,label:'Сообщение о нападении'};
+ return {...a,kind:'fine79',label:'Возместить ущерб · '+l.bounty+' мон.'}
+};
+interact35=function(){
+ if(action35()?.kind==='fine79')return pay79();
+ return interactBefore79()
 };
