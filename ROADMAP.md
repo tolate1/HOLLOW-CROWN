@@ -282,3 +282,6 @@ Height-scaled directional cast shadows and contact occlusion replace fixed per-b
 
 # 0.71 — Facade-to-street transitions
 Added role-scaled flat entrance paving where existing walkable space permits, with deterministic fitting, mission/mark exclusion, fading ends and cached city layers. No new collision or topology. Added three-tier plan checks and two viewport captures; visual acceptance pending.
+
+# 0.72 — Organic vegetation
+Reworked three shared urban/road tree families with deterministic crown variation, layered directional foliage, preserved inherited opacity and bounded 108-sprite cache. Existing placement and collision untouched. Added sprite clipping, diversity and cache checks plus forest screenshots. Visual acceptance pending.

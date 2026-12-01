@@ -1113,22 +1113,52 @@ function shadowLayer70(t){
  }
  const layer={canvas,x,y};shadowCache70.set(t,layer);return layer
 }
-function tree20(x,y,t,kind){
- const p=climate20[t].leaf,n=pixelNoise(x,y,736),s=kind===2?1:kind===1?0.8:1.1;
- g.save();g.translate(Math.round(x),Math.round(y));g.scale(s,s);
- g.globalAlpha=.28;poly([[-7,0],[8,0],[21,8],[4,9]],'#18251c');g.globalAlpha=1;
- rect(-1,-13,4,16,'#443d31');rect(-1,-12,1,13,'#867253');rect(2,-4,2,6,'#302f26');
+// 0.72 — organic native-pixel canopies, consistent north-west light.
+function crown72(cx,cy,rx,ry,seed){
+ const pts=[];for(let i=0;i<12;i++){
+  const a=i*Math.PI/6,k=.84+pixelNoise(seed,i,720)*.16;
+  pts.push([Math.round(cx+Math.cos(a)*rx*k),Math.round(cy+Math.sin(a)*ry*k)])
+ }return pts
+}
+const treeSprites72=new Map();
+function paintTree72(t,kind,seed){
+ const p=climate20[t].leaf,n=pixelNoise(seed,kind,721),lean=Math.round((n-.5)*5);
+ rect(-1,-18,4,21,'#443d31');rect(-1,-17,1,18,'#867253');rect(2,-5,2,7,'#302f26');
  if(kind===1){
-  for(let j=0;j<4;j++){const yy=-12-j*5,ww=10-j*2;poly([[-ww,yy+4],[0,yy-10],[ww,yy+4],[4,yy+6],[-4,yy+6]],p[0]);poly([[-ww+2,yy+2],[0,yy-8],[2,yy+3],[-3,yy+4]],p[1]);rect(-2,yy-4,2,3,p[2]);}
+  for(let j=3;j>=0;j--){
+   const yy=-10-j*7,ww=10-j*2,dx=Math.round(lean*j/3);
+   poly([[dx-ww,yy+4],[dx-ww+3,yy-2],[dx,yy-12],[dx+ww-2,yy-1],[dx+ww,yy+4],[dx+4,yy+6],[dx-3,yy+6]],p[0]);
+   poly([[dx-ww+2,yy+3],[dx,yy-10],[dx+1,yy+2],[dx-3,yy+4]],p[1]);
+   for(let k=0;k<3;k++){const a=dx-ww+3+Math.floor(pixelNoise(seed+j,k,722)*(ww-2));rect(a,yy+1-k*2,2,1,p[2])}
+  }
  }else{
-  const clusters=kind===2?[[-6,-18,8],[4,-22,9],[8,-14,7],[-2,-10,7]]:[[-8,-19,8],[2,-25,10],[10,-17,9],[-3,-11,9]];
-  for(const [cx,cy,r] of clusters){
-   poly([[cx-r,cy-3],[cx-r+3,cy-r],[cx+2,cy-r-1],[cx+r,cy-4],[cx+r-1,cy+5],[cx+3,cy+r],[cx-r+1,cy+4]],p[0]);
-   poly([[cx-r+2,cy-3],[cx-r+4,cy-r+2],[cx+1,cy-r],[cx+r-3,cy-4],[cx+2,cy+2],[cx-r+3,cy+3]],p[1]);
-   for(let k=0;k<5;k++){let dx=Math.floor(pixelNoise(x+k,y+cx,737)*r)-r/2,dy=Math.floor(pixelNoise(y+k,x+cy,738)*r)-r/2;rect(cx+dx,cy+dy-2,3,2,k===0?p[3]:p[2]);}
+  const clusters=kind===2?[[-6,-17,8,7],[4,-23,9,10],[8,-14,7,7],[-2,-10,7,6]]:[[-8,-19,8,8],[2,-25,11,10],[10,-17,9,8],[-3,-11,9,7]];
+  for(let i=0;i<clusters.length;i++){
+   const [cx,cy,rx,ry]=clusters[i],s=seed*7+i,dx=cx+Math.round((pixelNoise(s,0,723)-.5)*4)+lean;
+   poly(crown72(dx,cy,rx,ry,s),p[0]);
+   poly(crown72(dx-1,cy-2,rx-2,ry-2,s+1),p[1]);
+   poly(crown72(dx-2,cy-4,Math.max(3,rx-4),Math.max(3,ry-4),s+2),p[2]);
+   for(let k=0;k<4;k++){
+    const a=dx-3+Math.floor(pixelNoise(s,k,724)*5),b=cy-5+Math.floor(pixelNoise(s,k,725)*5);
+    rect(a,b,2,1,k===0?p[3]:p[2])
+   }
   }
  }
- g.restore();
+}
+function treeSprite72(t,kind,seed){
+ const key=[t,kind,seed].join(':');if(treeSprites72.has(key))return treeSprites72.get(key);
+ const canvas=document.createElement('canvas');canvas.width=48;canvas.height=52;
+ const prev=g;try{g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.translate(24,46);paintTree72(t,kind,seed)}finally{g=prev}
+ treeSprites72.set(key,canvas);return canvas
+}
+function tree20(x,y,t,kind){
+ const seed=Math.min(11,Math.floor(pixelNoise(x,y,736)*12)),s=kind===2?1:kind===1?.8:1.1;
+ g.save();try{
+  g.translate(Math.round(x),Math.round(y));g.scale(s,s);
+  const alpha=g.globalAlpha;
+  g.globalAlpha=alpha*.24;poly([[-7,0],[8,0],[21,8],[4,9]],'#18251c');g.globalAlpha=alpha*.32;poly([[-5,-1],[5,-1],[9,3],[-3,3]],'#18251c');g.globalAlpha=alpha;
+  g.drawImage(treeSprite72(t,kind,seed),-24,-46)
+ }finally{g.restore()}
 }
 tree=function(x,y){const t=tier20();if(t<2)return treeBefore20(x,y);tree20(x,y,t,Math.floor(pixelNoise(x,y,739)*3))};
 function props20(t){
