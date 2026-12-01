@@ -4,7 +4,7 @@ let n=0;
 function eq(a,b,label){assert.deepEqual(a,b,label);n++}
 function positive(value,label){assert(Number.isSafeInteger(value)&&value>0,label);n++}
 eq(D.version,1,'schema version');
-eq(D.status,'inventory-only','not runtime configuration');
+eq(D.status,'runtime-economy-v1','runtime configuration');
 const e=D.economy;
 for(const [g,v] of Object.entries(e.goods)){positive(v.base,g);positive(v.populationDivisor,g);assert(S.goods.includes(g),g);n++}
 for(const [id,b] of Object.entries(e.construction.buildings)){

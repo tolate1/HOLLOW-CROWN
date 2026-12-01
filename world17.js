@@ -1,7 +1,9 @@
 // HOLLOW CROWN 0.17 — society, property and contracts.
-function createSociety(B){
+function createSociety(B,config){
+ const E=config.economy;
  const extra=["wood","stone"],goods=[...B.goods,...extra],names={...B.names,wood:"Древесина",stone:"Камень"},clone=x=>JSON.parse(JSON.stringify(x)),ok=x=>Number.isSafeInteger(x)&&x>=0;
- const buildings={house:{name:"Дом",skill:"building",level:3,stages:[{wood:3,stone:2},{wood:4,stone:2},{wood:3,tools:1}]},forge:{name:"Кузница",skill:"forge",level:5,stages:[{stone:4,wood:2},{stone:4,wood:3},{tools:2,wood:3}]},bakery:{name:"Пекарня",skill:"baking",level:5,stages:[{stone:3,wood:2},{stone:2,wood:4},{tools:1,wood:3}]},farm:{name:"Ферма",skill:"farming",level:3,stages:[{wood:3,stone:1},{wood:3,tools:1},{wood:2,stone:1}]}};
+ const buildingNames={house:"Дом",forge:"Кузница",bakery:"Пекарня",farm:"Ферма"};
+ const buildings=Object.fromEntries(Object.keys(buildingNames).map(id=>[id,{name:buildingNames[id],...E.construction.buildings[id]}]));
  const skills={forge:"Кузнечное дело",baking:"Пекарское дело",farming:"Земледелие",building:"Строительство",trade:"Торговля"};
  const fail=m=>{throw Error(m);};
  const local=w=>w.settlements.find(s=>s.id===w.hero.location);
@@ -35,7 +37,7 @@ function createSociety(B){
  function generate(seed){return migrate(B.generate(seed));}
  function encode(w){validate(w);return JSON.stringify(w);}
  function decode(s){return migrate(JSON.parse(s));}
- function price(s,g){if(B.goods.includes(g))return B.price(s,g);if(!extra.includes(g))fail("Неизвестный товар");const base=g==="wood"?3:4,need=Math.max(2,Math.floor(s.population/20));return Math.max(1,Math.min(base*5,Math.ceil(base*(need*3+1)/(s.stocks[g]+need+1))));}
+ function price(s,g){if(B.goods.includes(g))return B.price(s,g);if(!extra.includes(g))fail("Неизвестный товар");const base=E.goods[g].base,need=Math.max(E.price.materialDemandMin,Math.floor(s.population/E.goods[g].populationDivisor));return Math.max(E.price.min,Math.min(base*E.price.maxBaseMultiplier,Math.ceil(base*(need*E.price.materialDemandMultiplier+1)/(s.stocks[g]+need+1))));}
  function baseAction(w,fn){validate(w);const n=fn({...w,version:2});n.version=3;validate(n);return n;}
  function generateContracts(w){
  for(const s of w.settlements){if(w.contracts.some(c=>c.settlement===s.id&&["open","accepted"].includes(c.status)))continue;
@@ -56,12 +58,12 @@ function createSociety(B){
  function travel(w,id){validate(w);if(!B.neighbors(w).some(s=>s.id===id))fail("Нет прямой дороги");const n=advance(w);n.hero.location=id;event(n,"Прибытие: "+local(n).name);return n;}
  function buyPlot(w,id){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id);if(!p||p.settlement!==n.hero.location||p.owner!=="city"||n.hero.legalStatus==="wanted")fail("Участок недоступен");pay(n.hero,"gold",local(n),"treasury",p.price);p.owner="hero";event(n,"Куплен участок за "+p.price+" монет");validate(n);return n;}
  function sellPlot(w,id){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id);if(!p||p.settlement!==n.hero.location||p.owner!=="hero"||p.kind!==null)fail("Продать можно только пустой участок");const value=Math.floor(p.price*.7);pay(local(n),"treasury",n.hero,"gold",value);p.owner="city";event(n,"Участок продан");validate(n);return n;}
- function rank(w,skill){const x=w.hero.skills[skill]||0;return x>=15?"Мастер":x>=5?"Подмастерье":"Ученик";}
+ function rank(w,skill){const x=w.hero.skills[skill]||0;return x>=E.rank.master?"Мастер":x>=E.rank.journeyman?"Подмастерье":"Ученик";}
  function join(w,skill){validate(w);const n=clone(w),s=local(n),g=guild(n,s.id);if(!Object.hasOwn(skills,skill)||!g||n.hero.legalStatus==="wanted"||n.hero.memberships.some(m=>m.settlement===s.id&&m.skill===skill))fail("Гильдия недоступна");pay(n.hero,"gold",g,"treasury",5);n.hero.memberships.push({settlement:s.id,skill});event(n,"Вступление в гильдию: "+skills[skill]);validate(n);return n;}
  function member(w,skill){return w.hero.memberships.some(m=>m.settlement===w.hero.location&&m.skill===skill);}
- function train(w,skill){validate(w);const n=clone(w),g=guild(n,n.hero.location);if(!member(n,skill)||!g||n.hero.lastWorked===n.day)fail("Требуется членство и свободный день");pay(n.hero,"gold",g,"treasury",3);n.hero.skills[skill]=(n.hero.skills[skill]||0)+2;n.hero.lastWorked=n.day;event(n,"Обучение: "+skills[skill]);validate(n);return n;}
+ function train(w,skill){validate(w);const n=clone(w),g=guild(n,n.hero.location);if(!member(n,skill)||!g||n.hero.lastWorked===n.day)fail("Требуется членство и свободный день");pay(n.hero,"gold",g,"treasury",E.training.cost);n.hero.skills[skill]=(n.hero.skills[skill]||0)+E.training.skillGain;n.hero.lastWorked=n.day;event(n,"Обучение: "+skills[skill]);validate(n);return n;}
  function plan(w,id,kind){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id);if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||p.kind!==null||!Object.hasOwn(buildings,kind))fail("Невозможно начать строительство");if((kind==="forge"||kind==="bakery")&&!member(n,buildings[kind].skill))fail("Требуется членство в местной гильдии");if(kind==="farm"&&local(n).type!=="деревня")fail("Ферма доступна в деревне");p.kind=kind;event(n,"Проект: "+buildings[kind].name);validate(n);return n;}
- function build(w,id,hire=false){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id),b=p&&buildings[p.kind];if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||!b||p.stage>=3||n.hero.lastWorked===n.day)fail("Стройка недоступна");if(!hire&&(n.hero.skills.building||0)<3)fail("Нужен навык строительства 3 или наём рабочих");if(hire)pay(n.hero,"gold",local(n),"household",4);for(const [g,q] of Object.entries(b.stages[p.stage]))resource(n,n.hero.cargo,g,-q);p.stage++;n.hero.lastWorked=n.day;if(!hire)n.hero.skills.building=(n.hero.skills.building||0)+1;event(n,b.name+": "+(p.stage===3?"готово":"этап "+p.stage+"/3"));validate(n);return n;}
+ function build(w,id,hire=false){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id),b=p&&buildings[p.kind];if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||!b||p.stage>=3||n.hero.lastWorked===n.day)fail("Стройка недоступна");if(!hire&&(n.hero.skills.building||0)<E.construction.manualSkill)fail("Нужен навык строительства "+E.construction.manualSkill+" или наём рабочих");if(hire)pay(n.hero,"gold",local(n),"household",E.construction.hireCost);for(const [g,q] of Object.entries(b.stages[p.stage]))resource(n,n.hero.cargo,g,-q);p.stage++;n.hero.lastWorked=n.day;if(!hire)n.hero.skills.building=(n.hero.skills.building||0)+1;event(n,b.name+": "+(p.stage===3?"готово":"этап "+p.stage+"/3"));validate(n);return n;}
  function operate(w,id){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id),b=p&&buildings[p.kind];if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||p.stage!==3||!b||p.kind==="house"||n.hero.lastWorked===n.day||(n.hero.skills[b.skill]||0)<b.level)fail("Предприятие недоступно: проверьте навык и свободный день");if((p.kind==="forge"||p.kind==="bakery")&&!member(n,b.skill))fail("Требуется гильдия");
  if(p.kind==="forge"){resource(n,n.hero.cargo,"ore",-4);resource(n,n.hero.cargo,"tools",2);}if(p.kind==="bakery"){resource(n,n.hero.cargo,"grain",-5);resource(n,n.hero.cargo,"bread",5);}if(p.kind==="farm"){resource(n,n.hero.cargo,"grain",8);}
  n.hero.skills[b.skill]=(n.hero.skills[b.skill]||0)+1;n.hero.lastWorked=n.day;event(n,b.name+": партия произведена");validate(n);return n;}
@@ -70,5 +72,5 @@ function createSociety(B){
  function cancel(w,id){validate(w);const n=clone(w),c=n.contracts.find(c=>c.id===id);if(!c||c.status!=="accepted")fail("Нельзя отменить заказ");const s=n.settlements.find(s=>s.id===c.settlement);pay(office(n,s.id),"treasury",s,"treasury",c.reward);c.status="expired";event(n,"Заказ отменён");validate(n);return n;}
  return Object.freeze({version:3,goods,names,skills,buildings,generate,validate,encode,decode,advance,trade,travel,price,totals,neighbors:B.neighbors,offers:B.offers,work:(w,id)=>baseAction(w,n=>B.work(n,id)),buyPlot,sellPlot,rank,join,train,plan,build,operate,accept,deliver,cancel});
 }
-const HCSociety=createSociety(typeof module!=='undefined'&&module.exports?require('./world16.js'):HCEconomy);
+const HCSociety=createSociety(typeof module!=='undefined'&&module.exports?require('./world16.js'):HCEconomy,typeof module!=='undefined'&&module.exports?require('./balance.generated.js'):HCBalance);
 if(typeof module!=='undefined'&&module.exports)module.exports=HCSociety;

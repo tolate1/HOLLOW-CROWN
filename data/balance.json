@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "inventory-only",
+  "status": "runtime-economy-v1",
   "units": {
     "money": "coin",
     "goods": "integer units",

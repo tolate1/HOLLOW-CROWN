@@ -10,7 +10,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node KernelTools/generate-balance.cjs --check
       - run: node KernelTests/balance-inventory.cjs
+      - run: node KernelTests/balance-migration.cjs
+      - run: node test_world16.js && node test_world17.js
