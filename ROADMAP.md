@@ -300,3 +300,6 @@ Fixed exterior entrance marker scope for tiers 3–4. Added one restorative stay
 
 # 0.77 — Outer inhabitants
 Four named residents across tiers 3–4, deterministic collision-checked home/work routes, offscreen day/night progress, contextual dialogue and persistent injury/death. Existing city/village law unchanged; no outer law, corpse art or actual ownership yet. Added browser route/dialogue/persistence checks. Runtime and visual acceptance pending.
+
+# 0.78 — Expansion regression contracts
+CI run 46589011823 failed seven historical assertions after 0.74; review74 itself passed all three tiers. Updated exact building counts, retained core joined-block invariant, and checked full navigation delta against the precise collision footprint of each new outer house (all other state must match). No production gameplay change. Full rerun pending.

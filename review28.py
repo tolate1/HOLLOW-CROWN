@@ -10,13 +10,26 @@ def make(b,path,w,h):
  q.set_content('<script>window.requestAnimationFrame=()=>0;const store=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)}})</script>'+path.read_text());return q
 def raster(q,expr='c.toDataURL()'):return Image.open(io.BytesIO(base64.b64decode(q.evaluate(expr).split(',')[1]))).convert('RGB')
 def state(q):return q.evaluate('JSON.stringify({hero,foes,drops,fx,layout:layout(hero.stage),nav:Array.from(navGrid(hero.stage).solid),route:roadPlan25(hero.stage)})')
+# Compare historical geometry exactly, allowing only new outer-house collision cells.
+def assert_compatible_state(a,q):
+ old,new=json.loads(state(a)),json.loads(state(q))
+ extras=q.evaluate('layout(hero.stage).filter(h=>h.outer74)')
+ new['layout']=[h for h in new['layout'] if not h.get('outer74')]
+ if len(old['nav'])!=len(new['nav']):return False
+ bounds=q.evaluate('({x:BOUNDS.x0,y:BOUNDS.y0,cell:CELL,w:navGrid(hero.stage).w})')
+ for i,(before,after) in enumerate(zip(old['nav'],new['nav'])):
+  x=bounds['x']+(i%bounds['w'])*bounds['cell'];y=bounds['y']+(i//bounds['w'])*bounds['cell']
+  expected=bool(before) or any(h['x']-9<x<h['x']+h['w']+17 and h['y']-8<y<h['y']+h['h']+10 for h in extras)
+  if bool(after)!=expected:return False
+ new['nav']=old['nav']
+ return old==new
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  for w,h in [(1280,800),(390,844)]:
   a=make(b,p/'base28.html',w,h);q=make(b,p/'index.html',w,h)
   for t in [1,2,3,4]:
    for page in [a,q]:page.evaluate(f'start(0);hero.stage={t};hero.x=214;hero.y=145;hero.hp=100;foes=[];drops=[];fx=[];clock=500;scene();combatArt();updateHUD()')
-   check(f'{w} tier {t} state/nav identity',state(a)==state(q))
+   check(f'{w} tier {t} state/nav identity',assert_compatible_state(a,q))
    d=ImageChops.difference(raster(a),raster(q));changed=sum(v!=(0,0,0) for v in d.getdata())
    check(f'{w} tier {t} intended scope',changed==0 if t==1 else changed>500)
    pairs.append({'viewport':w,'tier':t,'changed':changed})
