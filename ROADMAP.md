@@ -261,3 +261,6 @@ Supply request may be completed by donating 10 gold instead of delivering two ra
 
 # 0.65 — Contextual conversations
 NPCs with local quests or reconciliation now open a contextual conversation showing relevant actions, reusing verified transactions. Ordinary dialogue and merchant flows retained. Conversation resets on resume/start; full journal remains accessible. New panel style and isolated selection tests; browser visual and runtime confirmation pending.
+
+# 0.66 — Conversation feedback and browser evidence
+Scoped reconciliation to current interlocutor; successful quest and restitution transactions now show persistent-in-panel feedback until conversation ends. Four browser viewport scenarios with actual button clicks, donation, reload and twelve screenshots added. Tests pending; no visual acceptance.

@@ -57,7 +57,7 @@ function questCommit58(id,mode){
  const next=structuredClone({...hero,foes,drops}),j=journal58(next);j.states[id]=mode==='accept'?1:2;
  if(mode==='claim'){next.gold+=spec.reward;if(id==='food')next.world35.rations40=rationCount40()-2}
  const a=saves.slice();a[slot]=next;if(!writeChronicles45(a))return false;
- world35().quests58=j;hero.gold=next.gold;world35().rations40=next.world35.rations40;saves=a;sound(mode==='claim'?540:330);inventory19('quests58');return true
+ world35().quests58=j;hero.gold=next.gold;world35().rations40=next.world35.rations40;saves=a;if(dialogueNpc65)dialogueNoticeText66(mode==='claim'?'Поручение выполнено · +'+spec.reward+' мон.':'Поручение принято');sound(mode==='claim'?540:330);inventory19('quests58');return true
 }
 function surveyPoint58(){const r=links36.find(r=>r.id==='ash-road');if(!r)return null;const x=Math.round((roadGate36(r,0).x+roadGate36(r,1).x)/2);return {x,y:roadY36(r,x)}}
 function surveyTick58(dt){
@@ -70,8 +70,8 @@ function surveyTick58(dt){
  }
 }
 const questStartBefore58=start,questTickBefore58=battleTick,questInvBefore58=inventory19,questArtBefore58=combatArt,questHudBefore58=updateHUD,questInteractBefore58=interact35,questResumeBefore58=resume;
-start=function(i){dialogueNpc65=null;holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
-resume=function(){dialogueNpc65=null;holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
+start=function(i){dialogueNotice66='';dialogueNpc65=null;holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
+resume=function(){dialogueNotice66='';dialogueNpc65=null;holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
 battleTick=function(dt){const ret=questTickBefore58(dt);if(Number.isFinite(dt)&&dt>0)surveyTick58(dt);return ret};
 // 0.61 — restitution via the city scribe; transactional and never clears criminal bounty.
 const restitutionCost61=40;
@@ -91,7 +91,7 @@ function restitute61(){
  const candidate=saves.slice();candidate[slot]=next;
  if(!writeChronicles45(candidate))return false;
  hero.gold=next.gold;l.notoriety60=next.world35.law55.notoriety60;saves=candidate;
- sound(330);inventory19('quests58');return true
+ if(dialogueNpc65)dialogueNoticeText66('Взнос принят · −40 мон.');sound(330);inventory19('quests58');return true
 }
 function restitutionCard61(){
  const l=cityLaw55();if(hero.stage!==2||!l||!(l.notoriety60>0))return '';
@@ -124,11 +124,11 @@ function reconcile63(id){
  if(--m[id]===0)delete m[id];
  const a=saves.slice();a[slot]=next;
  if(!writeChronicles45(a))return false;
- hero.gold=next.gold;world35().personal62=m;saves=a;sound(330);inventory19('quests58');return true
+ hero.gold=next.gold;world35().personal62=m;saves=a;if(dialogueNpc65)dialogueNoticeText66('Личный ущерб возмещён · −25 мон.');sound(330);inventory19('quests58');return true
 }
-function reconciliationCards63(){
+function reconciliationCards63(only=null){
  const m=world35()?.personal62;if(!m)return '';
- return personalIds62.filter(id=>m[id]>0&&npc58(id)&&nearQuestNpc58(id)).map(id=>{
+ return personalIds62.filter(id=>(only===null||only===id)&&m[id]>0&&npc58(id)&&nearQuestNpc58(id)).map(id=>{
   const n=npc58(id),reason=reconciliationReason63(id);
   return '<article class="hc19-upgrade hc63-reconcile"><div class="hc46-title"><b>Примирение · '+n.p.name+'</b><span>Отношение '+personalStanding62(id)+'</span></div><p>Личное возмещение за нанесённый ущерб. Не снимает розыск и городскую дурную славу.</p><button class="hc19-purchase" '+(reason?'disabled':'')+' onclick="reconcile63(\''+id+'\')">Возместить '+reconciliationCost63+' мон.</button></article>'
  }).join('')
@@ -145,7 +145,7 @@ function donateSupply64(){
  j.states.food=2;j.foodResolution64='donation';next.gold-=supplyDonation64;
  const a=saves.slice();a[slot]=next;
  if(!writeChronicles45(a))return false;
- hero.gold=next.gold;world35().quests58=j;saves=a;sound(330);inventory19('quests58');return true
+ hero.gold=next.gold;world35().quests58=j;saves=a;if(dialogueNpc65)dialogueNoticeText66('Закупка оплачена · −10 мон.');sound(330);inventory19('quests58');return true
 }
 function donationButton64(id,state,blocked){
  if(id!=='food'||state!==1||blocked)return '';
@@ -171,18 +171,20 @@ function dialogueAvailable65(id){
  return personalIds62.includes(id)&&nearQuestNpc58(id)&&
  (dialogueQuests65(id).length>0||world35()?.personal62?.[id]>0||id==='scribe54'&&cityLaw55()?.notoriety60>0)
 }
+let dialogueNotice66='';
+function dialogueNoticeText66(text){dialogueNotice66=text;return text}
 function renderDialogue65(id){
  const n=npc58(id);if(!n||!nearQuestNpc58(id))return false;
  const line=personalLine62(id)||n.p.hint,quests=dialogueQuests65(id);
  questOpen58=true;
- panel(n.p.name,'<section class="hc65-dialogue"><div class="eyebrow">'+n.p.job+'</div><p class="hc65-line">'+line+'</p><div class="hc65-actions">'+quests.map(questCard58).join('')+(id==='scribe54'?restitutionCard61():'')+reconciliationCards63()+'</div><button class="hc19-secondary" onclick="dialogueNpc65=null;inventory19(\'quests58\')">Все поручения</button><button class="primary hc19-return" onclick="resume()">Закончить разговор</button></section>');
+ panel(n.p.name,'<section class="hc65-dialogue"><div class="eyebrow">'+n.p.job+'</div><p class="hc65-line">'+line+'</p>'+(dialogueNotice66?'<p role="status" class="hc66-notice">'+dialogueNotice66+'</p>':'')+'<div class="hc65-actions">'+quests.map(questCard58).join('')+(id==='scribe54'?restitutionCard61():'')+reconciliationCards63(id)+'</div><button class="hc19-secondary" onclick="dialogueNpc65=null;inventory19(\'quests58\')">Все поручения</button><button class="primary hc19-return" onclick="resume()">Закончить разговор</button></section>');
  inventoryOpen19=true;questOpen58=true;dialogueNpc65=id;
  const back=$('#menu .back');if(back){back.onclick=resume;back.textContent='‹ Закончить разговор'}
  return true
 }
 function openDialogue65(id){
  if(!safeInteraction41()||!dialogueAvailable65(id))return false;
- save();playing=false;keys={};document.body.classList.remove('play');inventoryOpen19=true;questOpen58=true;
+ dialogueNotice66='';save();playing=false;keys={};document.body.classList.remove('play');inventoryOpen19=true;questOpen58=true;
  if(renderDialogue65(id))return true;
  resume();return false
 }
