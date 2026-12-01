@@ -38,6 +38,24 @@ foreach(var c in data["cases"])
  Equal(result["world"],c["expected"],method+" parity");Equal(State(),c["expected"],method+" persisted");
  Console.WriteLine($"PASS {++done}: {method} ({watch.Elapsed.TotalSeconds:F1}s)");
 }
+// Drive the original real-time engine, not a synthetic result.
+var combatFixture=data["cases"].First(c=>(string)c["method"]=="fight")["world"];
+Ok(JObject.Parse(bridge.Import(combatFixture.ToString(Formatting.None))),"real-time fixture");
+var live=Ok(Command("battleStart",new JArray("unity_live_test")),"headless combat start");
+Check(live["geometry"].Count()>0,"legacy stage geometry");
+Check((bool?)live["result"]["playing"]==true,"real-time active");
+var startFrame=live["result"];var position=(double)startFrame["hero"]["x"];
+for(int i=0;i<25;i++)live=Ok(Command("battleTick",new JArray(.025,-1,0,false,false)),"real-time frame");
+Check((double)live["result"]["hero"]["x"]<position,"real movement");
+var saved=Ok(Command("battleCheckpoint"),"battle checkpoint");
+Check((bool?)saved["paused"]==true,"pause");
+var cp=saved["world"]["hero"]["adventure"]["encounter"]["realtime"]["checkpoint"];
+Check(cp.Type==JTokenType.Object,"checkpoint saved");
+live=Ok(Command("battleStart",new JArray("unity_resume_test")),"resume original battle");
+Check(Math.Abs((double)live["result"]["hero"]["x"]-(double)cp["x"])<.0001,"resume position");
+var retreat=Ok(Command("battleRetreat"),"real retreat");
+Check((bool?)retreat["finished"]==true,"real encounter resolved");
+Check(retreat["world"]["hero"]["adventure"]["encounter"].Type==JTokenType.Null,"world returned");
 var catalog=Ok(Command("catalog"),"catalog")["result"];
 Check(!data["missing"].Any()&&!data["suiteFailures"].Any(),"all mutators have successful cases");
 Console.WriteLine(new JObject{["assertions"]=assertions,["cases"]=done,["registeredMutators"]=catalog["commands"].Count(),["covered"]=data["covered"],["missing"]=data["missing"],["suiteFailures"]=data["suiteFailures"],["elapsedSeconds"]=watch.Elapsed.TotalSeconds}.ToString(Formatting.None));

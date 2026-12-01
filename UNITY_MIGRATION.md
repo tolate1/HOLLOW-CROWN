@@ -21,3 +21,6 @@ Main 0.32 CI 46633774264 succeeded. Unity branch C# core parity passed; actual e
 
 ## U0.3 compatibility path
 Preserve original 0.32 rules as embedded managed interpreter while C# translation continues. Registered v17 mutators and query interface; action menu and native scene adapter, import/generate/export. Tactical encounters usable through command UI code; original Canvas real-time scene remains in browser. No full C# migration or editor verification claim. CI validates embedded .NET rules against original Node results.
+
+### Original real-time bridge
+Original movement, attack timing, collision layout, AI and funded outcomes are reused via a per-encounter managed sandbox. Native Unity input/renderer adapter and checkpoint smoke test added. This is not a full native C# combat rewrite or visual acceptance.

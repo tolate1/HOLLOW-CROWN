@@ -11,7 +11,7 @@ using UnityEngine;
 namespace HollowCrown.Unity
 {
     // Native sprite scene. This is a technical vertical slice, not final art or UI.
-    public sealed class WorldView : MonoBehaviour
+    public sealed partial class WorldView : MonoBehaviour
     {
         private WorldSnapshot world;
         private ChronicleSession session;
@@ -195,6 +195,7 @@ namespace HollowCrown.Unity
         }
         private void Update()
         {
+            if(battleActive){UpdateBattle();return;}
             if(!districtMode||route.Count==0)return;
             clock+=Time.unscaledDeltaTime;if(clock<.035f)return;clock=0;
             var next=route.Dequeue();if(visualRoute){if(actor!=null)actor.transform.localPosition=Position(next);if(route.Count==0)visualRoute=false;}else Step(next);
@@ -232,7 +233,7 @@ namespace HollowCrown.Unity
         }
         public bool Run(string method,JArray args=null)
         {
-            try{if(!Full||IsMoving)return false;var from=HeroPoint();var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));if((bool?)r["ok"]!=true)throw new InvalidOperationException((string)r["error"]);if(method=="walk")districtMode=true;Accept(r);if(method=="walk"&&r["result"] is JArray points&&points.Count>0&&actor!=null){actor.transform.localPosition=Position(from);route=new Queue<GridPoint>(points.Select(p=>new GridPoint((int)p["x"],(int)p["y"])));visualRoute=true;}status="Готово";return true;}
+            try{if(!Full||IsMoving||battleActive)return false;if(method=="battleStart")return StartBattle(args);var from=HeroPoint();var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));if((bool?)r["ok"]!=true)throw new InvalidOperationException((string)r["error"]);if(method=="walk")districtMode=true;Accept(r);if(method=="walk"&&r["result"] is JArray points&&points.Count>0&&actor!=null){actor.transform.localPosition=Position(from);route=new Queue<GridPoint>(points.Select(p=>new GridPoint((int)p["x"],(int)p["y"])));visualRoute=true;}status="Готово";return true;}
             catch(Exception e){status=e.Message;return false;}
         }
         private void BuildInterior()
@@ -277,6 +278,7 @@ namespace HollowCrown.Unity
             scroll=GUILayout.BeginScrollView(scroll);
             GUILayout.Label("HOLLOW CROWN / U0.3");
             GUILayout.Label("Технический Unity-прототип");
+            if(battleActive){BattleControls();GUILayout.Label(status);GUILayout.EndScrollView();GUILayout.EndArea();return;}
             if(Full)FullControls();
             else if(world!=null)
             {
@@ -356,6 +358,6 @@ namespace HollowCrown.Unity
             GUILayout.Label(status);
             GUILayout.EndScrollView();GUILayout.EndArea();
         }
-        private void OnDestroy(){if(tile!=null)Destroy(tile);if(texture!=null)Destroy(texture);}
+        private void OnDestroy(){StopBattleVisuals();if(tile!=null)Destroy(tile);if(texture!=null)Destroy(texture);}
     }
 }

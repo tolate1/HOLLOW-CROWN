@@ -12,3 +12,6 @@ Not migrated: advanced daily simulation v3–v17, political/military/social beha
 
 ## U0.3 compatibility prototype
 Before opening Unity run `python UnityCompatibility/prepare.py` (Node.js 22, .NET SDK 8, Python 3). Alternatively use the CI `Unity-prepared-project` artifact when available. Unity calls the original v17 ruleset through the managed ChronicleSession; no browser or Node runtime is required in the running player. Existing native C# v1/v2 modules remain as migration targets. Context menus expose world systems and a technical JSON command panel. Original real-time Canvas renderer and all presentation assets are not ported. Editor, IL2CPP, gameplay usability and visual checks pending.
+
+### Real-time battle compatibility
+The original Canvas combat logic is now loaded in an isolated managed runtime without actual DOM or browser storage; Unity provides scene/input and invokes the original checkpoint transaction. Original scenery/actor art and audio extraction are a separate step. Native Unity compile and actual gameplay are not yet verified.

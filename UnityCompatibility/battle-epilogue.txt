@@ -1,0 +1,21 @@
+
+// Use the exact original combat adapter and frame movement, but draw in Unity.
+settings.volume=0;sound=()=>{};
+if(!installWorldBattle()||!playing)throw Error(dummy.textContent||"Battle could not start");
+const geometry=collisionShapes(hero.stage);
+function state(){const enemy=foes[0];return {playing,message:dummy.textContent,hero:{x:hero.x,y:hero.y,hp:hero.hp,weapon:hero.weapon},enemy:{x:enemy.x,y:enemy.y,hp:enemy.hp,max:enemy.max,type:enemy.type,wind:enemy.wind,angle:enemy.angle},facing,attackWind,dodgeTime,dodgeCD,cool,fx:fx.map(f=>({...f})),stage:hero.stage};}
+return {
+ snapshot:state,world:()=>raw,geometry:()=>geometry,
+ tick(dt,dx,dy,hit,evade){
+  if(!playing)return state();
+  if(!Number.isFinite(dt)||dt<0||dt>.05||![-1,0,1].includes(dx)||![-1,0,1].includes(dy))throw Error("Invalid input frame");
+  const len=Math.hypot(dx,dy)||1;if(dx||dy)facing=Math.atan2(dy,dx);
+  if(hit)attack();if(evade)dodge();
+  if(dodgeTime>0)moveUnit(hero,Math.cos(facing)*150*dt,Math.sin(facing)*150*dt);else moveUnit(hero,dx/len*55*dt,dy/len*55*dt);
+  hero.x=Math.max(-300,Math.min(600,hero.x));hero.y=Math.max(-300,Math.min(500,hero.y));
+  battleTick(dt);saveClock+=dt;if(saveClock>=2&&playing){saveClock=0;save();}
+  return state();
+ },
+ checkpoint(){if(playing)save();return state();},
+ retreat(){if(playing)window.worldBattleRetreat();return state();}
+};

@@ -1,12 +1,13 @@
 // Bridge runs after the original browser globals (no DOM used).
 const HC_COMMANDS=Object.freeze(["advance","trade","travel","work","buyPlot","sellPlot","join","train","plan","build","operate","accept","deliver","cancel","upgrade","talk","gift","petition","study","joinBloc","leaveBloc","campaign","nominate","propose","read","research","permit","settle","rite","cast","eat","autoMeal","rest","borrow","repay","hire","fire","store","expand","collect","dispatch","request","contact","shadowTrade","hearing","surrender","enter","leave","use","nextPhase","startShift","perform","finishShift","cancelShift","equip","unequip","commission","repair","patrol","fight","beginRealtime","checkpointRealtime","takeLoot","discardLoot","sellGear","commissionQuality","enlist","resign","drill"]);
 const HC_QUERIES=Object.freeze(["totals","neighbors","offers","rank","cost","district","settlementResidents","worksite","census","member","eligibility","overdue","warehouse","room","route","quote","pair","shadowPrice","nearby","layout","allowed","available","actions","describe","schedule","paths","site","eligible","atSite","targets","currentTask","equipped","equipmentReason","patrolReason","loot","saleReason","premiumReason","unit","serviceReason"]);
-let hcState=null;
+let hcState=null,hcBattle=null;
 function hcCommand(method,json){
  try {
   const args=JSON.parse(json);if(!Array.isArray(args))throw Error("Expected argument array");
   const E=HCMilitary;
   let result;
+  if(hcBattle&&!(["battleTick","battleCheckpoint","battleRetreat","battleStatus","snapshot","catalog"].includes(method)))throw Error("Сначала завершите или приостановите боевой сеанс");
   if(method==="catalog")return JSON.stringify({ok:true,result:{commands:HC_COMMANDS,queries:HC_QUERIES}});
   if(method==="generate"||method==="import"){
    const n=method==="generate"?E.generate(args[0]):E.decode(args[0]);E.validate(n);hcState=n;
@@ -14,6 +15,22 @@ function hcCommand(method,json){
   }
   if(!hcState)throw Error("No world loaded");
   if(method==="snapshot")return JSON.stringify({ok:true,world:hcState});
+  if(method==="battleStart"){
+   let w=E.decode(E.encode(hcState));const e=w.hero.adventure.encounter;if(!e)throw Error("Нет столкновения");
+   if(!e.realtime)w=E.beginRealtime(w,args[0]);
+   const battle=createHeadlessBattle(E.encode(w),w.hero.adventure.encounter.realtime.id);
+   const started=E.decode(battle.world());hcState=started;hcBattle=battle;
+   return JSON.stringify({ok:true,world:hcState,result:battle.snapshot(),geometry:battle.geometry()});
+  }
+  if(["battleTick","battleCheckpoint","battleRetreat","battleStatus"].includes(method)){
+   if(!hcBattle)throw Error("Нет активного боя");
+   const old=hcBattle.world();
+   const frame=method==="battleTick"?hcBattle.tick(...args):method==="battleRetreat"?hcBattle.retreat():method==="battleCheckpoint"?hcBattle.checkpoint():hcBattle.snapshot();
+   const next=hcBattle.world();if(next!==old)hcState=E.decode(next);
+   const finished=!hcState.hero.adventure.encounter,paused=method==="battleCheckpoint";
+   if(finished||paused)hcBattle=null;
+   return JSON.stringify({ok:true,result:frame,finished,paused,...(next!==old||finished||paused?{world:hcState}:{})});
+  }
   // Each command receives a clone. Failed validation or action cannot mutate the live world.
   const w=E.decode(E.encode(hcState));
   if(method==="walk"){
