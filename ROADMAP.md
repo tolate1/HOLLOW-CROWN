@@ -237,3 +237,6 @@ Seven goods (three swords and four armor/charm), finite stock 0–6, vendor cash
 
 # 0.58 — Small obligations / civilian quests
 Three one-time quests: letter 24 gold, road midpoint survey 28 gold (0.8s continuous hold), two rations to keeper 16 gold. Persistent journal, proximity/LOS, no local bounty/pending crime and living non-fleeing NPC required; verified candidate save before reward, no duplicate payout. Journal reachable from gear, contextual dialogue hints and road objective. Fixed panel resetting inventoryOpen19. 24/24 isolated checks passed including full cross-region completion, road reload, simulated write failure, fresh JS boot. Browser click/reload and four viewport screenshots pending. Limitations: fixed three quests, no quest abandonment/failure if NPC dies, no branching dialogue or economy simulation, no visual acceptance. No merge or AAA approval.
+
+# 0.58.1 — Quest mortality consistency
+Quest availability derives from persistent NPC death; accepted letters survive sender death, but dead recipients block payout. Completed quests remain complete. Failed surveys stop objective rendering and progression. No save schema changes. Added nine focused policy assertions; runtime and visual validation pending.
