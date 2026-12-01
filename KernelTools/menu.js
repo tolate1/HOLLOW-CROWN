@@ -42,7 +42,7 @@ function menu(w,E){
  add("Управление","Административная смена · 4 монеты","administration",[],E.officeReason(w,"salary"));
  add("Управление","Сложить полномочия","resignOffice",[],E.officeReason(w,"resign"));}
  }
- if(w.version===19){
+ if(w.version>=19){
  const province=w.provinces.find(p=>p.id===s.province),a=w.regional,office=a.office,group="Область";
  summary.push(province.name+" · областная казна "+province.treasury+" · стаж "+a.credits[province.id]+"/3");
  if(office)summary.push("Наместник: "+w.provinces.find(p=>p.id===office.province).name+" · срок до дня "+office.end);
@@ -57,6 +57,24 @@ function menu(w,E){
    add(group,t.name+" · санитарная служба","regionBuild",[t.id],E.regionReason(w,"regionBuild",t.id));
    for(const a of towns.filter(a=>a.id!==t.id&&w.roads.some(r=>r.a===a.id&&r.b===t.id||r.b===a.id&&r.a===t.id)))add(group,a.name+" → "+t.name+" · 6 хлеба","regionSupply",[a.id,t.id],E.regionReason(w,"regionSupply",t.id,a.id));
   }
+ }
+ }
+ if(w.version===20){
+ const a=w.delegation,office=w.regional.office,group="Главы поселений";
+ const current=w.people.find(p=>p.id===s.ruler);
+ summary.push("Глава поселения: "+(current?.name||"—"));
+ if(office){
+ const towns=w.settlements.filter(t=>t.province===office.province);
+ for(const t of towns){
+ const p=a.posts.find(p=>p.settlement===t.id);
+ if(!p){for(const c of E.mayorCandidates(w,t.id).slice(0,5))add(group,t.name+" · "+c.name+" · лояльность "+c.loyalty,"appointMayor",[t.id,c.id],E.mayorReason(w,"appointMayor",t.id,c.id));}
+ else{
+ const official=w.people.find(x=>x.id===p.ruler);
+ summary.push(t.name+" · "+official.name+" · лояльность "+p.loyalty+" · до дня "+p.end);
+ for(const [k,v] of Object.entries(E.mayorAgendas))add(group,t.name+" · "+v.name,"mayorAgenda",[t.id,k],E.mayorReason(w,"mayorAgenda",t.id,k));
+ add(group,t.name+" · отстранить главу","dismissMayor",[t.id],E.mayorReason(w,"dismissMayor",t.id));
+ }
+ }
  }
  }
  return {groups,summary};

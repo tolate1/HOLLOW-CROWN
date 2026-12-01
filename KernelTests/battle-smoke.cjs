@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,".."),ctx=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(root,"Godot/Content/WorldKernel.txt"),"utf8"),ctx);
 function call(method,args=[]){const r=JSON.parse(ctx.hcCommand(method,JSON.stringify(args)));if(!r.ok)throw Error(method+": "+r.error);return r;}
 function setup(kind,armed,schema){
- let w=call(schema===19?"generateRegion":schema===18?"generateOffice":"generate",["native-live-smoke-"+kind+"-"+armed]).world;
+ let w=call(schema===20?"generateDelegation":schema===19?"generateRegion":schema===18?"generateOffice":"generate",["native-live-smoke-"+kind+"-"+armed]).world;
  // Conserved fixture: exercise the exact real-time rules with a legal hero and equipped weapon.
  w.hero.legalStatus="free";for(const c of w.hero.knowledge.cases)c.paid=true;
  w.hero.vitals.health=kind==="patrol"?21:100;
@@ -15,7 +15,7 @@ function setup(kind,armed,schema){
 }
 let assertions=0;const scenarios=[];
 function check(v,m){assertions++;assert.ok(v,m);}
-for(const schema of [17,18,19])for(const [kind,armed,mode] of [["spar",true,"win"],["patrol",false,"loss"],["spar",true,"retreat"]]){
+for(const schema of [17,18,19,20])for(const [kind,armed,mode] of [["spar",true,"win"],["patrol",false,"loss"],["spar",true,"retreat"]]){
  const w=setup(kind,armed,schema),id="native_smoke_"+mode;
  let r=call("battleStart",[id]),start=r.result;const inputs=[];
  for(let i=0;i<1400;i++){
@@ -31,7 +31,8 @@ for(const schema of [17,18,19])for(const [kind,armed,mode] of [["spar",true,"win
  check(r.finished,"terminal "+mode);
  const final=r.world;
  check(final.version===schema,"schema preserved");if(schema>=18)check(JSON.stringify(final.governance)===JSON.stringify(w.governance),"civic data preserved");
- if(schema===19)check(JSON.stringify(final.regional)===JSON.stringify(w.regional),"regional data preserved");
+ if(schema>=19)check(JSON.stringify(final.regional)===JSON.stringify(w.regional),"regional data preserved");
+ if(schema===20)check(JSON.stringify(final.delegation)===JSON.stringify(w.delegation),"delegated data preserved");
  check(final.hero.adventure.encounter===null,"resolved");
  if(mode==="win"){check(final.hero.adventure.wins===1&&final.hero.alive,"victory");check(final.hero.gear.items[0].condition<100,"wear");}
  if(mode==="loss")check(!final.hero.alive&&final.hero.vitals.health===0,"fatal battle");

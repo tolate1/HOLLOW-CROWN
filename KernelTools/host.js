@@ -5,14 +5,14 @@ let hcState=null,hcBattle=null;
 function hcCommand(method,json){
  try {
   const args=JSON.parse(json);if(!Array.isArray(args))throw Error("Expected argument array");
-  const E=hcState?.version===19?HCRegion:hcState?.version===18?HCOffice:HCMilitary;
+  const E=hcState?.version===20?HCDelegation:hcState?.version===19?HCRegion:hcState?.version===18?HCOffice:HCMilitary;
   let result;
   if(hcBattle&&!(["battleTick","battleCheckpoint","battleRetreat","battleStatus","snapshot","catalog"].includes(method)))throw Error("Сначала завершите или приостановите боевой сеанс");
-  if(method==="catalog"){const civic=(hcState?.version||0)>=18,regional=hcState?.version===19;return JSON.stringify({ok:true,result:{commands:[...HC_COMMANDS,...(civic?["appoint","resignOffice","decree","administration"]:[]),...(regional?HCRegion.regionCommands:[])],queries:[...HC_QUERIES,...(civic?["officeReason"]:[]),...(regional?["regionReason"]:[])]}});}
-  if(["generate","generateOffice","generateRegion","import","upgradeRegion"].includes(method)){
-   const version=method==="import"?JSON.parse(args[0]).version:method==="upgradeRegion"?19:method==="generateRegion"?19:method==="generateOffice"?18:17;
-   const api=version===19?HCRegion:version===18?HCOffice:HCMilitary;
-   const n=method==="import"||method==="upgradeRegion"?api.decode(args[0]):api.generate(args[0]);api.validate(n);hcState=n;
+  if(method==="catalog"){const civic=(hcState?.version||0)>=18,regional=(hcState?.version||0)>=19,delegated=hcState?.version===20;return JSON.stringify({ok:true,result:{commands:[...HC_COMMANDS,...(civic?["appoint","resignOffice","decree","administration"]:[]),...(regional?E.regionCommands:[])],queries:[...HC_QUERIES,...(civic?["officeReason"]:[]),...(regional?["regionReason"]:[]),...(delegated?["mayorReason","mayorCandidates"]:[])]}});}
+  if(["generate","generateOffice","generateRegion","generateDelegation","import","upgradeRegion","upgradeDelegation"].includes(method)){
+   const version=method==="import"?JSON.parse(args[0]).version:method==="upgradeDelegation"||method==="generateDelegation"?20:method==="upgradeRegion"?19:method==="generateRegion"?19:method==="generateOffice"?18:17;
+   const api=version===20?HCDelegation:version===19?HCRegion:version===18?HCOffice:HCMilitary;
+   const n=method==="import"||method==="upgradeRegion"||method==="upgradeDelegation"?api.decode(args[0]):api.generate(args[0]);api.validate(n);hcState=n;
    return JSON.stringify({ok:true,world:hcState});
   }
   if(!hcState)throw Error("No world loaded");
@@ -46,12 +46,13 @@ function hcCommand(method,json){
    if(!E[method](w,args[0]))throw Error("Движение недоступно");E.validate(w);hcState=w;
    return JSON.stringify({ok:true,world:hcState});
   }
-  if(HC_COMMANDS.includes(method)||(w.version>=18&&["appoint","resignOffice","decree","administration"].includes(method))||(w.version===19&&E.regionCommands.includes(method))){
+  if(HC_COMMANDS.includes(method)||(w.version>=18&&["appoint","resignOffice","decree","administration"].includes(method))||(w.version>=19&&E.regionCommands.includes(method))){
    const n=E[method](w,...args);E.validate(n);hcState=n;return JSON.stringify({ok:true,world:hcState});
   }
   if(method==="menu")result=menu(w,E);
   else if(method==="officeReason"&&w.version>=18)result=E.officeReason(w,args[0]);
-  else if(method==="regionReason"&&w.version===19)result=E.regionReason(w,...args);
+  else if(method==="regionReason"&&w.version>=19)result=E.regionReason(w,...args);
+  else if(w.version===20&&["mayorReason","mayorCandidates"].includes(method))result=E[method](w,...args);
   else if(HC_QUERIES.includes(method))result=E[method](w,...args);
   else if(method==="metadata")result={goods:E.goods,names:E.names,buildings:E.buildings,catalog:E.catalog,ranks:E.ranks,qualities:E.qualities};
   else if(method==="prices"){const s=w.settlements.find(s=>s.id===w.hero.location);result=Object.fromEntries(E.goods.map(g=>[g,E.price(s,g)]));}
