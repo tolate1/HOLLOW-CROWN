@@ -5,7 +5,7 @@ const {spawn}=require('node:child_process');
 const root=process.cwd();
 const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{cwd:root,stdio:'ignore'});
 const base='http://127.0.0.1:8765';
-const out='review/world30b-browser';
+const out='review/world31-browser';
 const sizes=[{width:1440,height:900},{width:360,height:800},{width:390,height:844},{width:430,height:932}];
 const results=[];
 async function waitServer(){for(let i=0;i<80;i++){try{if((await fetch(base+'/world.html')).ok)return;}catch{}await new Promise(r=>setTimeout(r,150));}throw Error('Local server unavailable');}
@@ -119,7 +119,15 @@ async function run(browser,size){
   assert.equal(await page.evaluate(()=>localStorage.getItem('hc.saves')),preBridge.legacy);
   assert.deepEqual(errors,[],'no errors after canvas bridge');
   await page.screenshot({path:out+'/'+tag+'-returned.png',fullPage:false});
-  report.canvasBridge='passed';report.status='passed';
+  report.canvasBridge='passed';
+  await page.locator('#world-tabs').getByRole('button',{name:'Герой',exact:true}).click();
+  await page.getByRole('heading',{name:/Инвентарь · [0-6]\/6/}).waitFor();
+  await page.getByRole('heading',{name:'Заказ у мастера',exact:true}).waitFor();
+  assert.ok(await page.getByText('Боевой топор',{exact:false}).count());
+  assert.ok(await page.getByRole('button',{name:/Мастерское/}).count());
+  await page.screenshot({path:out+'/'+tag+'-inventory.png',fullPage:false});
+  assert.deepEqual(errors,[],'no errors after inventory');
+  report.inventory='passed';report.status='passed';
  }catch(e){report.error=e.stack||String(e);await page.screenshot({path:out+'/'+tag+'-failure.png',fullPage:false}).catch(()=>{});}
  finally{results.push(report);await context.close();}
 }

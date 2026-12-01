@@ -1,0 +1,27 @@
+{
+  "version": "0.31",
+  "sourceCandidate": "8f864a6c033ca3f87667e3e2d96d5ca58d027cac",
+  "assertions": 1998,
+  "qualityCommissions": 8,
+  "lootItems": 8,
+  "lootCollections": 7,
+  "lootSales": 8,
+  "regression": {
+    "bridge": 1016,
+    "world30": 2357,
+    "total": 3373
+  },
+  "status": "passed_model",
+  "browserCI": {
+    "status": "configured_not_verified"
+  },
+  "limitations": [
+    "Additive schema v16; older items default to ordinary quality; no unique item instance IDs or multiple copies of a type",
+    "Six carried gear entries plus one pending loot item, cargo capacity remains unchanged",
+    "Loot consumes existing local material stocks, not actual enemy inventory; may be unavailable in shortages",
+    "Tests redistribute stock and provide capital/skill/unrest fixtures; no natural affordability or rarity distribution audit",
+    "No actual visual, animation, audio, browser or device quality verdict for 0.31",
+    "0.30 edge and full historical suites not rerun in this turn; workflow configured",
+    "Canvas integration prior CI failed on body visibility; retry not yet verified"
+  ]
+}

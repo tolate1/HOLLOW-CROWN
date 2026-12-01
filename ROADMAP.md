@@ -104,3 +104,6 @@ Added optional transition from world encounter to original Canvas combat, with s
 Browser suite extended with real Canvas transitions, checkpoints, pause/reload, return/resume and movement-based retreat on four viewports; run not verified yet.
 
 0.30b CI run 46630570605: all model suites passed, four browser scenarios passed prior work/tactical steps but timed out on body.play visibility despite class present. Changed wait to active gameplay and visible canvas. Retry required.
+
+# 0.31 — Gear quality and loot (experimental)
+Eight equipment types, six carried gear slots, ordinary/fine/masterwork quality, skill and material gates, funded resale, one pending spoils item from actual local material stocks, shared combat stats. 1998 model assertions passed; 3373 bridge/core regression assertions passed. Eight loot and premium commission scenarios, seven collection and eight sale scenarios. Loot draws actual local materials and may be absent in shortages. Tests use conserved material/capital fixtures. Browser inventory scenario added; no visual acceptance. No duplicate item types or instance IDs; one pending spoils item plus six carried entries.

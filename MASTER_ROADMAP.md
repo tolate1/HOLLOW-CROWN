@@ -79,3 +79,6 @@
 - [x] Переход к оригинальному Canvas-бою из столкновения хроники и возврат результата на уровне модели.
 - [x] Сохранение боевого сеанса и проверка одноразовой оплаты, здоровья, износа, гибели и отступления.
 - [ ] Реальная браузерная проверка моста, совпадение геометрии процедурного района с боевой сценой, полноценный визуальный аудит.
+
+## 0.31 — базовый инвентарь
+Inventory capacity, equipment quality, loot, resale and expanded types. 1998 new and 3373 regression model assertions passed. Browser verification pending; multiple copies per type, unique item instances, actual enemy inventories, cargo weight, balance and artistic review remain open.
