@@ -1,8 +1,0 @@
-{
-  "name": "HollowCrown.Runtime",
-  "rootNamespace": "HollowCrown.Unity",
-  "references": [
-    "HollowCrown.Core"
-  ],
-  "autoReferenced": true
-}

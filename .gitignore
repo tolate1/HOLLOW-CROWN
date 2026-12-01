@@ -1,0 +1,7 @@
+Godot/.godot/
+Godot/Content/
+.art-tools/
+KernelTests/bin/
+KernelTests/obj/
+KernelTests/fixtures.generated.json
+build-native/

@@ -1,0 +1,15 @@
+{
+  "version": "0.33a",
+  "assertions": 928,
+  "appointments": 8,
+  "measures": 32,
+  "salaries": 8,
+  "expiries": 8,
+  "status": "model_passed",
+  "limitations": [
+    "Prepared voter relations, skills, bread and public budgets; natural career affordability unverified",
+    "Acting municipal role, not province/king",
+    "Native Unity build not verified",
+    "Host smoke and regression CI pending"
+  ]
+}
