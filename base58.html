@@ -3823,8 +3823,45 @@ function stride47(distance,moving,direction){
  return {k,lift,phase,side:direction==='east'||direction==='west'}
 }
 const cloth47={ink:'#302b24',shadow:'#4a4333',mid:'#71684f',light:'#95886a',edge:'#b7a17a',skin:'#c6a580',skinShade:'#9b7d5d',boot:'#41392d',metal:'#798680',metalEdge:'#b9c4b3'};
+// 0.82 — occupational tailoring, muted dye and distinct headwear.
+const civilianStyle82={
+ miller77:{mid:'#88765a',light:'#b2a07a',shadow:'#504637',edge:'#baaa8c',garment:'apron',hair:'#514434',cap:'linen'},
+ host77:{mid:'#626d61',light:'#91a08b',shadow:'#40483f',edge:'#c1bba4',garment:'shawl',hair:'#695743',cap:'kerchief'},
+ porter77:{mid:'#795743',light:'#ad8865',shadow:'#48392f',edge:'#ad9977',garment:'strap',hair:'#514335',cap:'wool'},
+ keeper77:{mid:'#706471',light:'#9c8b96',shadow:'#49414b',edge:'#c1b1a0',garment:'shawl',hair:'#827361',cap:'linen'}
+};
+function garment82(R,P,line,s,B,side,back,p){
+ if(!s)return;
+ if(s.garment==='apron'){
+  if(back){R(-2,-18,1,9,p.edge);R(1,-18,1,9,p.edge);R(-B+2,-10,2*B-4,1,p.edge)}
+  else{P([[-3,-18],[3,-18],[B-2,-7],[B-1,-1],[-B+1,-1],[-B+2,-7]],p.shadow);P([[-2,-17],[2,-17],[B-3,-7],[B-2,-2],[-B+2,-2],[-B+3,-7]],'#a2977b');R(-B+3,-6,2,4,'#c0b292');R(1,-5,3,2,p.shadow)}
+ }else if(s.garment==='shawl'){
+  P([[-B,-18],[0,-21],[B,-18],[B-2,-12],[side?2:0,-10],[-B+2,-12]],p.shadow);
+  P([[-B+1,-17],[0,-20],[B-1,-17],[B-3,-13],[side?2:0,-11],[-B+3,-13]],p.light);
+  line(-B+2,-16,side?2:0,-11,p.edge);if(!back)R(0,-12,2,2,'#b49a65');
+ }else{
+  line(back?B-2:-B+2,-19,back?-B+3:B-3,-8,p.shadow,3);
+  line(back?B-2:-B+2,-19,back?-B+3:B-3,-8,p.edge,1);
+  R(back?-B-3:B-1,-9,5,7,p.ink);R(back?-B-2:B,-8,3,5,'#927554');
+ }
+}
+function cap82(R,P,s,side,back,p){
+ if(!s)return;
+ if(s.cap==='kerchief'){
+  P([[-6,-26],[-4,-30],[3,-30],[6,-26],[5,-20],[side?3:0,-18],[-5,-20]],p.shadow);
+  P([[-5,-26],[-3,-29],[3,-29],[5,-26],[4,-23],[-4,-23]],'#afa38b');
+  if(!back){R(-3,-23,6,4,p.skin);R(side?3:1,-23,1,1,p.ink);if(!side)R(-2,-23,1,1,p.ink)}
+  R(-4,-29,5,1,'#d0c3a9')
+ }else if(s.cap==='wool'){
+  P([[-6,-26],[-4,-30],[2,-31],[5,-28],[6,-25]],p.shadow);R(-5,-28,9,2,p.mid);R(-5,-25,11,1,p.light);
+ }else{
+  P([[-6,-26],[-4,-29],[3,-30],[6,-26],[5,-24],[-6,-24]],'#756f5d');
+  R(-4,-28,8,2,'#b4ad97');R(-5,-26,10,1,'#d0c7ae');if(back)R(-3,-24,6,3,s.hair)
+ }
+}
 function palette47(role,body){
  const p={...cloth47};
+ if(civilianStyle82[role])Object.assign(p,civilianStyle82[role]);
  if(role==='carpenter')Object.assign(p,{mid:'#79664a',light:'#a58b61',shadow:'#574834'});
  if(role==='farmer')Object.assign(p,{mid:'#566449',light:'#84906a',shadow:'#3e4938'});
  if(role==='keeper')Object.assign(p,{mid:'#625d69',light:'#92828a',shadow:'#453e4c'});
@@ -3887,6 +3924,7 @@ function drawPerson47(x,y,opt){
  else if(role==='farmer'){R(-B+2,-10,4,3,'#b39e76')}
  else if(role==='keeper'){R(-2,-13,5,4,'#867a64');R(0,-13,1,3,'#c0a779')}
  R(-B+1,-8,2*B-2,2,p.ink);R(-1,-8,3,2,p.edge);
+ if(!body)garment82(R,P,line,civilianStyle82[role],B,side,back,p);
  if(charm==='amulet'&&!back){R(0,-18,1,4,'#b09259');R(-1,-14,3,2,'#d1b47b')}
  if(side||back){R(-B-2,-9,4,6,p.ink);R(-B-1,-9,3,4,'#80684a');R(-B-1,-9,3,1,'#ba9b6d')}
  // Four directional heads: visible nose only in profile, no facial marks on the back.
@@ -3904,6 +3942,7 @@ function drawPerson47(x,y,opt){
   if(!back){R(side?3:2,-23,1,1,p.ink);R(side?4:0,-22,1,2,p.skinShade);if(!side)R(-2,-23,1,1,p.ink)}
   else R(-3,-24,6,4,p.mid)
  }
+ if(!head)cap82(R,P,civilianStyle82[role],side,back,p);
  if(role==='marshal50'){P([[-5,-28],[-6,-34],[-2,-31],[0,-36],[2,-31],[6,-34],[5,-28]],p.ink);P([[-4,-28],[-4,-32],[-2,-30],[0,-34],[2,-30],[4,-32],[4,-28]],p.edge);R(-2,-26,4,1,'#3e352b')}
  if(!side&&!back)arm(-1,false);
  if(role==='sentinel50'){const sy=phase==='recover'?-9:-16;P([[-11,sy],[-3,sy],[-2,sy+10],[-7,sy+16],[-11,sy+11]],p.ink);P([[-10,sy+1],[-4,sy+1],[-3,sy+9],[-7,sy+14],[-10,sy+10]],'#817253');R(-8,sy+3,2,8,p.edge);R(-10,sy+5,6,1,p.edge)}

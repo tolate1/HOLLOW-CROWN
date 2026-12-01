@@ -312,3 +312,6 @@ Added one persistent guard per outer jurisdiction, collision-checked patrol/purs
 
 # 0.81 — Watch combat
 Outer guards use 0.75 s locked directional windup, 9 base damage, 1.2 s recovery, existing armor/dodge/parry and collision checks. Transient phases reset on reload and cancellation. Added browser telegraph/hit/dodge/cancellation tests. Parry integration not separately exercised, visual and runtime acceptance pending.
+
+# 0.82 — Occupational character art
+Four outer inhabitants use individual muted textile palettes, apron/shawl/carrying strap and three headwear shapes with directional rendering. Existing rig and hit geometry preserved. Added deterministic raster distinction checks in four directions and real canvas atlas capture. Visual acceptance pending.

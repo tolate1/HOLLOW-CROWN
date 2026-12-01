@@ -313,7 +313,7 @@ function tickOuter77(dt){
 const tickBefore77=battleTick,addBefore77=addResidents42,actionBefore77=action35,interactBefore77=interact35,swingBefore77=swing;
 battleTick=function(dt){const ret=tickBefore77(dt);tickOuter77(dt);return ret};
 addResidents42=function(objects){
- addBefore77(objects);for(const {p,v} of visibleOuter77())objects.push([v.y,()=>drawPerson47(v.x,v.y,{role:'wanderer',weapon:-1,angle:v.angle,moving:v.moving,distance:v.distance})])
+ addBefore77(objects);for(const {p,v} of visibleOuter77())objects.push([v.y,()=>drawPerson47(v.x,v.y,{role:p.id,weapon:-1,angle:v.angle,moving:v.moving,distance:v.distance})])
 };
 action35=function(){
  const old=actionBefore77();if(old)return old;
