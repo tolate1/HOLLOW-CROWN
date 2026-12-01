@@ -73,3 +73,6 @@ Executed all 13 committed model suites from 0.15 through 0.24 on current source 
 
 # 0.25 — Justice and underground economy (experimental)
 Version 11 migration. Abstract local underground trading with limited funds and real goods, trust contacts, evidence/witness records, hearing and legal defense, fines through existing case ledger, optional custody and release, court clerk and law assistant shifts, jail building. 199 assertions, 480 aggregate days; diplomacy regression repeated. No browser/visual/device/combat test. No physical jail or arrest AI. Full next-stage plan: MASTER_ROADMAP.md. P0 physical integration now blocks feature-only release progression.
+
+# 0.26 — First P0 scene integration slice
+Version 12 migration. Persistent district coordinates, validated adjacent movement, spawn reset on travel/custody, scene roundtrip. Menu entry renamed Life in the Kingdom; five preview tabs and global day control reduce page length. 2640 assertions, 2144 route steps, 24 unmodified starts over 14 days each; 336 paid shifts / 0 days without shift; minimum health 100. No browser, legacy combat, actual storage or visual checks. P0 remains open: full time model, interiors, active gameplay, NPC walking and unified combat. See MASTER_ROADMAP.md.
