@@ -294,3 +294,6 @@ Added six outer buildings in tier 3 and twelve in tier 4, grouped in four outer 
 
 # 0.75 — Outer district interiors
 Existing room system extended to public shelters and stores in tiers 3–4. Region-qualified IDs, walkable furniture layouts, finite ration caches, entry/exit and existing save validation. Added browser tests for entry, loot, repeat prevention and exit. No NPC ownership or rest service yet; runtime and visual confirmation pending.
+
+# 0.76 — Shelter rest
+Fixed exterior entrance marker scope for tiers 3–4. Added one restorative stay per shelter per chronicle, costing one ration and restoring up to 45 HP, atomic candidate-save transaction with strict validated IDs. Added browser tests for failed-write rollback, successful rest, duplicate prevention and reload. No time advance or NPC service yet. Runtime/visual acceptance pending.

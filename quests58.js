@@ -216,3 +216,35 @@ updateHUD=function(){
  questHudBefore58();const q=journal58(),p=surveyPoint58();
  if(playing&&refs22&&!questBlock581('survey')&&q?.states.survey===1&&!q.surveyed&&road36()?.id==='ash-road'&&p){const n=refs22.nodes;text22(n.objective,'Осмотрите межевой камень');text22(n.count,Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' ед.');meter22(n.progress,holdSurvey58/.8*100)}
 };
+
+// 0.76 — one restorative stay per shelter per chronicle.
+function validRested76(m){
+ return record45(m)&&Object.entries(m).every(([id,v])=>v===true&&[3,4].some(t=>roomsOuter75(t).some(r=>r.id===id&&r.house.variant==='inn')))
+}
+function restPoint76(r=room41()){
+ return r?.house?.outer74&&r.house.variant==='inn'?{x:78,y:79}:null
+}
+function restReady76(){
+ const r=room41(),p=restPoint76(r);
+ return !!p&&safeInteraction41()&&hero.hp<100&&rationCount40()>0&&!world35().rested76?.[r.id]&&Math.hypot(hero.x-p.x,hero.y-p.y)<=12&&clearLine(hero.x,hero.y,p.x,p.y)
+}
+function rest76(){
+ if(!restReady76())return false;
+ const r=room41(),next=structuredClone({...hero,foes,drops});
+ next.hp=Math.min(100,next.hp+45);next.world35.rations40=rationCount40()-1;
+ (next.world35.rested76??={})[r.id]=true;
+ const a=saves.slice();a[slot]=next;if(!writeChronicles45(a))return false;
+ hero.hp=next.hp;world35().rations40=next.world35.rations40;world35().rested76=next.world35.rested76;saves=a;sound(540);return true
+}
+const actionBefore76=action35,interactBefore76=interact35,artBefore76=combatArt;
+action35=function(){
+ const old=actionBefore76();if(old)return old;
+ return restReady76()?{kind:'rest76',p:restPoint76(),label:'Отдохнуть · 1 паёк / +45 здоровья'}:null
+};
+interact35=function(){return action35()?.kind==='rest76'?rest76():interactBefore76()};
+combatArt=function(){
+ artBefore76();if(!playing)return;const r=room41(),p=restPoint76(r);if(!p)return;
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
+ const used=world35().rested76?.[r.id];rect(p.x-5,p.y-2,10,3,'#493f32');rect(p.x-4,p.y-2,8,1,used?'#777363':'#c3ac76');
+ }finally{g.restore()}
+};
