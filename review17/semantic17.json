@@ -1,0 +1,95 @@
+{
+  "checks": [
+    "nave semantic snapshot and wrong-dispatch negative control",
+    "chapter semantic snapshot and wrong-dispatch negative control",
+    "cloister semantic snapshot and wrong-dispatch negative control",
+    "emulated touch attack causes damage",
+    "emulated touch hold moves and releases direction",
+    "no JS page errors"
+  ],
+  "assets": [
+    {
+      "role": "nave",
+      "metrics": {
+        "bounds": [
+          40,
+          42,
+          142,
+          144
+        ],
+        "height": 102,
+        "blue": 1674,
+        "orange": 0
+      },
+      "wrong_role": "chapter",
+      "wrong_metrics": {
+        "bounds": [
+          38,
+          63,
+          142,
+          144
+        ],
+        "height": 81,
+        "blue": 58,
+        "orange": 968
+      }
+    },
+    {
+      "role": "chapter",
+      "metrics": {
+        "bounds": [
+          38,
+          63,
+          131,
+          144
+        ],
+        "height": 81,
+        "blue": 52,
+        "orange": 775
+      },
+      "wrong_role": "nave",
+      "wrong_metrics": {
+        "bounds": [
+          40,
+          42,
+          131,
+          144
+        ],
+        "height": 102,
+        "blue": 1366,
+        "orange": 0
+      }
+    },
+    {
+      "role": "cloister",
+      "metrics": {
+        "bounds": [
+          39,
+          68,
+          131,
+          119
+        ],
+        "height": 51,
+        "blue": 0,
+        "orange": 634
+      },
+      "wrong_role": "chapter",
+      "wrong_metrics": {
+        "bounds": [
+          38,
+          63,
+          131,
+          127
+        ],
+        "height": 64,
+        "blue": 52,
+        "orange": 775
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "synthetic native pixel signatures; not art quality proof",
+    "desktop Chromium touch emulation with mock storage; not a physical phone"
+  ]
+}

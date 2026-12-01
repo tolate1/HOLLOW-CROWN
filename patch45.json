@@ -1,0 +1,18 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.44",
+    "HOLLOW CROWN · DEVELOPMENT 0.45"
+  ],
+  [
+    "function save(){if(!hero)return;saves[slot]=structuredClone({...hero,foes,drops});persistHC('hc.saves',saves)}",
+    "function save(){if(!hero)return;saves[slot]=structuredClone({...hero,foes,drops});commitSave45(saves)}"
+  ],
+  [
+    "</style><canvas id=\"world\">",
+    "\n.hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}\n</style><canvas id=\"world\">"
+  ],
+  [
+    "<span id=\"stats\"></span><aside id=\"talk42\"",
+    "<span id=\"stats\"></span><span id=\"saveWarn45\" hidden role=\"status\"></span><aside id=\"talk42\""
+  ]
+]

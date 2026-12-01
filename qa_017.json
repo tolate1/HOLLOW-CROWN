@@ -1,0 +1,19 @@
+{
+  "version": "0.17",
+  "baseline_commit": "fb363594a559dbdeda935c0229d12512257855bd",
+  "baseline_blob": "ed9624bf740534635455c38796794d5afe2755bd",
+  "candidate_blob": "d213b3df208768241dd64ad4b06940c9c542d13c",
+  "previous_regression_entries": 133,
+  "review16_checks": 49,
+  "short_live_checks": 10,
+  "paired_village_combat_snapshots": 120,
+  "new_local_comparison_checks": 27,
+  "new_semantic_touch_checks": 6,
+  "local_runtime": "HTTP blocked previously; 0.16 CI success; 0.17 CI pending",
+  "limitations": [
+    "Focused tier4 precinct, not complete city reconstruction",
+    "mock storage local; physical phone and subjective motion/audio not tested",
+    "pixel signature thresholds not visual quality proof",
+    "overlapping checks; no independent approval"
+  ]
+}

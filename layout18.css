@@ -1,0 +1,23 @@
+/* 0.18 — tactile medieval controls, warm stone/bronze rather than flat black rectangles. */
+#controls{gap:10px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+#controls .pad{gap:5px}
+#controls .pad button,#controls .actions button{min-height:48px;border-radius:10px;border:1px solid #a69b776e;background:linear-gradient(180deg,#394536f5,#202b21f5);box-shadow:inset 0 1px 0 #e7ddba30,inset 0 -2px 0 #11190f66,0 4px 10px #0b100b66;color:#eee5cf;transition:transform .12s,filter .12s,background .12s}
+#controls .pad button{font:600 19px system-ui;min-width:46px}
+#controls .actions button{font:600 12px system-ui;letter-spacing:.025em}
+#controls .actions .strike{min-height:56px;border-color:#c3a873;background:linear-gradient(180deg,#786345,#493b2b);box-shadow:inset 0 1px 0 #f1dfb65c,inset 0 -2px 0 #241d15,0 4px 12px #080c08a8;color:#fff0d0;font-size:15px}
+#controls button:active:not(:disabled){transform:translateY(2px) scale(.96);filter:brightness(1.16);box-shadow:inset 0 2px 5px #0b100caa}
+#controls button:focus-visible,#hud button:focus-visible{outline:2px solid #dfc58b;outline-offset:2px}
+#controls button:disabled{filter:saturate(.45);opacity:.48}
+body.lab16 #menu .district18-atlas{margin:28px 0 8px;padding-top:16px;border-top:1px solid #b9b18b44}
+body.lab16 #menu .district18-atlas>p:not(.eyebrow){max-width:560px;color:#c8c7a8;line-height:1.55}
+body.lab16 #menu .district18-figure{margin:18px 0 28px;padding:12px;background:#111a13;border:1px solid #77795a;border-radius:5px;box-shadow:0 8px 24px #0004}
+body.lab16 #menu .district18-figure figcaption{font:11px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#c4b68e;margin:0 0 10px}
+body.lab16 #menu .district18-figure canvas{margin:0 auto 4px;max-width:100%;height:auto}
+@media(max-width:400px){
+ #controls{left:9px;right:9px;gap:7px}
+ #controls .pad{grid-template-columns:repeat(3,42px);gap:4px}
+ #controls .pad button{min-width:42px;min-height:46px}
+ #controls .actions{width:min(166px,48vw);gap:4px}
+ #controls .actions button{min-height:46px;padding:8px 5px}
+ #controls .actions .strike{min-height:52px}
+}

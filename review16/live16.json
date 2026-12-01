@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "tier 2 real RAF attack damages foe",
+    "tier 2 keyboard movement remains clear",
+    "tier 2 roof occlusion and canvas restoration",
+    "tier 3 real RAF attack damages foe",
+    "tier 3 keyboard movement remains clear",
+    "tier 3 roof occlusion and canvas restoration",
+    "tier 4 real RAF attack damages foe",
+    "tier 4 keyboard movement remains clear",
+    "tier 4 roof occlusion and canvas restoration",
+    "no JS page errors"
+  ],
+  "errors": [],
+  "limitations": [
+    "set_content and mock storage",
+    "short real RAF and keyboard inputs, not 60 second benchmark"
+  ]
+}

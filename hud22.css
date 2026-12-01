@@ -1,0 +1,48 @@
+
+/* Iron Ledger — one dark surface and restrained iron/brass hierarchy. */
+#hud{inset:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) auto max(10px,env(safe-area-inset-left));gap:8px;align-items:flex-start}
+#hud #stats{display:block;width:min(320px,calc(100vw - 76px));padding:10px 11px 9px;border:1px solid #b6a17a70;border-radius:7px;background:linear-gradient(155deg,#282b24fa,#171d19f7);box-shadow:0 4px 14px #11171080;color:#eae4d0;position:relative}
+#hud #stats span{border:0;background:none;padding:0;font:inherit}
+#hud svg,#controls svg{width:21px;height:21px;flex:none;display:block}
+#hud .hc22-top{display:flex;align-items:center;gap:9px;min-width:0}
+#hud .hc22-seal{width:34px;height:38px;flex:none;display:grid;place-items:center;align-content:center;gap:1px;color:#dbc591;background:#32362b;border:1px solid #aa956a88;clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%)}
+#hud .hc22-seal svg{width:17px;height:17px}#hud .hc22-seal b{font:700 10px/10px system-ui}
+#hud .hc22-region{min-width:0;flex:1;display:grid;gap:2px}
+#hud .hc22-region small{font:500 9px/1.15 system-ui;letter-spacing:.09em;text-transform:uppercase;color:#b9ad8f}
+#hud .hc22-region b{font:600 15px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .hc22-gold{display:flex;align-items:center;gap:4px;color:#e2c37e;font:600 12px system-ui;font-variant-numeric:tabular-nums}
+#hud .hc22-gold svg{width:17px;height:17px}
+#hud .hc22-healthlabel,#hud .hc22-goal{display:flex;align-items:center;gap:4px;font:500 10px/1.4 system-ui;color:#c9c1ab;margin-top:8px}
+#hud .hc22-healthlabel svg{width:12px;height:12px;color:#cb8374}#hud .hc22-healthlabel b,#hud .hc22-goal b{margin-left:auto;color:#f0e4c8;font-variant-numeric:tabular-nums;font-weight:600}
+#hud .hc22-meter{height:9px;margin-top:3px;background:#101611;border:1px solid #a28d663d;border-radius:2px;overflow:hidden}
+#hud .hc22-meter i{display:block;height:100%;background:linear-gradient(#b86c54,#853f39);box-shadow:inset 0 1px #e7b49c55;transition:width .12s ease-out}
+#hud .hc22-progress{height:4px}#hud .hc22-progress i{background:#c9ae73;box-shadow:none}
+#hud .hc22-critical{border-color:#bd6556}#hud .hc22-critical .hc22-healthlabel b{color:#ffad92}
+#hud>button{width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border:1px solid #af9a7277;border-radius:7px;background:linear-gradient(#353a30,#20261e);color:#e9dbc0;flex:none}
+#controls{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));gap:8px}
+#controls .pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+#controls .pad button,#controls .actions button{display:grid;place-items:center;position:relative;min-height:48px;min-width:44px;border-radius:8px;padding:5px 4px;background:linear-gradient(150deg,#3c4035f7,#252c23f7);border:1px solid #9b896364;box-shadow:inset 0 1px #f1e2b528,0 3px 6px #11160e77;color:#e9dec6;overflow:hidden}
+#controls .pad button:active,#controls .actions button:active:not(:disabled){background:#555443;transform:scale(.96);filter:none}
+#controls .actions{width:184px;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#controls .actions button{display:flex;flex-direction:column;justify-content:center;gap:3px;font:500 10px/1.15 system-ui;letter-spacing:0;text-align:center}
+#controls .actions button svg{width:20px;height:20px;color:#d0c0a0}
+#controls .actions button span{position:relative;z-index:1}
+#controls .actions .strike{min-height:56px;flex-direction:row;gap:8px;font-size:14px;font-weight:600;background:linear-gradient(#736143,#443b2a);border-color:#b8a174}
+#controls .actions .strike svg{width:25px;height:25px;color:#f5e2b5}
+#controls .actions .strike.hc22-wind{background:linear-gradient(#8a714a,#53452e)}
+#controls .actions button:disabled{opacity:.82;filter:none;color:#d3c5a5}
+#controls .hc22-charge{position:absolute;bottom:0;left:0;width:calc(var(--charge22,1) * 100%);height:3px;background:#c6ad76;pointer-events:none}
+#controls button:focus-visible,#hud>button:focus-visible{outline:2px solid #f0d7a2;outline-offset:2px}
+.hc22-item-art svg{width:30px;height:30px;filter:drop-shadow(1px 2px 1px #101710)}
+@media(max-width:400px){#controls .pad{grid-template-columns:repeat(3,44px)}#controls .actions{width:154px}#controls .actions button{min-height:46px}#controls .actions .strike{min-height:52px}#hud #stats{padding:8px 8px 7px}#hud .hc22-top{gap:6px}#hud .hc22-region b{font-size:13px}#hud .hc22-seal{width:29px;height:34px}}
+@media(max-width:340px){#controls{gap:5px}#controls .actions{width:142px;gap:4px}#controls .actions button{font-size:9px}#controls .actions .strike{font-size:13px}#hud .hc22-gold{font-size:10px}}
+@media(max-height:450px) and (min-width:500px){#hud #stats{width:270px;padding:7px 9px}#hud .hc22-healthlabel,#hud .hc22-goal{margin-top:5px}#controls .actions{width:168px}#controls .pad{grid-template-columns:repeat(3,44px)}}
+@media(prefers-reduced-motion:reduce){#hud *,#controls *{transition:none!important;animation:none!important}}
+
+/* pass 2: distinguish available, winding, cooling without dimming the icon into the scene */
+#controls .actions .strike[aria-disabled="true"]:not(.hc22-wind){background:linear-gradient(#514b3b,#34382b);color:#cfc1a2;border-color:#928060}
+#controls .actions .strike[aria-disabled="true"]:not(.hc22-wind) svg{color:#b8aa90}
+#controls .actions .strike.hc22-wind .hc22-charge{background:#efd3a0}
+#controls .actions button:disabled .hc22-charge{background:#a8986e}
+#hud .hc22-critical .hc22-health i{background:linear-gradient(#e07c63,#a6483b)}
+#hud #stats .hc22-region b{overflow-wrap:anywhere}

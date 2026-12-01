@@ -1,0 +1,39 @@
+{
+  "version": "0.18",
+  "baseline_commit": "1b6e1a507a5f4f44e7b33456050308fd01ebabfd",
+  "baseline_blob": "d213b3df208768241dd64ad4b06940c9c542d13c",
+  "scope": [
+    "Three authored city compositions for tiers 2, 3 and 4; preserve 19/23/25 physical-building counts.",
+    "Six connected physical building groups per tier plus six rendered shared-arcade links; preserve all four gates and collision/navigation consistency.",
+    "Curved non-orthogonal route networks, tier-specific plazas, gardens, gatehouse scale and material treatments.",
+    "Mirrored side projections and facade-specific timber, market, forge, guild, keep and granary detailing.",
+    "Reduced city-stage character scale and improved sprite material cues; village stage remains pixel-identical.",
+    "Component Lab adds full 480x360 game-renderer previews for all three city tiers.",
+    "Warm stone/bronze mobile combat controls with safe-area and touch-target checks."
+  ],
+  "tests": [
+    "Existing regressions retained except obsolete review17.py candidate-specific equality test; replaced by review18.py.",
+    "Localized pixel masks union old/new building footprints, road corridors, plazas, gardens, connectors and gatehouse extents.",
+    "Exact unchanged HUD-stat pixels and unchanged village scene.",
+    "Navigation grid connectivity, four gate routes, all standard spawns, suburban fronts and loot paths.",
+    "Per-facade mutation controls, mirrored-projection comparison and connector occupancy.",
+    "Chromium mobile touch-emulation attack and directional hold/release.",
+    "Real HTTP progression 1→4 via actual attack, loot, Continue and localStorage reload.",
+    "Existing 60-second active RAF, p50/p95 and WebAudio/VP8 runtime evidence retained."
+  ],
+  "status": "candidate; full CI and independent review pending",
+  "limitations": [
+    "Chromium touch emulation is not a physical phone.",
+    "Campaign test uses one-enemy fixtures per tier; it is not a full unassisted campaign playthrough.",
+    "Headless performance and signal tests do not establish device performance or subjective audio/animation quality.",
+    "Automated image masks and renderer mutation checks do not constitute AAA art approval.",
+    "Issue #1 remains open; no component is approved and no merge is requested."
+  ],
+  "stabilization": [
+    "Suburb access courts aligned with navigation clearance",
+    "Atlas includes suburbs with transparent geometry bounds checks",
+    "45 outer building dispatch checks",
+    "Actual stage transitions and active-stage reload using controlled encounters",
+    "Complete independent suite summary and runtime evidence"
+  ]
+}

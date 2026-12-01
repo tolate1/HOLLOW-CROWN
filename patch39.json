@@ -1,0 +1,14 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.38",
+    "HOLLOW CROWN · DEVELOPMENT 0.39"
+  ],
+  [
+    "if(playing){let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy=",
+    "if(playing){let px39=hero.x,py39=hero.y;let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),dy="
+  ],
+  [
+    "clampWorld38();battleTick(dt);",
+    "clampWorld38();walkTransition39(px39,py39);battleTick(dt);"
+  ]
+]

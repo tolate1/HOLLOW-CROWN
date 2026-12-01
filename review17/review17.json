@@ -1,0 +1,160 @@
+{
+  "baseline_blob": "ed9624bf740534635455c38796794d5afe2755bd",
+  "candidate_blob": "d213b3df208768241dd64ad4b06940c9c542d13c",
+  "browser": "144.0.7559.96",
+  "checks": [
+    "tier 1 1280 local scope",
+    "tier 1 1280 stats identical",
+    "tier 2 1280 local scope",
+    "tier 2 1280 stats identical",
+    "tier 3 1280 local scope",
+    "tier 3 1280 stats identical",
+    "tier 4 1280 local scope",
+    "tier 4 1280 stats identical",
+    "tier 1 390 local scope",
+    "tier 1 390 stats identical",
+    "tier 2 390 local scope",
+    "tier 2 390 stats identical",
+    "tier 3 390 local scope",
+    "tier 3 390 stats identical",
+    "tier 4 390 local scope",
+    "tier 4 390 stats identical",
+    "blocks: actual artwork plus padding fits atlas",
+    "precinct: actual artwork plus padding fits atlas",
+    "three authored roles and exact footprint connection",
+    "nave: legal occlusion restores canvas",
+    "chapter: legal occlusion restores canvas",
+    "cloister: no accessible rear zone because connected to chapter",
+    "lab 1280 updated actual canvas sizes",
+    "lab 1280 reaches final atlas",
+    "lab 390 updated actual canvas sizes",
+    "lab 390 reaches final atlas",
+    "no JS page errors"
+  ],
+  "pairs": [
+    {
+      "tier": 1,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        1280,
+        800
+      ],
+      "changed_pixels": 17512,
+      "outside": null,
+      "diff_bbox": [
+        361,
+        49,
+        540,
+        184
+      ]
+    },
+    {
+      "tier": 1,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 2,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 3,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_pixels": 0,
+      "outside": null,
+      "diff_bbox": null
+    },
+    {
+      "tier": 4,
+      "viewport": [
+        390,
+        844
+      ],
+      "changed_pixels": 5673,
+      "outside": null,
+      "diff_bbox": [
+        139,
+        60,
+        195,
+        195
+      ]
+    }
+  ],
+  "atlas_bounds": [
+    {
+      "atlas": "blocks",
+      "size": [
+        300,
+        260
+      ],
+      "art_bounds": [
+        18,
+        9,
+        184,
+        226
+      ]
+    },
+    {
+      "atlas": "precinct",
+      "size": [
+        200,
+        184
+      ],
+      "art_bounds": [
+        16,
+        32,
+        179,
+        158
+      ]
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "fixed camera and actors, mocked storage",
+    "one precinct only; whole-city art not approved",
+    "real device/audio not tested"
+  ]
+}

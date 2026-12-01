@@ -1,0 +1,18 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.39",
+    "HOLLOW CROWN · DEVELOPMENT 0.40"
+  ],
+  [
+    "if(f.hp<=0)continue;if(f.elite23){eliteTick23",
+    "if(f.hp<=0)continue;if(f.wild40&&!activeBandit40(f))continue;if(f.elite23){eliteTick23"
+  ],
+  [
+    "const type=player?'hero':entity?.type||",
+    "const type=player?(beginning40()?'wanderer':'hero'):entity?.type||"
+  ],
+  [
+    "blade21(hx,hy,a,heroic?weapon:scout?3:heavy?4:0)",
+    "blade21(hx,hy,a,heroic||type==='wanderer'?weapon:scout?3:heavy?4:0)"
+  ]
+]

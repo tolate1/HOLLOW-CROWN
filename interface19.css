@@ -1,0 +1,69 @@
+
+/* 0.19 — warm ink, carved brass, parchment hierarchy; combat canvas and stats unchanged. */
+:root{--hc19-ink:#171d18;--hc19-paper:#ece2cb;--hc19-muted:#c2b99e;--hc19-brass:#c6aa72;--hc19-line:#b49a6c42}
+#menu.hc19-home,#menu.hc19-screen{max-width:630px}
+.hc19-icon{width:22px;height:22px;flex:none}
+.hc19-brand{display:flex;align-items:center;gap:13px}
+.hc19-crest{width:42px;height:42px;display:grid;place-items:center;color:#e2c78a;border:1px solid #ad9368;transform:rotate(45deg);background:#232c22}
+.hc19-crest svg{transform:rotate(-45deg)}
+.hc19-home h1{font-weight:500;letter-spacing:-.075em;text-shadow:0 3px #10170e,0 9px 25px #10170eaa;margin-top:26px}
+.hc19-rule{width:100%;max-width:310px;height:1px;background:linear-gradient(90deg,#c6aa72,transparent);margin:12px 0 3px}
+.hc19-home nav{max-width:320px;gap:4px}
+.hc19-home nav button{display:flex;align-items:center;gap:13px;border:1px solid transparent;border-left:2px solid transparent;min-height:48px;font-size:21px;padding:10px 14px;color:var(--hc19-paper)}
+.hc19-home nav button svg{color:var(--hc19-brass)}
+.hc19-home nav button i{margin-left:auto;font:22px Georgia;opacity:.6}
+.hc19-home nav button:first-child{background:linear-gradient(90deg,#9a80464d,#5c513722);border-color:#b49a6c55;border-left-color:#e2c78a}
+.hc19-home nav button:hover{border-color:#b49a6c55;background:#a9915d25}
+.hc19-screen h2{font-size:clamp(30px,5vw,42px);font-weight:500;letter-spacing:-.025em;margin-bottom:17px}
+.hc19-screen .panel{border:1px solid var(--hc19-line);border-radius:8px;background:linear-gradient(145deg,#292e24fa,#171d18fa);padding:16px;box-shadow:0 18px 48px #080d09a0}
+.hc19-screen h3{font-size:18px;font-weight:500;margin:0;color:var(--hc19-paper);line-height:1.25}
+.hc19-screen p{font:13px/1.5 system-ui;color:var(--hc19-muted);margin:9px 0 13px}
+.hc19-screen small{font-size:10px;letter-spacing:.1em;line-height:1.5}
+.hc19-screen button{min-height:44px;border-radius:5px}
+.hc19-screen .primary{background:linear-gradient(#d0b77e,#ad9056);border:1px solid #e5d0a3;color:#1d211a;font:600 14px system-ui;box-shadow:inset 0 1px #f5e3b780}
+.hc19-secondary{border:1px solid var(--hc19-line);font:13px system-ui;color:var(--hc19-paper);background:#11181255;text-align:center}
+.hc19-secondary:disabled{opacity:.65;color:#d2bc83}
+.hc19-emblem{width:42px;height:42px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#3d402d,#242a20);color:var(--hc19-brass);border:1px solid var(--hc19-line);border-radius:6px}
+.hc19-slot,.hc19-upgrade{border-bottom:1px solid var(--hc19-line);padding:12px 0 16px}
+.hc19-slot:first-child,.hc19-upgrade:first-child{padding-top:0}
+.hc19-slot:last-child{border:0;padding-bottom:0}
+.hc19-slothead,.hc19-itemhead,.hc19-invhead,.hc19-row,.hc19-weapon{display:flex;align-items:center;gap:12px}
+.hc19-row .primary{flex:1}
+.hc19-profile{text-align:center;padding:12px 0}.hc19-profile .hc19-emblem{margin:0 auto 12px;width:58px;height:58px}
+.hc19-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--hc19-line);border:1px solid var(--hc19-line);border-radius:6px;overflow:hidden}
+.hc19-metrics>div{padding:13px 10px;background:#20271f;display:grid;gap:4px}
+.hc19-metrics b,.hc19-gold b{font:500 22px Georgia;color:#e2c78a}
+.hc19-setting{padding:10px 0 17px;border-bottom:1px solid var(--hc19-line)}
+.hc19-setting:last-child{border:0;padding-bottom:0}
+.hc19-setting label{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--hc19-paper);gap:12px}
+.hc19-setting output{font:14px system-ui;color:#e2c78a}
+.hc19-setting input[type=range]{width:100%;height:44px;margin:0;accent-color:#c6aa72}
+.hc19-setting input[type=checkbox]{appearance:none;width:50px;height:28px;flex:none;border:1px solid #b49a6c70;border-radius:18px;background:#111812;position:relative;cursor:pointer}
+.hc19-setting input[type=checkbox]:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#b4ae98;transition:transform .16s}
+.hc19-setting input[type=checkbox]:checked{background:#8c784b}.hc19-setting input[type=checkbox]:checked:before{transform:translateX(22px);background:#f0dfb4}
+.hc19-setting input:focus-visible{outline:2px solid #e2c78a;outline-offset:3px}
+.hc19-invhead{justify-content:space-between;margin-bottom:14px}.hc19-gold{text-align:right;display:grid}
+.hc19-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid var(--hc19-line);margin-bottom:13px}
+.hc19-tabs button{text-align:center;color:var(--hc19-muted);font:600 13px system-ui;border-bottom:2px solid transparent;border-radius:0}
+.hc19-tabs button[aria-pressed=true]{border-color:#d6b87c;color:#f0e1be;background:#b49a6c16}
+.hc19-gearstats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px}
+.hc19-weapon{padding:13px 0;border-bottom:1px solid var(--hc19-line)}
+.hc19-weapon>div:nth-child(2){flex:1;min-width:0}
+.hc19-weapon h3{font-size:16px}.hc19-weapon p{margin:4px 0 0;font-size:11px}.hc19-weapon button{padding:7px 9px;flex:none}
+.hc19-ranks{display:flex;gap:4px;margin-top:7px}.hc19-ranks i{width:15px;height:5px;background:#6c705a}.hc19-ranks i.on{background:#d7b875}
+.hc19-purchase{width:100%;display:flex;justify-content:space-between;align-items:center;background:#a88b4f24;border:1px solid #b49a6c70;font:600 13px system-ui;color:#efdcb1}
+.hc19-purchase:disabled{opacity:.55;cursor:default;background:#131a1455}.hc19-return{width:100%;margin-top:16px}
+@media(max-width:600px){#menu.hc19-home,#menu.hc19-screen{padding:24px 20px max(65px,env(safe-area-inset-bottom));justify-content:flex-end}#menu.hc19-screen .panel{max-height:66dvh}#menu.hc19-home h1{font-size:clamp(50px,17vw,78px)}.hc19-home .sub{margin-bottom:14px}.hc19-home nav button{font-size:20px}.hc19-screen .panel{padding:13px}.hc19-gearstats small{font-size:9px;letter-spacing:0}.hc19-weapon{gap:8px}.hc19-weapon .hc19-emblem{width:34px;height:38px}.hc19-weapon button{font-size:12px}}
+body.lab16 #menu.hc19-screen{justify-content:flex-start;max-width:720px}
+body.lab16 #menu.hc19-screen .panel{max-height:none}
+@media(max-height:600px){#menu.hc19-home,#menu.hc19-screen{justify-content:flex-start;height:100dvh;min-height:0;overflow:auto;padding-top:20px;padding-bottom:45px}#menu.hc19-home h1{font-size:50px;margin-top:12px}#menu.hc19-screen .panel{max-height:none;overflow:visible;flex:none}}
+
+/* Second pass: narrow layout, button states and tactile confirmation. */
+.hc19-screen .back{align-self:flex-start;min-width:80px;padding-right:14px}
+.hc19-screen button:focus-visible,.hc19-home button:focus-visible{outline:2px solid #ebd4a3;outline-offset:2px}
+.hc19-screen button:disabled{cursor:default;transform:none}
+.hc19-purchase:not(:disabled):hover{background:#b49a6c40}
+.hc19-home nav button:active,.hc19-screen button:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.hc19-slot p{margin-left:54px}
+@media(max-width:360px){.hc19-slot p{margin-left:0}.hc19-weapon{flex-wrap:wrap}.hc19-weapon>div:nth-child(2){min-width:130px}.hc19-weapon button{margin-left:42px}.hc19-gearstats b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.hc19-screen *, .hc19-home *{transition:none!important;animation:none!important}}

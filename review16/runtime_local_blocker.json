@@ -1,0 +1,16 @@
+{
+  "status": "blocked_or_failed",
+  "checks": [],
+  "limitations": [
+    "Headless desktop Chromium, not a physical phone",
+    "Scripted input and seeded city fixtures, not a subjective combat-feel assessment",
+    "Canvas+WebAudio recording omits HTML HUD; separate full-page Playwright video is silent"
+  ],
+  "browser": "144.0.7559.96",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu": "",
+  "logical_cpu": 5,
+  "html_blob": "ed9624bf740534635455c38796794d5afe2755bd",
+  "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:39993/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:39993/index.html\", waiting until \"load\"\n",
+  "errors": []
+}

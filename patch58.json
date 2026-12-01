@@ -1,0 +1,10 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.57",
+    "HOLLOW CROWN · DEVELOPMENT 0.87"
+  ],
+  [
+    "if(w.market57!==undefined&&!validMarket57(w.market57))return false;",
+    "if(w.market57!==undefined&&!validMarket57(w.market57))return false;\n  if(w.quests58!==undefined&&!validQuests58(w.quests58))return false;"
+  ]
+]

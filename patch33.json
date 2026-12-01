@@ -1,0 +1,10 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.32",
+    "HOLLOW CROWN · DEVELOPMENT 0.33"
+  ],
+  [
+    "if(f.elite23){eliteTick23(f,dt,evading);continue;}f.flash=",
+    "if(f.elite23){eliteTick23(f,dt,evading);continue;}if(validTactic33(f)&&!(f.wind>0)){pressure33(f,dt);continue;}f.flash="
+  ]
+]

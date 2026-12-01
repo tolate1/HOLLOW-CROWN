@@ -1,0 +1,6 @@
+/mnt/data/hc17/semantic17.py:11: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  bb=im.getbbox(); data=list(im.getdata());return {'bounds':bb,'height':bb[3]-bb[1], 'blue':sum(a>240 and b>r+22 and b>g+12 for r,g,b,a in data),'orange':sum(a>240 and r>g+28 and g>b+12 for r,g,b,a in data)}
+nave {'bounds': (40, 42, 142, 144), 'height': 102, 'blue': 1674, 'orange': 0} chapter {'bounds': (38, 63, 142, 144), 'height': 81, 'blue': 58, 'orange': 968}
+chapter {'bounds': (38, 63, 131, 144), 'height': 81, 'blue': 52, 'orange': 775} nave {'bounds': (40, 42, 131, 144), 'height': 102, 'blue': 1366, 'orange': 0}
+cloister {'bounds': (39, 68, 131, 119), 'height': 51, 'blue': 0, 'orange': 634} chapter {'bounds': (38, 63, 131, 127), 'height': 64, 'blue': 52, 'orange': 775}
+['nave semantic snapshot and wrong-dispatch negative control', 'chapter semantic snapshot and wrong-dispatch negative control', 'cloister semantic snapshot and wrong-dispatch negative control', 'emulated touch attack causes damage', 'emulated touch hold moves and releases direction', 'no JS page errors']

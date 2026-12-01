@@ -1,0 +1,46 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.45",
+    "HOLLOW CROWN · DEVELOPMENT 0.46"
+  ],
+  [
+    "bootChronicles45();\n\nwindow.addEventListener",
+    " \n\nwindow.addEventListener"
+  ],
+  [
+    "</style><canvas id=\"world\">",
+    "\n.hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}\n</style><canvas id=\"world\">"
+  ],
+  [
+    "const p=armor21[type]||armor21.guard,heavy=type==='knight',heroic=type==='hero',scout=type==='scout',civil=type==='citizen'||(typeof type==='string'&&type.startsWith('villager42-')),plate=heavy||heroic;",
+    "const equipped=type==='gear46',e=equipped?gear46():null,p=equipped?playerPalette46():armor21[type]||armor21.guard,heavy=type==='knight',heroic=type==='hero',scout=type==='scout',civil=type==='citizen'||(equipped&&weapon===-1)||(typeof type==='string'&&type.startsWith('villager42-')),plate=heavy||heroic||e?.body==='mail';"
+  ],
+  [
+    "}else if(scout){\n  shape([[-6,headY+2]",
+    "}else if(e?.head==='helmet'){\n  r(-6,headY,12,9,'#303735');r(-5,headY,10,5,'#9ba59a');r(-4,headY,8,1,'#d2d6bd');r(-4,headY+5,8,4,p.skin);r(-1,headY+4,2,4,'#68746d');if(!back)r(2,headY+6,2,1,p.ink);\n }else if(scout){\n  shape([[-6,headY+2]"
+  ],
+  [
+    "r(-B+2,-6,2*B-4,2,p.ink);r(-1,-6,3,2,p.trim);",
+    "r(-B+2,-6,2*B-4,2,p.ink);r(-1,-6,3,2,p.trim);if(e?.charm==='amulet'){r(-1,-17,1,4,'#b49257');r(-2,-13,3,3,'#c8aa6d')}"
+  ],
+  [
+    "heroic||type==='wanderer'?weapon:scout?3:heavy?4:0",
+    "heroic||type==='wanderer'||equipped?weapon:scout?3:heavy?4:0"
+  ],
+  [
+    "hero.hp=Math.max(0,hero.hp-(f.type==='knight'?12:f.type==='scout'?4:7))",
+    "hero.hp=Math.max(0,hero.hp-hurtAmount46(f.type==='knight'?12:f.type==='scout'?4:7))"
+  ],
+  [
+    "hero.hp=Math.max(0,hero.hp-p.damage)",
+    "hero.hp=Math.max(0,hero.hp-hurtAmount46(p.damage))"
+  ],
+  [
+    "hero.hp=Math.max(0,hero.hp-9)",
+    "hero.hp=Math.max(0,hero.hp-hurtAmount46(9))"
+  ],
+  [
+    "if(h.foes!==undefined&&!validFoes45(h.foes)||h.drops!==undefined&&!validDrops45(h.drops))return false;",
+    "if(h.foes!==undefined&&!validFoes45(h.foes)||h.drops!==undefined&&!validDrops45(h.drops))return false;\n if(h.gear46!==undefined){const e=h.gear46;if(!record45(e)||e.v!==1||!Array.isArray(e.owned)||e.owned.some(id=>!['leather','mail','helmet','amulet'].includes(id))||new Set(e.owned).size!==e.owned.length||!['body','head','charm'].every(k=>e[k]===null||e.owned.includes(e[k])&&({body:['leather','mail'],head:['helmet'],charm:['amulet']}[k]).includes(e[k])))return false;}"
+  ]
+]
