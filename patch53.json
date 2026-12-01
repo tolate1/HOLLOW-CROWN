@@ -1,0 +1,10 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.52",
+    "HOLLOW CROWN · DEVELOPMENT 0.53"
+  ],
+  [
+    "if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;",
+    "if(w.weather53!==undefined&&!validWeather53(w.weather53))return false;\n  if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;"
+  ]
+]
