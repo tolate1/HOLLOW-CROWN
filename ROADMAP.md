@@ -88,3 +88,6 @@ Version 15 migration. Eight active public professions, proximity-gated shift sta
 
 ## 0.29 verification supplement
 Reproduced 24,737 new and 16,101 previous model assertions from committed source. Added GitHub Actions configuration for all committed world model suites and actual Chromium interface smoke tests (four viewport sizes, active cleaner shift, save/reload, no double pay, page errors and overflow, screenshots). CI result not yet verified; do not treat configuration as successful browser execution.
+
+## CI runner correction
+Run 46610076860: model job passed; Chromium job failed before browser launch because Playwright 1.51.1 does not support ubuntu26.04-x64. Pin runners to ubuntu-24.04. New run not yet verified.
