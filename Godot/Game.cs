@@ -73,7 +73,7 @@ public partial class Game : Control
     void NewWorld(string value)
     {
         if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        world=(JObject)Call("generateDelegation",new JArray(value))["world"];seed.Text=value;mode="map";Refresh();message.Text="Новая хроника";
+        world=(JObject)Call("generateCrown",new JArray(value))["world"];seed.Text=value;mode="map";Refresh();message.Text="Новая хроника";
     }
     void SetMode(string value)
     {
@@ -89,7 +89,7 @@ public partial class Game : Control
     void Load()
     {
         if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        world=(JObject)Call("upgradeDelegation",new JArray(System.IO.File.ReadAllText(SavePath)))["world"];mode="map";seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
+        world=(JObject)Call("upgradeCrown",new JArray(System.IO.File.ReadAllText(SavePath)))["world"];mode="map";seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
     }
     void Refresh()
     {
@@ -217,7 +217,7 @@ public partial class Game : Control
             }
             if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
-            if((int)world["version"]!=20||world["governance"]==null||world["regional"]==null||world["delegation"]==null)throw new Exception("v20 career state lost in battle");
+            if((int)world["version"]!=21||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null)throw new Exception("v21 career state lost in battle");
             await Capture("06-returned");
             System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);

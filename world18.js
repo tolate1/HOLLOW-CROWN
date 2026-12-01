@@ -8,10 +8,16 @@ function createCivic(B){
  function consume(w,bag,g,n){if(!ok(n)||bag[g]<n)fail("Недостаточно ресурса: "+B.names[g]);bag[g]-=n;(g==="wood"||g==="stone"?w.materialLedger:w.account.goods)[g].consumed+=n;}
  function expected(w,s){const t=["treasury",s.type==="деревня"?"elder":"hall","church","sanitation"];if(s.type!=="деревня")t.push("market","guild","library");if(king(w,s).capital===s.id)t.push("castle","mint");return t;}
  function civic(w,s,type){return w.civicBuildings.find(b=>b.settlement===s.id&&b.type===type);}
+ function mintAuthority(w,k,r){
+ const terms=w.royal?.terms;if(!Array.isArray(terms))return r.authority===k.ruler;
+ const mandate=terms.find(t=>t.kingdom===k.id&&r.day>t.start&&(t.end===null||r.day<=t.end));
+ const expected=mandate?mandate.authority:k.id+":ruler";
+ return r.authority===expected&&w.people.some(p=>p.id===expected&&p.scope===k.id);
+ }
  function validate(w){
  if(w?.version!==4)fail("Неподдерживаемая версия хроники");B.validate({...w,version:3});
  const c=w.currency;if(!c||![c.initial,c.issued,c.archivedIssued].every(ok)||!Array.isArray(c.records)||c.records.length>120||c.initial+c.issued!==w.account.money||w.account.money!==B.totals(w).money||c.archivedIssued+c.records.reduce((n,r)=>n+r.amount,0)!==c.issued)fail("Нарушена история эмиссии");
- const mints=new Set();for(const r of c.records){const k=w.kingdoms.find(k=>k.id===r.kingdom);if(!k||r.settlement!==k.capital||r.authority!==k.ruler||!ok(r.day)||r.day>w.day||r.day%30!==0||r.day===0||!ok(r.amount)||r.amount<1||r.ore!==Math.ceil(r.amount/5)||mints.has(k.id+":"+r.day))fail("Недопустимая эмиссия");mints.add(k.id+":"+r.day);}
+ const mints=new Set();for(const r of c.records){const k=w.kingdoms.find(k=>k.id===r.kingdom);if(!k||r.settlement!==k.capital||!mintAuthority(w,k,r)||!ok(r.day)||r.day>w.day||r.day%30!==0||r.day===0||!ok(r.amount)||r.amount<1||r.ore!==Math.ceil(r.amount/5)||mints.has(k.id+":"+r.day))fail("Недопустимая эмиссия");mints.add(k.id+":"+r.day);}
  if(!Array.isArray(w.civicBuildings))fail("Нет зданий");
  const ids=new Set(),ss=new Map(w.settlements.map(s=>[s.id,s]));
  for(const b of w.civicBuildings){const s=ss.get(b.settlement);if(!s||!expected(w,s).includes(b.type)||b.id!==s.id+":civic:"+b.type||ids.has(b.id)||!ok(b.level)||b.level<1||b.level>3)fail("Неверное общественное здание");ids.add(b.id);}
@@ -46,7 +52,7 @@ function createCivic(B){
  if(s.treasury>=110&&s.dirt<30){const b=[civic(w,s,"treasury"),civic(w,s,s.type==="деревня"?"elder":"hall")].find(b=>b.level<3);if(b)payUpgrade(w,s,b,s);}
  }}
  if(w.day%30===0)for(const k of w.kingdoms){const towns=w.settlements.filter(s=>region(w,s).kingdom===k.id),avg=towns.reduce((n,s)=>n+s.grievances.crown,0)/towns.length;
- if(avg>=50&&k.taxRate>5){k.taxRate--;event(w,k.name+": налог снижен до "+k.taxRate+"%");}
+ if(avg>=50&&k.taxRate>5&&w.royal?.office?.kingdom!==k.id){k.taxRate--;event(w,k.name+": налог снижен до "+k.taxRate+"%");}
  const cap=towns.find(s=>s.id===k.capital);mint(w,k);
  if(k.treasury>=250&&avg<40){const b=[civic(w,cap,"castle"),civic(w,cap,"mint")].find(b=>b.level<3);if(b)payUpgrade(w,cap,b,k);}
  }}

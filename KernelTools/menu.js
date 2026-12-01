@@ -59,7 +59,7 @@ function menu(w,E){
   }
  }
  }
- if(w.version===20){
+ if(w.version>=20){
  const a=w.delegation,office=w.regional.office,group="Главы поселений";
  const current=w.people.find(p=>p.id===s.ruler);
  summary.push("Глава поселения: "+(current?.name||"—"));
@@ -75,6 +75,22 @@ function menu(w,E){
  add(group,t.name+" · отстранить главу","dismissMayor",[t.id],E.mayorReason(w,"dismissMayor",t.id));
  }
  }
+ }
+ }
+ if(w.version===21){
+ const king=w.kingdoms.find(k=>k.id===w.provinces.find(p=>p.id===s.province).kingdom),a=w.royal,o=a.office,group="Корона";
+ const ruler=w.people.find(p=>p.id===king.ruler);summary.push(king.name+" · "+ruler.name+" · налог "+king.taxRate+"% · казна "+king.treasury);
+ if(o)summary.push("Корона · легитимность "+o.legitimacy+"%");
+ const castle=d.buildings.find(b=>b.type==="castle");
+ if(s.id===king.capital&&castle&&!h.room)walk(group,"К королевскому замку",entrance(castle));
+ if(!o)add(group,"Предъявить право на корону · стаж "+a.credits[king.id]+"/3","claimCrown",[],E.royalReason(w,"claimCrown"));
+ else {
+ add(group,"Отречься","abdicate",[],E.royalReason(w,"abdicate"));
+ add(group,"Королевский приём · 8 монет","royalShift",[],E.royalReason(w,"royalShift"));
+ const realm=w.kingdoms.find(k=>k.id===o.kingdom);
+ for(const rate of [realm.taxRate-1,realm.taxRate+1])if(rate>=5&&rate<=20)add(group,"Установить налог "+rate+"%","royalTax",[rate],E.royalReason(w,"royalTax",rate));
+ for(const law of E.royalLaws.filter(l=>l!==realm.law))add(group,"Закон: "+law,"royalLaw",[law],E.royalReason(w,"royalLaw",law));
+ for(const p of w.provinces.filter(p=>p.kingdom===o.kingdom)){add(group,p.name+" · дотация 30","royalGrant",[p.id],E.royalReason(w,"royalGrant",p.id));for(const t of w.settlements.filter(s=>s.province===p.id))add(group,t.name+" · помощь населению","royalRelief",[t.id],E.royalReason(w,"royalRelief",t.id));}
  }
  }
  return {groups,summary};
