@@ -273,3 +273,6 @@ Reworked city stone setts: stagger variation, chipped joints, directional bevel,
 
 # 0.68 — Facade material pass
 Replaced repetitive front-wall marks with bounded dressed stone courses and coherent lime-plaster wear for five building roles. Existing windows, timber structure, roofs, collision and cache dispatch retained. Deterministic bounds and palette checks plus desktop/mobile screenshots added; visual acceptance pending.
+
+# 0.69 — Roof material pass
+Reworked shared clipped roof surfaces with individual overlapping courses, bounded palette cache, coherent wear and directional lit/shaded contrast. Existing roof geometry and collision unchanged. Added deterministic canvas clipping, tonal contrast and repeatability checks plus desktop/mobile captures. Visual acceptance pending.
