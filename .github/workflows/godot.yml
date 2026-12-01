@@ -1,7 +1,7 @@
 name: Godot native compile and visual QA
 on:
   push:
-    branches: [main]
+    branches: [main, 'stage3/input-controller']
     paths: ['Godot/**','KernelTools/**','KernelTests/**','world*.js','test_world*.js','.github/workflows/godot.yml']
   workflow_dispatch:
 permissions:
