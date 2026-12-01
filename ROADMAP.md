@@ -249,3 +249,6 @@ Only confirmed city reports affect persistent notoriety (1 assault, 2 fatal, cap
 
 # 0.61 — Restitution
 At the city scribe, pay 40 gold per point of notoriety after clearing bounty and pending reports. Verified candidate save before mutation; no negative notoriety, no remote access or combat interaction. Journal shows reason for blocked action. Build reconstruction matched. Focused regression added; runtime/visual confirmation pending. Balance provisional.
+
+# 0.62 — Personal memory
+Seven named civilians track direct injuries independently; completed quests contribute personal goodwill to sender and recipient once. Personal standing bounded -3..3, injury memory capped at three and validated in optional save field. Fresh dialogue reacts to personal standing; no witness omniscience, no trading changes. Build reconstruction matched; focused regression added; runtime and visual confirmation pending. No AAA approval.

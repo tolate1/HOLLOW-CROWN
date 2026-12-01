@@ -5,6 +5,27 @@ const quests58={
  food:{title:'Запас на дорогу',from:'keeper',to:'keeper',reward:16,description:'Передайте Освальду два дорожных пайка.'}
 };
 const names58={carpenter:'Мартин',scribe54:'Эдмунд',keeper:'Освальд'};
+// 0.62 — personal memory: completed favors and direct injuries.
+const personalIds62=['carpenter','farmer','keeper','smith54','baker54','scribe54','porter54'];
+function validPersonal62(m){
+ return record45(m)&&Object.entries(m).every(([id,n])=>personalIds62.includes(id)&&Number.isInteger(n)&&n>=1&&n<=3)
+}
+function rememberInjury62(id,h=hero){
+ const w=world35(h);if(!w||!personalIds62.includes(id))return;
+ const m=w.personal62??={};m[id]=Math.min(3,(m[id]??0)+1)
+}
+function personalStanding62(id,h=hero){
+ if(!personalIds62.includes(id))return 0;
+ const w=world35(h),states=w?.quests58?.states;
+ const favors=Object.entries(quests58).filter(([key,s])=>states?.[key]===2&&(s.from===id||s.to===id)).length;
+ return Math.max(-3,Math.min(3,favors-2*(w?.personal62?.[id]??0)))
+}
+function personalLine62(id,h=hero){
+ const n=personalStanding62(id,h);
+ if(n<0)return 'Я помню, что вы со мной сделали. Держитесь подальше.';
+ if(n>0)return 'Благодарю за вашу помощь. Я её не забыл.';
+ return ''
+}
 function validQuests58(q){return record45(q)&&q.v===1&&record45(q.states)&&Object.keys(q.states).length===3&&Object.keys(quests58).every(id=>[0,1,2].includes(q.states[id]))&&typeof q.surveyed==='boolean'&&(!q.surveyed||q.states.survey>0)&&(q.states.survey!==2||q.surveyed)}
 function journal58(h=hero){return beginning40(h)?world35(h)?.quests58:null}
 function initJournal58(){if(!beginning40())return null;const w=world35();w.quests58??={v:1,states:{letter:0,survey:0,food:0},surveyed:false};return w.quests58}
@@ -98,7 +119,7 @@ inventory19=function(tab='gear'){
  }return ret
 };
 interact35=function(){
- const a=action35(),ok=questInteractBefore58();if(ok&&talk42&&a?.resident&&journal58()&&Object.entries(quests58).some(([id,s])=>s.from===a.resident.id&&journal58().states[id]===0&&!questBlock581(id)))talk42.message+=' У меня есть поручение. Откройте журнал в снаряжении.';return ok
+ const a=action35(),previous=talk42,ok=questInteractBefore58();if(ok&&talk42&&talk42!==previous&&a?.resident){const line=personalLine62(a.resident.id);if(line)talk42.message=line}if(ok&&talk42&&talk42!==previous&&a?.resident&&journal58()&&Object.entries(quests58).some(([id,s])=>s.from===a.resident.id&&journal58().states[id]===0&&!questBlock581(id)))talk42.message+=' У меня есть поручение. Откройте журнал в снаряжении.';return ok
 };
 combatArt=function(){
  questArtBefore58();const q=journal58(),p=surveyPoint58();
