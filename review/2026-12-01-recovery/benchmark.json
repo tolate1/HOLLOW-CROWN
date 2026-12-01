@@ -1,0 +1,121 @@
+{
+  "version": "0.36a",
+  "verifiedCommit": "0a3c0072262aa8b7a42f46c8ab950599a5d4e4a8",
+  "date": "2026-12-01",
+  "run": 46664548604,
+  "legacyRun": 46664548896,
+  "gate2": "pass",
+  "jobs": {
+    "native": "success",
+    "simulation": "success",
+    "windows": "success",
+    "windowsLaunch": "success",
+    "browser": "success",
+    "model": "success"
+  },
+  "artifacts": {
+    "native": 15495438501,
+    "simulation": 15497255403,
+    "windows": 15496627826,
+    "windowsRuntime": 15497640703,
+    "content": 15495728023
+  },
+  "tests": {
+    "politicalFamily": {
+      "municipal": 928,
+      "regional": 930,
+      "delegation": 696,
+      "crown": 1380,
+      "court": 1355,
+      "families": 902,
+      "total": 6191
+    },
+    "combat": {
+      "assertions": 171,
+      "scenarios": 21,
+      "schemas": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "winFrames": 46,
+      "lossFrames": 267,
+      "retreatFrames": 26
+    },
+    "dotnet": {
+      "assertions": 572,
+      "cases": 88,
+      "mutators": 69
+    },
+    "localBundle": {
+      "checks": 124,
+      "seeds": 4,
+      "engine": "Node 22.16.0",
+      "sourceArtifact": 15495728023
+    }
+  },
+  "captures": {
+    "count": 18,
+    "validSizes": [
+      "1280x800",
+      "1440x900",
+      "1920x1080"
+    ],
+    "sixPerSize": true,
+    "source": "actual Godot 4.5.1 mono llvmpipe"
+  },
+  "windows": {
+    "status": "passed",
+    "schema": 23,
+    "ticks": 46,
+    "graphical": false,
+    "stderrBytes": 0,
+    "fixture": "prepared legal armed hero",
+    "archiveBytes": 71692663
+  },
+  "audio": {
+    "assets": 9,
+    "eventCount": 5,
+    "sourceWavPeakDbfs": [
+      -6.1,
+      -2.4
+    ],
+    "sourceWavRmsDbfs": [
+      -22,
+      -16.2
+    ],
+    "driver": "dummy",
+    "audibility": null
+  },
+  "visual": {
+    "scores": {
+      "map": 2,
+      "district": 2,
+      "materials": 3,
+      "actors": 4,
+      "battleComposition": 4,
+      "lighting": 2,
+      "palette": 3,
+      "hud": 2,
+      "menus": 2,
+      "informationHierarchy": 2
+    },
+    "mean": 2.6,
+    "AAA": "FAIL",
+    "motion": null,
+    "particles": null,
+    "audio": null,
+    "performance": null
+  },
+  "limitations": [
+    "No natural full playthrough; prepared fixtures",
+    "Windows headless smoke is not Windows graphics or physical device audio",
+    "No new art improvement; prior score retained",
+    "Prior cloud CI failure root cause not proven; current run green",
+    "Stage 2 pass for verified code HEAD, not overall AAA"
+  ]
+}
