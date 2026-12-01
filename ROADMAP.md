@@ -255,3 +255,6 @@ Seven named civilians track direct injuries independently; completed quests cont
 
 # 0.63 — Personal services and reconciliation
 Smith and baker refuse trade at negative personal standing; interaction becomes dialogue. Nearby civilian reconciliation costs 25 gold per injury memory point, requires safe interaction and verified save; does not alter public notoriety. No new save schema. Build reconstruction matched; tests pending.
+
+# 0.64 — Alternate civilian resolution
+Supply request may be completed by donating 10 gold instead of delivering two rations. Donation consumes gold, retains rations, grants the same one-time goodwill but no cash reward. Optional validated outcome in existing journal; old saves remain valid. Journal records chosen outcome. Build reconstruction matched; focused regression added; runtime/visual evidence pending. No AAA approval.

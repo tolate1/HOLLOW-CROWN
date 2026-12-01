@@ -26,7 +26,7 @@ function personalLine62(id,h=hero){
  if(n>0)return 'Благодарю за вашу помощь. Я её не забыл.';
  return ''
 }
-function validQuests58(q){return record45(q)&&q.v===1&&record45(q.states)&&Object.keys(q.states).length===3&&Object.keys(quests58).every(id=>[0,1,2].includes(q.states[id]))&&typeof q.surveyed==='boolean'&&(!q.surveyed||q.states.survey>0)&&(q.states.survey!==2||q.surveyed)}
+function validQuests58(q){return record45(q)&&q.v===1&&record45(q.states)&&Object.keys(q.states).length===3&&Object.keys(quests58).every(id=>[0,1,2].includes(q.states[id]))&&typeof q.surveyed==='boolean'&&(!q.surveyed||q.states.survey>0)&&(q.states.survey!==2||q.surveyed)&&(q.foodResolution64===undefined||q.foodResolution64==='donation'&&q.states.food===2)}
 function journal58(h=hero){return beginning40(h)?world35(h)?.quests58:null}
 function initJournal58(){if(!beginning40())return null;const w=world35();w.quests58??={v:1,states:{letter:0,survey:0,food:0},surveyed:false};return w.quests58}
 function npc58(id){
@@ -133,12 +133,30 @@ function reconciliationCards63(){
   return '<article class="hc19-upgrade hc63-reconcile"><div class="hc46-title"><b>Примирение · '+n.p.name+'</b><span>Отношение '+personalStanding62(id)+'</span></div><p>Личное возмещение за нанесённый ущерб. Не снимает розыск и городскую дурную славу.</p><button class="hc19-purchase" '+(reason?'disabled':'')+' onclick="reconcile63(\''+id+'\')">Возместить '+reconciliationCost63+' мон.</button></article>'
  }).join('')
 }
+// 0.64 — alternate resolution of the provision request.
+const supplyDonation64=10;
+function canDonate64(){
+ const q=journal58();
+ return !!q&&q.states.food===1&&!questBlock581('food')&&!playing&&inventoryOpen19&&questOpen58&&nearQuestNpc58('keeper')&&hero.gold>=supplyDonation64
+}
+function donateSupply64(){
+ if(!canDonate64())return false;
+ const next=structuredClone({...hero,foes,drops}),j=journal58(next);
+ j.states.food=2;j.foodResolution64='donation';next.gold-=supplyDonation64;
+ const a=saves.slice();a[slot]=next;
+ if(!writeChronicles45(a))return false;
+ hero.gold=next.gold;world35().quests58=j;saves=a;sound(330);inventory19('quests58');return true
+}
+function donationButton64(id,state,blocked){
+ if(id!=='food'||state!==1||blocked)return '';
+ return '<p>Или помогите закупить припасы: 10 монет без денежной награды.</p><button class="hc19-secondary" '+(canDonate64()?'':'disabled')+' onclick="donateSupply64()">Оплатить закупку · 10 мон.</button>'
+}
 function questCard58(id){
  const spec=quests58[id],q=journal58(),state=q.states[id],ready=questReady58(id),accept=state===0,allowed=accept?nearQuestNpc58(spec.from):ready&&nearQuestNpc58(spec.to);
  const blocked=questBlock581(id);
  const status=blocked?(state===0?'Недоступно':'Провалено'):state===2?'Выполнено':accept?'Доступно':ready?'Можно сдать':'В процессе';
- const hint=blocked?'Погиб: '+names58[blocked]:state===2?'Награда получена':accept?'Получить: '+names58[spec.from]:id==='survey'&&!q.surveyed?'Межевой камень на Пепельном тракте':id==='food'&&!ready?'Припасы '+rationCount40()+'/2':'Сдать: '+names58[spec.to];
- return '<article class="hc19-upgrade hc58-quest"><div class="hc46-title"><b>'+spec.title+'</b><span>'+status+'</span></div><p>'+spec.description+'</p><p>'+hint+' · '+spec.reward+' мон.</p>'+(state===2||blocked?'':'<button class="hc19-purchase" '+(allowed?'':'disabled')+' onclick="questCommit58(\''+id+'\',\''+(accept?'accept':'claim')+'\')">'+(accept?'Принять поручение':'Получить награду')+'</button>')+'</article>'
+ const hint=blocked?'Погиб: '+names58[blocked]:state===2?(id==='food'&&q.foodResolution64==='donation'?'Закупка оплачена':'Награда получена'):accept?'Получить: '+names58[spec.from]:id==='survey'&&!q.surveyed?'Межевой камень на Пепельном тракте':id==='food'&&!ready?'Припасы '+rationCount40()+'/2':'Сдать: '+names58[spec.to];
+ return '<article class="hc19-upgrade hc58-quest"><div class="hc46-title"><b>'+spec.title+'</b><span>'+status+'</span></div><p>'+spec.description+'</p><p>'+hint+(id==='food'&&q.foodResolution64==='donation'?'':' · '+spec.reward+' мон.')+'</p>'+(state===2||blocked?'':'<button class="hc19-purchase" '+(allowed?'':'disabled')+' onclick="questCommit58(\''+id+'\',\''+(accept?'accept':'claim')+'\')">'+(accept?'Принять поручение':'Получить награду')+'</button>')+donationButton64(id,state,blocked)+'</article>'
 }
 inventory19=function(tab='gear'){
  questOpen58=false;
