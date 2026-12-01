@@ -315,3 +315,6 @@ Outer guards use 0.75 s locked directional windup, 9 base damage, 1.2 s recovery
 
 # 0.82 — Occupational character art
 Four outer inhabitants use individual muted textile palettes, apron/shawl/carrying strap and three headwear shapes with directional rendering. Existing rig and hit geometry preserved. Added deterministic raster distinction checks in four directions and real canvas atlas capture. Visual acceptance pending.
+
+# 0.83 — Civilian physique
+Four outer residents now have role-specific width/height, facial complexion and beard detail; transform applies only to unarmed civilian art, preserving player, weapon and collision geometry. Native-pixel silhouette bounds and atlas checks added. Visual and runtime acceptance pending. CI 0.78 complete success (46590351325).
