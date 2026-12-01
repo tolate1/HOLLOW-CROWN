@@ -1,4 +1,5 @@
 using Godot;
+using HollowCrown.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,8 +16,8 @@ public partial class Game : Control
     OptionButton groups;
     LineEdit seed;
     string mode="map";
-    double accumulated;
-    bool attack, dodge, qa, attackHeld, dodgeHeld;
+    readonly CombatInputBuffer combatInput=new();
+    bool qa;
     AudioStreamPlayer combatAudio;
     readonly Dictionary<int,AudioStream> cues=new();
     int cueCount;
@@ -73,7 +74,7 @@ public partial class Game : Control
         var old=(string)world["hero"]["location"];var r=Call(method,args);
         if(method=="battleStart")
         {
-            battle=(JObject)r["result"];mode="battle";accumulated=checkpointClock=0;attack=dodge=attackHeld=dodgeHeld=false;canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
+            battle=(JObject)r["result"];mode="battle";checkpointClock=0;combatInput.Reset();canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
         }
         if(method=="walk"||method=="enter"||method=="leave")mode="district";
         if(old!=(string)world["hero"]["location"])mode="map";
