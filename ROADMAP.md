@@ -102,3 +102,5 @@ Version 16 migration. Legacy sword transferred to equipment slot, unarmed origin
 Added optional transition from world encounter to original Canvas combat, with same hero health, weapon power, equipment condition and funded reward; checkpoints in same world save, original standalone saves isolated. One encounter enemy, existing movement/dodge/attack windup/AI and art pipeline; no duplicate legacy drops or healing. Return to world on win/loss/retreat; blocked mode switch and replay. 1016 model assertions, 9956 0.30a regressions repeated. 0.30a CI succeeded. Actual browser bridge validation pending; fixed stage geometry, legacy armor silhouette, reload resets timing, single-tab guard not transactional. P0 remains open.
 
 Browser suite extended with real Canvas transitions, checkpoints, pause/reload, return/resume and movement-based retreat on four viewports; run not verified yet.
+
+0.30b CI run 46630570605: all model suites passed, four browser scenarios passed prior work/tactical steps but timed out on body.play visibility despite class present. Changed wait to active gameplay and visible canvas. Retry required.

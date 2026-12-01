@@ -11,7 +11,7 @@
   "status": "passed_model_only",
   "runtime": "JavaScript model",
   "browserCI": {
-    "status": "configured_not_verified",
+    "status": "failed",
     "test": "tests/world-browser.cjs",
     "checks": [
       "real Canvas transition",
@@ -20,7 +20,13 @@
       "resume and safe retreat",
       "legacy save isolation"
     ],
-    "viewports": 4
+    "viewports": 4,
+    "run": 46630570605,
+    "model": "success",
+    "browser": "failure",
+    "cause": "body.play attached but hidden by zero-size legacy layout; test wait used visibility rather than gameplay/canvas",
+    "artifact": 15479593511,
+    "fix": "wait for playing and visible canvas; retry pending"
   },
   "limitations": [
     "Real-time mode uses original fixed village/city/garrison stages, not generated district geometry",

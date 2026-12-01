@@ -83,14 +83,14 @@ async function run(browser,size){
   const preBridge=await page.evaluate(()=>({gold:current.hero.gold,health:current.hero.vitals.health,legacy:localStorage.getItem('hc.saves')}));
   await page.getByRole('button',{name:'Сражаться в реальном времени',exact:true}).click();
   await page.waitForURL(/index\.html\?encounter=/);
-  await page.locator('body.play').waitFor();
+  await page.waitForFunction(()=>document.body.classList.contains('play')&&playing&&foes.length===1);await page.locator('#world').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>foes.length),1);
   assert.equal(await page.evaluate(()=>hero.gold),preBridge.gold);
   assert.ok(await page.evaluate(()=>hero.hp<=JSON.parse(localStorage.getItem('hc.world15.preview')).hero.vitals.health));
   await page.getByRole('button',{name:'Пауза',exact:true}).click();
   const cp=await page.evaluate(()=>JSON.parse(localStorage.getItem('hc.world15.preview')).hero.adventure.encounter.realtime.checkpoint);
   assert.ok(cp&&cp.hp>0);
-  await page.reload({waitUntil:'load'});await page.locator('body.play').waitFor();
+  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>document.body.classList.contains('play')&&playing&&foes.length===1);await page.locator('#world').waitFor({state:'visible'});
   await page.getByRole('button',{name:'Пауза',exact:true}).click();
   const cp2=await page.evaluate(()=>JSON.parse(localStorage.getItem('hc.world15.preview')).hero.adventure.encounter.realtime.checkpoint);
   assert.ok(cp2.hp<=cp.hp&&cp2.enemyHP<=cp.enemyHP);
@@ -99,7 +99,7 @@ async function run(browser,size){
   await page.waitForURL(/world\.html\?resume=1/);
   assert.ok(await page.evaluate(()=>current.hero.adventure.encounter.realtime.checkpoint));
   await page.getByRole('button',{name:'Продолжить экшен-бой',exact:true}).click();
-  await page.waitForURL(/index\.html\?encounter=/);await page.locator('body.play').waitFor();
+  await page.waitForURL(/index\.html\?encounter=/);await page.waitForFunction(()=>document.body.classList.contains('play')&&playing&&foes.length===1);await page.locator('#world').waitFor({state:'visible'});
   await page.screenshot({path:out+'/'+tag+'-canvas.png',fullPage:false});
   // Find a safe retreat through actual movement controls, never mutate hero coordinates.
   for(let i=0;i<8;i++){
