@@ -97,3 +97,8 @@ Version 16 migration. Legacy sword transferred to equipment slot, unarmed origin
 
 ## 0.30a edge verification
 7599 additional model assertions: weapon break, shield protection and wear, nonlethal spar defeat, double withdrawal, natural first staff through active work and real trade. Six of seven eligible natural starts acquired staff; one ended 14 days with zero gold and full health. Natural affordability remains open. Browser retreat scenario corrected to move to safe distance before fleeing.
+
+# 0.30b — Original real-time combat bridge
+Added optional transition from world encounter to original Canvas combat, with same hero health, weapon power, equipment condition and funded reward; checkpoints in same world save, original standalone saves isolated. One encounter enemy, existing movement/dodge/attack windup/AI and art pipeline; no duplicate legacy drops or healing. Return to world on win/loss/retreat; blocked mode switch and replay. 1016 model assertions, 9956 0.30a regressions repeated. 0.30a CI succeeded. Actual browser bridge validation pending; fixed stage geometry, legacy armor silhouette, reload resets timing, single-tab guard not transactional. P0 remains open.
+
+Browser suite extended with real Canvas transitions, checkpoints, pause/reload, return/resume and movement-based retreat on four viewports; run not verified yet.

@@ -23,7 +23,7 @@ function createAdventure(B,N){
  if(!g||!Array.isArray(g.items)||!g.equipped)fail("Неверная экипировка");const ids=new Set();
  for(const i of g.items){if(!Object.hasOwn(catalog,i.id)||ids.has(i.id)||!ok(i.condition)||i.condition>100)fail("Неверный предмет");ids.add(i.id);}
  for(const slot of ["weapon","armor","shield"]){const id=g.equipped[slot];if(id!==null&&(!ids.has(id)||catalog[id].slot!==slot))fail("Неверный слот экипировки");}
- const e=a.encounter;if(e!==null){if(!e||!["road","patrol","spar"].includes(e.kind)||e.settlement!==h.location||e.day!==w.day||!ok(e.hp)||e.hp<1||!ok(e.maxHP)||e.maxHP<24||e.maxHP>48||e.hp>e.maxHP||!ok(e.power)||e.power<5||e.power>10||!ok(e.distance)||e.distance<1||e.distance>4||!ok(e.turn)||h.shift||h.room||w.justice.custody)fail("Неверное сражение");}
+ const e=a.encounter;if(e!==null){if(!e||!["road","patrol","spar"].includes(e.kind)||e.settlement!==h.location||e.day!==w.day||!ok(e.hp)||e.hp<1||!ok(e.maxHP)||e.maxHP<24||e.maxHP>48||e.hp>e.maxHP||!ok(e.power)||e.power<5||e.power>10||!ok(e.distance)||e.distance<1||e.distance>4||!ok(e.turn)||h.shift||h.room||w.justice.custody||(Object.hasOwn(e,"realtime")&&!validRealtime(w,e)))fail("Неверное сражение");}
  return true;
  }
  function migrate(old){if(old.version===16){validate(old);return clone(old);}const w=B.decode(JSON.stringify(old));w.version=16;const h=w.hero,armed=h.inventory.includes("старый меч");h.inventory=h.inventory.filter(x=>x!=="старый меч");h.alive=true;h.gear={items:armed?[{id:"old_sword",condition:55}]:[],equipped:{weapon:armed?"old_sword":null,armor:null,shield:null}};h.adventure={status:"active",cause:null,endedDay:null,encounter:null,wins:0,losses:0,escaped:0,patrols:0,rewards:0,turns:0,log:[]};validate(w);return w;}
@@ -54,7 +54,7 @@ function createAdventure(B,N){
  if(result==="win"){a.wins++;h.skills.melee=(h.skills.melee||0)+1;if(e.kind==="patrol"){const s=local(w),q=Math.min(6,s.treasury);s.treasury-=q;h.gold+=q;a.patrols++;a.rewards+=q;s.unrest=Math.max(0,s.unrest-5);}addLog(a,"Победа");event(w,"Столкновение завершено победой");}
  else if(result==="flee"){a.escaped++;addLog(a,"Герой отступил");event(w,"Герой избежал боя");}
  else {a.losses++;addLog(a,"Поражение");if(e.kind==="spar"){h.vitals.health=1;event(w,"Учебный бой завершён поражением");}else finishRun(w,"combat");}}
- function fight(w,move){validate(w);const e=w.hero.adventure.encounter;if(!e||!["approach","attack","guard","withdraw","flee"].includes(move))fail("Нет такого боевого действия");if(move==="attack"&&e.distance!==1)fail("Враг вне досягаемости");if(move==="flee"&&e.distance<3)fail("Сначала отойдите");if(move==="approach"&&e.distance===1)fail("Противник уже рядом");if(move==="withdraw"&&w.hero.vitals.fatigue>=92)fail("Не хватает сил для рывка");
+ function fight(w,move){validate(w);const e=w.hero.adventure.encounter;if(!e||e.realtime||!["approach","attack","guard","withdraw","flee"].includes(move))fail("Нет такого боевого действия");if(move==="attack"&&e.distance!==1)fail("Враг вне досягаемости");if(move==="flee"&&e.distance<3)fail("Сначала отойдите");if(move==="approach"&&e.distance===1)fail("Противник уже рядом");if(move==="withdraw"&&w.hero.vitals.fatigue>=92)fail("Не хватает сил для рывка");
  const n=clone(w),h=n.hero,a=h.adventure,q=a.encounter,v=h.vitals;q.turn++;a.turns++;
  if(move==="flee"){v.fatigue=clamp(v.fatigue+4);resolve(n,"flee");validate(n);return n;}
  if(move==="approach")q.distance=Math.max(1,q.distance-1);
@@ -66,8 +66,19 @@ function createAdventure(B,N){
  else {const armor=equipped(n,"armor"),shield=equipped(n,"shield"),damage=Math.max(1,q.power-(armor?.defense||0)-(move==="guard"?3+(shield?.defense||0):0));v.health=Math.max(0,v.health-damage);if(armor)wear(n,"armor",3);if(move==="guard"&&shield)wear(n,"shield",4);addLog(a,"Получено урона: "+damage);if(v.health===0)resolve(n,"loss");}
  validate(n);return n;
  }
+
+ function validCheckpoint(c){return !!c&&["x","y","enemyX","enemyY"].every(k=>Number.isFinite(c[k]))&&c.x>=-300&&c.x<=600&&c.enemyX>=-300&&c.enemyX<=600&&c.y>=-300&&c.y<=500&&c.enemyY>=-300&&c.enemyY<=500&&["hp","enemyHP","swings","hits","dodges","received"].every(k=>ok(c[k]))&&c.hp<=100&&c.enemyHP<=48&&c.hits<=c.swings&&c.swings<=100000&&c.dodges<=100000&&c.received<=100000;}
+ function validRealtime(w,e){const r=e.realtime;if(!r||typeof r.id!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(r.id)||!Object.hasOwn(r,"checkpoint"))return false;const c=r.checkpoint;return c===null||(validCheckpoint(c)&&c.hp>0&&c.hp<=w.hero.vitals.health&&c.enemyHP>0&&c.enemyHP<=e.hp);}
+ function beginRealtime(w,id){validate(w);const e=w.hero.adventure.encounter;if(!e||e.realtime||typeof id!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(id))fail("Нет доступного сражения");const n=clone(w);n.hero.adventure.encounter.realtime={id,checkpoint:null};validate(n);return n;}
+ function checkpointRealtime(w,id,c,outcome=null){validate(w);const e=w.hero.adventure.encounter,r=e?.realtime;if(!r||r.id!==id||!validCheckpoint(c)||![null,"win","loss","flee"].includes(outcome))fail("Неверный боевой сеанс");const prev=r.checkpoint||{hp:w.hero.vitals.health,enemyHP:e.hp,swings:0,hits:0,dodges:0,received:0};
+ if(c.hp>prev.hp||c.enemyHP>prev.enemyHP||["swings","hits","dodges","received"].some(k=>c[k]<prev[k])||(c.enemyHP<prev.enemyHP&&c.hits===prev.hits)||(c.hp<prev.hp&&c.received===prev.received))fail("Несогласованное состояние боя");
+ if(outcome==="win"?(c.enemyHP!==0||c.hp===0):outcome==="loss"?c.hp!==0:outcome==="flee"?(c.hp===0||c.enemyHP===0||Math.hypot(c.x-c.enemyX,c.y-c.enemyY)<55):(c.hp===0||c.enemyHP===0))fail("Неверный исход боя");
+ const n=clone(w),h=n.hero,a=h.adventure;if(outcome===null){a.encounter.realtime.checkpoint=clone(c);validate(n);return n;}
+ h.vitals.health=c.hp;h.vitals.fatigue=clamp(h.vitals.fatigue+c.swings*3+c.dodges*5+c.received*2+(outcome==="flee"?4:0));wear(n,"weapon",c.swings*4);wear(n,"armor",c.received*3);wear(n,"shield",c.received*2);a.turns+=c.swings+c.dodges;resolve(n,outcome);validate(n);return n;
+ }
+
  function offers(w){return B.offers(w).map(j=>w.hero.adventure.status!=="active"||w.hero.adventure.encounter?{...j,reason:"Забег завершён или идёт бой"}:j);}
- const api={...B,version:16,catalog,generate,encode,decode,validate,equipped,equip,unequip,equipmentReason,commission,repair,advance,nextPhase,travel,patrolReason,patrol,fight,offers};
+ const api={...B,version:16,catalog,generate,encode,decode,validate,equipped,equip,unequip,equipmentReason,commission,repair,advance,nextPhase,travel,patrolReason,patrol,fight,beginRealtime,checkpointRealtime,offers};
  for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel","upgrade","operate","work","talk","gift","petition","study","joinBloc","leaveBloc","campaign","nominate","propose","read","research","permit","settle","rite","cast","eat","autoMeal","rest","borrow","repay","hire","fire","store","expand","collect","dispatch","request","contact","shadowTrade","hearing","surrender","enter","leave","use","startShift","perform","finishShift","cancelShift"])api[k]=(w,...args)=>baseAction(w,k,args);
  for(const k of ["recordStep","recordInteriorStep"])api[k]=(w,p)=>w.hero.alive&&!w.hero.adventure.encounter&&B[k](w,p);
  return Object.freeze(api);

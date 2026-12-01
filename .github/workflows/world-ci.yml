@@ -39,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: world30-browser
-          path: review/world30-browser
+          name: world30b-browser
+          path: review/world30b-browser
           if-no-files-found: warn

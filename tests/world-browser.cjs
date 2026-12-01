@@ -5,7 +5,7 @@ const {spawn}=require('node:child_process');
 const root=process.cwd();
 const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{cwd:root,stdio:'ignore'});
 const base='http://127.0.0.1:8765';
-const out='review/world30-browser';
+const out='review/world30b-browser';
 const sizes=[{width:1440,height:900},{width:360,height:800},{width:390,height:844},{width:430,height:932}];
 const results=[];
 async function waitServer(){for(let i=0;i<80;i++){try{if((await fetch(base+'/world.html')).ok)return;}catch{}await new Promise(r=>setTimeout(r,150));}throw Error('Local server unavailable');}
@@ -74,7 +74,52 @@ async function run(browser,size){
   assert.equal(await page.evaluate(()=>current.hero.adventure.encounter),null);
   assert.equal(await page.evaluate(()=>current.hero.adventure.escaped),1);
   assert.deepEqual(errors,[],'no errors after combat');
-  report.combat='passed';report.status='passed';
+  report.combat='passed';
+  // Start a second actual encounter and enter the original Canvas scene.
+  await page.locator('#seed').fill(seed);await page.locator('#generate').click();
+  await page.getByRole('button',{name:'К ратуше / старосте',exact:true}).click();
+  await page.waitForFunction(()=>HCAdventure.patrolReason(current,"spar")==="",{},{timeout:20000});
+  await page.getByRole('button',{name:'Учебный поединок',exact:true}).click();
+  const preBridge=await page.evaluate(()=>({gold:current.hero.gold,health:current.hero.vitals.health,legacy:localStorage.getItem('hc.saves')}));
+  await page.getByRole('button',{name:'Сражаться в реальном времени',exact:true}).click();
+  await page.waitForURL(/index\.html\?encounter=/);
+  await page.locator('body.play').waitFor();
+  assert.equal(await page.evaluate(()=>foes.length),1);
+  assert.equal(await page.evaluate(()=>hero.gold),preBridge.gold);
+  assert.ok(await page.evaluate(()=>hero.hp<=JSON.parse(localStorage.getItem('hc.world15.preview')).hero.vitals.health));
+  await page.getByRole('button',{name:'Пауза',exact:true}).click();
+  const cp=await page.evaluate(()=>JSON.parse(localStorage.getItem('hc.world15.preview')).hero.adventure.encounter.realtime.checkpoint);
+  assert.ok(cp&&cp.hp>0);
+  await page.reload({waitUntil:'load'});await page.locator('body.play').waitFor();
+  await page.getByRole('button',{name:'Пауза',exact:true}).click();
+  const cp2=await page.evaluate(()=>JSON.parse(localStorage.getItem('hc.world15.preview')).hero.adventure.encounter.realtime.checkpoint);
+  assert.ok(cp2.hp<=cp.hp&&cp2.enemyHP<=cp.enemyHP);
+  // Return to the chronicle without completing the encounter; resume it from the real UI.
+  await page.getByRole('button',{name:'Вернуться к хронике без завершения',exact:true}).click();
+  await page.waitForURL(/world\.html\?resume=1/);
+  assert.ok(await page.evaluate(()=>current.hero.adventure.encounter.realtime.checkpoint));
+  await page.getByRole('button',{name:'Продолжить экшен-бой',exact:true}).click();
+  await page.waitForURL(/index\.html\?encounter=/);await page.locator('body.play').waitFor();
+  await page.screenshot({path:out+'/'+tag+'-canvas.png',fullPage:false});
+  // Find a safe retreat through actual movement controls, never mutate hero coordinates.
+  for(let i=0;i<8;i++){
+    const distance=await page.evaluate(()=>Math.hypot(hero.x-foes[0].x,hero.y-foes[0].y));if(distance>=75)break;
+    const direction=await page.evaluate(()=>{const dirs=[['ArrowLeft',-1,0],['ArrowRight',1,0],['ArrowUp',0,-1],['ArrowDown',0,1]];return dirs.map(([key,dx,dy])=>{let x=hero.x,y=hero.y;for(let i=0;i<35;i++){if(blocked(x+dx,y+dy))break;x+=dx;y+=dy;}return {key,score:Math.hypot(x-foes[0].x,y-foes[0].y)};}).sort((a,b)=>b.score-a.score)[0].key;});
+    await page.keyboard.down(direction);await page.waitForTimeout(650);await page.keyboard.up(direction);
+  }
+  await page.getByRole('button',{name:'Пауза',exact:true}).click();
+  const canFlee=await page.evaluate(()=>Math.hypot(hero.x-foes[0].x,hero.y-foes[0].y)>=55);
+  assert.ok(canFlee,'safe canvas retreat');
+  await page.getByRole('button',{name:'Отступить (дистанция 55)',exact:true}).click();
+  await page.getByRole('button',{name:'Вернуться в мир',exact:true}).click();
+  await page.waitForURL(/world\.html\?resume=1/);
+  assert.equal(await page.evaluate(()=>current.hero.adventure.encounter),null);
+  assert.equal(await page.evaluate(()=>current.hero.adventure.escaped),1);
+  assert.equal(await page.evaluate(()=>current.hero.gold),preBridge.gold);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('hc.saves')),preBridge.legacy);
+  assert.deepEqual(errors,[],'no errors after canvas bridge');
+  await page.screenshot({path:out+'/'+tag+'-returned.png',fullPage:false});
+  report.canvasBridge='passed';report.status='passed';
  }catch(e){report.error=e.stack||String(e);await page.screenshot({path:out+'/'+tag+'-failure.png',fullPage:false}).catch(()=>{});}
  finally{results.push(report);await context.close();}
 }

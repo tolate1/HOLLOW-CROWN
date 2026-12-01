@@ -13,7 +13,10 @@
   "runtime": "JavaScript model, no browser",
   "sourceCandidate": "f9819085bc7253077c5425c1de031be765076424",
   "browserCI": {
-    "status": "configured_not_verified"
+    "status": "passed",
+    "run": 46628490484,
+    "conclusion": "success",
+    "note": "Actual latest 0.30a model and browser jobs passed; no visual audit."
   },
   "limitations": [
     "Original real-time combat remains separate; tactical encounters use shared world model",
