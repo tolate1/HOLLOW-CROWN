@@ -40,6 +40,7 @@ function heroMaterial51(){return gear46()?.body==='mail'?'metal':gear46()?.body=
 function materialEvent51(e,mat){
  if(beginning40()){e.material51=mat;sound(cue51[mat])}return e
 }
+feel09.step51=.24;
 const colors51={cloth:['#8e8067','#b2a183','#605747'],leather:['#9e7c56','#c3a378','#624934'],metal:['#a6aa98','#e7d8ab','#7b8b83'],grass:['#687c48','#9ba16c','#414f38'],dirt:['#98805d','#c2ad83','#756447'],stone:['#898a7f','#c3c0aa','#666b62'],wood:['#8e7555','#bba17b','#66513a']};
 impact09=function(ctx,e){
  const mat=e.material51,pal=colors51[mat];

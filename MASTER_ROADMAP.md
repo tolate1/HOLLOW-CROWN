@@ -88,3 +88,6 @@ Three local hostile roles use directional articulated renderer: hooded scout, br
 
 # 0.51 — Material resonance / first combat audio & feedback pass
 Distinct deterministic synthesized cloth/leather/metal hits and grass/dirt/stone/wood steps; seven original sample types, bounded six-voice new sound mix, mute respected. Actual-distance footstep cadence 12 units, no stationary/dodge/teleport steps; new per-material effects and reduced motion. Surface classification approximates visible terrain boundaries. Damage/timings unchanged. 19/19 isolated checks passed; WAV export and browser screenshot fixtures in review51; subjective sound and raster quality not verified. 0.50 CI still running at initial check. No full ambience or audio mix acceptance; no merge or AAA approval.
+
+## 0.51 QA follow-up
+Registered step51 in existing scene effect dispatch (feel09) so exterior settlement footsteps render, not only road/interior overlay. Syntax check passed; real raster test pending.
