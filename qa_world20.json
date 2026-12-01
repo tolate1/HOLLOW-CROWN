@@ -1,0 +1,43 @@
+{
+  "assertions": 1144,
+  "seeds": 10,
+  "simulatedDays": 1200,
+  "elections": 872,
+  "publicPolicies": 280,
+  "positionedResidents": 3428,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regressions": [
+    {
+      "assertions": 398,
+      "seeds": 12,
+      "simulatedDays": 1440,
+      "initialResidents": 4169,
+      "births": 92,
+      "deaths": 0,
+      "strikersAtEnd": 1144,
+      "status": "passed",
+      "runtime": "JavaScript model, no browser"
+    },
+    {
+      "assertions": 801,
+      "jobs": [
+        "wood",
+        "mason",
+        "healer",
+        "priest",
+        "scribe",
+        "merchant"
+      ],
+      "status": "passed"
+    }
+  ],
+  "limitations": [
+    "No browser, visual or device execution",
+    "Named representative citizens only; positions are daily snapshots not animated autonomous walking",
+    "Council advisor, not replacement of mayor or monarch",
+    "Universal adult representative vote is a fictional local rule, not historical claim",
+    "Campaign election win tested with prepared skills, trust and influence",
+    "No full old suites rerun in this iteration, only population and careers"
+  ]
+}
