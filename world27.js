@@ -87,7 +87,7 @@ function mountInterior(host,w,api,N,act){
  function manual(dx,dy){path=[];step(N.move(d,w.hero.room,dx,dy));}
  function tick(){if(!host.isConnected||!path.length){running=false;return;}step(path.shift());requestAnimationFrame(tick);}
  function go(pos){const r=N.route(d,w.hero.room,pos);if(r){path=r;if(!running){running=true;requestAnimationFrame(tick);}}}
- for(const g of map.querySelectorAll("[data-station]")){const s=d.stations.find(s=>s.id===g.getAttribute("data-station"));g.style.cursor="pointer";g.onclick=()=>go(s.approach);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();go(s.approach);}};}
+ host.hcGo=go;for(const g of map.querySelectorAll("[data-station]")){const s=d.stations.find(s=>s.id===g.getAttribute("data-station"));g.style.cursor="pointer";g.onclick=()=>go(s.approach);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();go(s.approach);}};}
  const dirs={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]};map.addEventListener("keydown",e=>{if(dirs[e.key]){e.preventDefault();manual(...dirs[e.key]);}});
  for(const [label,dx,dy] of [["←",-2,0],["↑",0,-2],["↓",0,2],["→",2,0]])btn(label,()=>manual(dx,dy));btn("К выходу",()=>go(d.exit));host.append(status,controls,menu);refresh();
 }

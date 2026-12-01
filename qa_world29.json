@@ -1,0 +1,35 @@
+{
+  "assertions": 24737,
+  "seeds": 8,
+  "routeSteps": 24022,
+  "completed": 64,
+  "excellent": 8,
+  "cancelled": 16,
+  "types": [
+    "cleaner",
+    "haul",
+    "guard",
+    "farm",
+    "wood",
+    "mason",
+    "smith",
+    "bake"
+  ],
+  "natural": 8,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regression": {
+    "assertions": 16101,
+    "status": "passed"
+  },
+  "verification": "Model and preceding regression executed before first publication attempt; publication retried after tool limit; final source verification pending",
+  "limitations": [
+    "No browser, visual, motion, device or actual storage validation",
+    "Active tasks are contextual checkpoints with two effort choices, not distinct physics minigames",
+    "Tools are employer-issued per shift and condition is abstract; no durable personal tools",
+    "Quality bonus is a single municipal coin; production uses existing outputs",
+    "Eight job families only; other shifts and private enterprise remain menu-based",
+    "Task location markers are schematic; some UI actions may need browser polish",
+    "No combat integration"
+  ]
+}
