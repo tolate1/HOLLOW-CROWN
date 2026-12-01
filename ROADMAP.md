@@ -76,3 +76,6 @@ Version 11 migration. Abstract local underground trading with limited funds and 
 
 # 0.26 — First P0 scene integration slice
 Version 12 migration. Persistent district coordinates, validated adjacent movement, spawn reset on travel/custody, scene roundtrip. Menu entry renamed Life in the Kingdom; five preview tabs and global day control reduce page length. 2640 assertions, 2144 route steps, 24 unmodified starts over 14 days each; 336 paid shifts / 0 days without shift; minimum health 100. No browser, legacy combat, actual storage or visual checks. P0 remains open: full time model, interiors, active gameplay, NPC walking and unified combat. See MASTER_ROADMAP.md.
+
+# 0.27 — Enterable interiors and contextual workplaces (experimental)
+Version 13 migration. Enter completed public or owned buildings from nearby entrance, leave only at exit, separate persistent room coordinates, collision-aware room movement, twenty room definitions, level-dependent extra furniture, contextual station actions with proximity checks, SVG renderer and keyboard/click controls. 34314 assertions, 120 public room visits, 31928 route steps, 8 unmodified cleaner shifts; 0.26 regression repeated. No browser/visual/device/combat validation. Shared room geometry and compatibility menus remain; private room scenarios pending. P0 not passed.
