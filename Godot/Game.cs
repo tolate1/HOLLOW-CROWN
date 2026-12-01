@@ -17,7 +17,11 @@ public partial class Game : Control
     LineEdit seed;
     string mode="map";
     double accumulated;
-    bool attack, dodge, qa;
+    bool attack, dodge, qa, attackHeld, dodgeHeld;
+    AudioStreamPlayer combatAudio;
+    readonly Dictionary<int,AudioStream> cues=new();
+    int cueCount;
+    double checkpointClock;
     string qaDir;
     readonly Queue<Vector2> route=new();
     double walkClock;
@@ -27,6 +31,8 @@ public partial class Game : Control
             var text=Godot.FileAccess.GetFileAsString("res://Content/WorldKernel.txt");
             session=new ChronicleSession(text);
             CreateUi();
+            combatAudio=new AudioStreamPlayer{VolumeDb=-9,MaxPolyphony=4};AddChild(combatAudio);
+            foreach(int id in new[]{90,125,126,127,190,310,390,540,660}){var sound=GD.Load<AudioStream>("res://Content/LegacyArt/cue"+id+".wav");if(sound!=null)cues[id]=sound;}
             qaDir=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--hc-qa="))?.Substring(8);
             qa=qaDir!=null;
             NewWorld("godot-chronicle-01");
@@ -45,7 +51,7 @@ public partial class Game : Control
         var nav=new HBoxContainer();left.AddChild(nav);ButtonOn(nav,"Карта мира",()=>SetMode("map"));ButtonOn(nav,"Поселение",()=>SetMode("district"));
         section=new Label{SizeFlagsHorizontal=SizeFlags.ExpandFill};nav.AddChild(section);
         canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};left.AddChild(canvas);
-        canvas.TargetClicked=pt=>{if(mode=="district"&&battle==null&&route.Count==0)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));};
+        canvas.TargetClicked=pt=>{try{if(mode=="district"&&battle==null&&route.Count==0)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
         var panel=new VBoxContainer{CustomMinimumSize=new Vector2(330,0)};row.AddChild(panel);
         info=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};panel.AddChild(info);
         groups=new OptionButton();panel.AddChild(groups);groups.ItemSelected+=_=>RefreshActions();
@@ -129,7 +135,7 @@ public partial class Game : Control
         var old=(string)world["hero"]["location"];var r=Call(method,args);if(r["world"] is JObject w)world=w;
         if(method=="battleStart")
         {
-            battle=(JObject)r["result"];mode="battle";RefreshCanvas();RefreshActions();return;
+            battle=(JObject)r["result"];mode="battle";accumulated=checkpointClock=0;attack=dodge=attackHeld=dodgeHeld=false;canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
         }
         if(method=="walk"||method=="enter"||method=="leave")mode="district";
         if(old!=(string)world["hero"]["location"])mode="map";
@@ -140,10 +146,23 @@ public partial class Game : Control
         }
         message.Text="Действие выполнено";
     }
+    void PlayCue(int id)
+    {
+        if(cues.TryGetValue(id,out var stream)){combatAudio.Stream=stream;combatAudio.Play();cueCount++;}
+    }
     void BattleCommand(string method,JArray args=null)
     {
-        var r=Call(method,args);if(r["world"] is JObject w)world=w;
-        battle=(JObject)r["result"];canvas.Battle=battle;canvas.QueueRedraw();
+        var before=battle;var r=Call(method,args);if(r["world"] is JObject w)world=w;
+        battle=(JObject)r["result"];canvas.Battle=battle;
+        if(before!=null){
+            canvas.HeroMoving=MapCanvas.P(before["hero"]).DistanceTo(MapCanvas.P(battle["hero"]))>.01f;
+            canvas.EnemyMoving=MapCanvas.P(before["enemy"]).DistanceTo(MapCanvas.P(battle["enemy"]))>.01f;
+            if((int)battle["hero"]["hp"]<(int)before["hero"]["hp"])PlayCue(90);
+            if((int)battle["enemy"]["hp"]<(int)before["enemy"]["hp"])PlayCue(125);
+            if((float)battle["attackWind"]>(float)before["attackWind"])PlayCue(190);
+            if((float)battle["dodgeTime"]>(float)before["dodgeTime"])PlayCue(310);
+        }
+        canvas.QueueRedraw();
         if((bool?)r["finished"]==true||(bool?)r["paused"]==true){battle=null;mode="district";Refresh();}
     }
     public override void _Process(double delta)
@@ -152,7 +171,8 @@ public partial class Game : Control
         try{
             if(route.Count>0){walkClock+=delta;if(walkClock>=.035){walkClock=0;canvas.VisualHero=route.Dequeue();if(route.Count==0)canvas.VisualHero=null;canvas.QueueRedraw();}return;}
             if(battle==null)return;
-            attack|=Input.IsPhysicalKeyPressed(Key.Space);dodge|=Input.IsPhysicalKeyPressed(Key.Shift);
+            bool pressed=Input.IsPhysicalKeyPressed(Key.Space),evade=Input.IsPhysicalKeyPressed(Key.Shift);
+            attack|=pressed&&!attackHeld;dodge|=evade&&!dodgeHeld;attackHeld=pressed;dodgeHeld=evade;
             int dx=(Input.IsPhysicalKeyPressed(Key.D)||Input.IsPhysicalKeyPressed(Key.Right)?1:0)-(Input.IsPhysicalKeyPressed(Key.A)||Input.IsPhysicalKeyPressed(Key.Left)?1:0);
             int dy=(Input.IsPhysicalKeyPressed(Key.S)||Input.IsPhysicalKeyPressed(Key.Down)?1:0)-(Input.IsPhysicalKeyPressed(Key.W)||Input.IsPhysicalKeyPressed(Key.Up)?1:0);
             accumulated=Math.Min(.1,accumulated+delta);
@@ -194,8 +214,10 @@ public partial class Game : Control
                 if(ticks==18&&battle!=null)await Capture("05-combat-motion");
             }
             if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
+            if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
+            if((int)world["version"]!=18||world["governance"]==null)throw new Exception("v18 career state lost in battle");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

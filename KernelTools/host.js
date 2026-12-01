@@ -8,7 +8,7 @@ function hcCommand(method,json){
   const E=method==="generateOffice"||hcState?.version===18?HCOffice:HCMilitary;
   let result;
   if(hcBattle&&!(["battleTick","battleCheckpoint","battleRetreat","battleStatus","snapshot","catalog"].includes(method)))throw Error("Сначала завершите или приостановите боевой сеанс");
-  if(method==="catalog")return JSON.stringify({ok:true,result:{commands:HC_COMMANDS,queries:HC_QUERIES}});
+  if(method==="catalog")return JSON.stringify({ok:true,result:{commands:hcState?.version===18?[...HC_COMMANDS,"appoint","resignOffice","decree","administration"]:HC_COMMANDS,queries:hcState?.version===18?[...HC_QUERIES,"officeReason"]:HC_QUERIES}});
   if(method==="generate"||method==="generateOffice"||method==="import"){
    const api=method==="generateOffice"||method==="import"&&JSON.parse(args[0]).version===18?HCOffice:HCMilitary;
    const n=method==="import"?api.decode(args[0]):api.generate(args[0]);api.validate(n);hcState=n;

@@ -7,9 +7,32 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: godot-native
+  group: godot-native-v2
   cancel-in-progress: true
 jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: hc-kernel-nuget-${{ hashFiles('KernelTests/*.csproj') }}
+      - name: Test rules and original combat for both save schemas
+        run: |
+          node test_world33.js
+          node KernelTools/bundle.cjs
+          node KernelTests/office-smoke.cjs
+          node KernelTests/battle-smoke.cjs
+          node KernelTests/export.cjs
+          dotnet run --project KernelTests/CompatibilityTests.csproj -c Release
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -21,55 +44,112 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Simulation and original combat regressions
-        run: |
-          node test_world33.js
-          node KernelTools/bundle.cjs
-          node KernelTests/office-smoke.cjs
-          node KernelTests/battle-smoke.cjs
-          node KernelTests/export.cjs
-          dotnet run --project KernelTests/CompatibilityTests.csproj -c Release
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: hc-godot-nuget-${{ hashFiles('Godot/*.csproj') }}
+      - name: Compile C# before asset generation
+        run: dotnet build Godot/HollowCrown.csproj -c Debug
+      - uses: actions/cache@v4
+        id: engine
+        with:
+          path: /tmp/hc-godot
+          key: hc-godot-4.5.1-mono-linux-b61697dd
       - name: Install pinned Godot .NET (no license activation)
         run: |
-          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_mono_linux_x86_64.zip -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          exe=$(find /tmp/godot -type f -name 'Godot_v4.5.1-stable_mono_linux.x86_64' -print -quit)
+          if [ ! -d /tmp/hc-godot ]; then
+            curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_mono_linux_x86_64.zip -o /tmp/godot.zip
+            echo "b61697dd6921da76e3d2358ab592263dfaae398d0ac1229e82eab7e4a7c36cbf  /tmp/godot.zip" | sha256sum -c
+            unzip -q /tmp/godot.zip -d /tmp/hc-godot
+          fi
+          exe=$(find /tmp/hc-godot -type f -name 'Godot_v4.5.1-stable_mono_linux.x86_64' -print -quit)
           test -x "$exe"
           echo "GODOT=$exe" >> "$GITHUB_ENV"
           "$exe" --version
+      - uses: actions/cache@v4
+        id: art
+        with:
+          path: Godot/Content/LegacyArt
+          key: hc-original-art-${{ hashFiles('index.html','battleBridge30.js','architecture13.js','ensembles14.js','density.js','landmarks.js','living.js','KernelTools/export-art.cjs') }}
       - name: Render original game assets
+        if: steps.art.outputs.cache-hit != 'true'
         run: |
           npm install --prefix .art-tools --no-save playwright@1.51.1
           npx --prefix .art-tools playwright install --with-deps chromium
           node KernelTools/export-art.cjs
-      - name: Compile C# and import Godot resources
+      - name: Bundle simulation and import resources
         run: |
-          dotnet build Godot/HollowCrown.csproj -c Debug
+          node KernelTools/bundle.cjs
           "$GODOT" --headless --path Godot --editor --import --quit
-      - name: Run actual Godot with virtual display and software OpenGL
+      - name: Run actual Godot at three desktop sizes
         run: |
+          set -o pipefail
           sudo apt-get update
           sudo apt-get install -y xvfb libgl1-mesa-dri
-          mkdir -p "$PWD/godot-qa"
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s '-screen 0 1600x1000x24' "$GODOT" --path Godot --resolution 1280x800 -- --hc-qa="$PWD/godot-qa" 2>&1 | tee godot-qa/player.log
-          python3 -c 'import json,glob; r=json.load(open("godot-qa/runtime-report.json")); assert r["status"]=="passed" and len(glob.glob("godot-qa/*.png"))>=5,r'
+          for size in 1280x800 1440x900 1920x1080; do
+            out="$PWD/godot-qa/$size"; mkdir -p "$out"
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" "$GODOT" --path Godot --resolution "$size" -- --hc-qa="$out" 2>&1 | tee "$out/player.log"
+            python3 -c 'import json,glob,sys; p=sys.argv[1];r=json.load(open(p+"/runtime-report.json"));assert r["status"]=="passed" and r["audioAssets"]==9 and r["audioEvents"]>0 and len(glob.glob(p+"/*.png"))>=5,r' "$out"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Godot-native-QA
           path: godot-qa
           if-no-files-found: warn
-      - name: Download .NET export templates
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Godot-generated-content
+          path: Godot/Content/
+  windows:
+    needs: [simulation,native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Godot-generated-content
+          path: Godot/Content
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/hc-godot
+          key: hc-godot-4.5.1-mono-linux-b61697dd
+      - name: Load editor
+        run: |
+          if [ ! -d /tmp/hc-godot ]; then
+            curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_mono_linux_x86_64.zip -o /tmp/godot.zip
+            echo "b61697dd6921da76e3d2358ab592263dfaae398d0ac1229e82eab7e4a7c36cbf  /tmp/godot.zip" | sha256sum -c
+            unzip -q /tmp/godot.zip -d /tmp/hc-godot
+          fi
+          exe=$(find /tmp/hc-godot -type f -name 'Godot_v4.5.1-stable_mono_linux.x86_64' -print -quit)
+          test -x "$exe"
+          echo "GODOT=$exe" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: templates
+        with:
+          path: ~/.local/share/godot/export_templates/4.5.1.stable.mono
+          key: hc-godot-4.5.1-windows-templates-c4256330
+      - name: Download verified export templates
+        if: steps.templates.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_mono_export_templates.tpz -o /tmp/templates.tpz
+          echo "c425633061bb49f4390bdcece2b9ce68b3b0be3c71095b40644d8f6f17b1146e  /tmp/templates.tpz" | sha256sum -c
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
           mkdir -p "$HOME/.local/share/godot/export_templates"
           mv /tmp/godot-templates/templates "$HOME/.local/share/godot/export_templates/4.5.1.stable.mono"
       - name: Export Windows player
         run: |
+          dotnet build Godot/HollowCrown.csproj -c Debug
+          "$GODOT" --headless --path Godot --editor --import --quit
           mkdir -p "$PWD/build-native/windows"
           "$GODOT" --headless --path Godot --export-release "Windows Desktop" "$PWD/build-native/windows/HollowCrown.exe"
           test -s build-native/windows/HollowCrown.exe
+          test -s build-native/windows/HollowCrown.pck
       - uses: actions/upload-artifact@v4
         with:
           name: HollowCrown-Godot-Windows

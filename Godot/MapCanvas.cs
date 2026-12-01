@@ -9,6 +9,7 @@ public partial class MapCanvas : Control
     public JArray Residents;
     public string Mode="map";
     public Vector2? VisualHero;
+    public bool HeroMoving,EnemyMoving;
     public Action<Vector2> TargetClicked;
     Vector2 offset;
     float zoom=1;
@@ -97,11 +98,11 @@ public partial class MapCanvas : Control
         zoom=Math.Max(1f,Math.Min(Size.X/240,Size.Y/180));offset=Size/2-P(hero)*zoom;
         if(stages.TryGetValue((int)Battle["stage"],out var stage)&&stage!=null)DrawTextureRect(stage,Rect(-300,-300,900,800),false);
         var kind=Array.IndexOf(new[]{0,1,3,5,6,7},(int)hero["weapon"]);if(kind<0)kind=4;
-        int phase=(float)Battle["dodgeTime"]>0?7:(float)Battle["attackWind"]>0?5:(float)Battle["cool"]>.25f?6:1+(int)(Time.GetTicksMsec()/100%4);
+        int phase=(float)Battle["dodgeTime"]>0?7:(float)Battle["attackWind"]>0?5:(float)Battle["cool"]>.25f?6:HeroMoving?1+(int)(Time.GetTicksMsec()/100%4):0;
         int foe=(string)enemy["type"]=="scout"?7:(string)enemy["type"]=="knight"?8:6;
         var angle=(P(hero)-P(enemy)).Angle();
         Action h=()=>Actor(At(P(hero)),kind,Dir((float)Battle["facing"]),phase,64*zoom);
-        Action e=()=>{if((int)enemy["hp"]>0)Actor(At(P(enemy)),foe,Dir(angle),(float)enemy["wind"]>0?5:1+(int)(Time.GetTicksMsec()/100%4),64*zoom);};
+        Action e=()=>{if((int)enemy["hp"]>0)Actor(At(P(enemy)),foe,Dir(angle),(float)enemy["wind"]>0?5:EnemyMoving?1+(int)(Time.GetTicksMsec()/100%4):0,64*zoom);};
         if(P(hero).Y>P(enemy).Y){e();h();}else{h();e();}
         TextAt(new Vector2(12,24),"HP "+hero["hp"]+"   |   "+enemy["hp"]+" / "+enemy["max"],18);
     }
