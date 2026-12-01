@@ -1,0 +1,27 @@
+{
+  "assertions": 153,
+  "seeds": 8,
+  "simulatedDays": 480,
+  "tariffs": 252,
+  "requests": 8,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regression": {
+    "assertions": 242,
+    "seeds": 8,
+    "simulatedDays": 480,
+    "deliveries": 5700,
+    "spoiledBread": 31,
+    "heroRoutes": 8,
+    "production": 21,
+    "status": "passed",
+    "runtime": "JavaScript model, no browser"
+  },
+  "limitations": [
+    "No browser, visual or device validation",
+    "Diplomatic relations are bilateral numeric rules, no ambassadors or war",
+    "Embargo affects new shipments, already-dispatched shipments finish; hero travel remains possible",
+    "Trade request requires capital council role, fixture used to exercise it",
+    "Only logistics suite rerun in this commit"
+  ]
+}
