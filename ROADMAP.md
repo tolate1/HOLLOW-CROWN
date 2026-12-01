@@ -264,3 +264,6 @@ NPCs with local quests or reconciliation now open a contextual conversation show
 
 # 0.66 — Conversation feedback and browser evidence
 Scoped reconciliation to current interlocutor; successful quest and restitution transactions now show persistent-in-panel feedback until conversation ends. Four browser viewport scenarios with actual button clicks, donation, reload and twelve screenshots added. Tests pending; no visual acceptance.
+
+# 0.66.1 — Regression harness repair
+CI run 46584690768: review66 37/37, runtime and media passed; restitution61, reconciliation63 and donation64 isolated harnesses failed because dialogueNpc65 was missing. Restore test context and assert notification on successful transaction; no assertions removed. Full rerun pending.
