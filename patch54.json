@@ -1,0 +1,18 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.53",
+    "HOLLOW CROWN · DEVELOPMENT 0.54"
+  ],
+  [
+    "if(w.weather53!==undefined&&!validWeather53(w.weather53))return false;",
+    "if(w.weather53!==undefined&&!validWeather53(w.weather53))return false;\n  if(w.town54!==undefined&&!validTown54(w.town54))return false;"
+  ],
+  [
+    "if(role==='marshal50')Object.assign(p,{mid:'#96815b',light:'#c3aa76',shadow:'#51483d',edge:'#e0c899'});",
+    "if(role==='marshal50')Object.assign(p,{mid:'#96815b',light:'#c3aa76',shadow:'#51483d',edge:'#e0c899'});\n if(role==='smith54')Object.assign(p,{mid:'#54463b',light:'#967659',shadow:'#3e352c'});\n if(role==='baker54')Object.assign(p,{mid:'#807150',light:'#c0a986',shadow:'#5e5140'});\n if(role==='scribe54')Object.assign(p,{mid:'#53636a',light:'#8c9a9d',shadow:'#38474c'});\n if(role==='porter54')Object.assign(p,{mid:'#725744',light:'#b08b65',shadow:'#4d3e32'});"
+  ],
+  [
+    "(shop46?'<p>Товары кладовщика</p>':'')",
+    "(shop46?'<p>'+(hero.stage===2?'Товары кузнеца':'Товары кладовщика')+'</p>':'')"
+  ]
+]
