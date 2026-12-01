@@ -1,0 +1,28 @@
+{
+  "assertions": 414,
+  "seeds": 8,
+  "simulatedDays": 480,
+  "casts": 16,
+  "permits": 8,
+  "cases": 8,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regression": {
+    "assertions": 1144,
+    "seeds": 10,
+    "simulatedDays": 1200,
+    "elections": 872,
+    "publicPolicies": 280,
+    "positionedResidents": 3428,
+    "status": "passed",
+    "runtime": "JavaScript model, no browser"
+  },
+  "limitations": [
+    "No browser, screenshots or device tests",
+    "Court and academy are district schematic institutions, no interiors",
+    "Warrant is global compatibility status; fines modeled, no imprisonment or witnesses",
+    "Magic is shift-based, not combat spells",
+    "Career test uses prepared money/location and licensed law fixture",
+    "Only purification tested end-to-end; heal and ward need dedicated tests"
+  ]
+}
