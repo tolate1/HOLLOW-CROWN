@@ -1,0 +1,9 @@
+# Unity migration roadmap (U0.x)
+Baseline: main 60c9f890f2e4d291272aba3259d19032f025dd05, browser 0.32. Branch unity-migration; never force push. Existing source and tests remain intact.
+1. U0.1: native deterministic generation, lossless v17 snapshot import, ledger, district layout/navigation and trade, native preview scene; parity CI, actual editor import/build gate.
+2. U0.2: port daily simulation, resource production/consumption, currency, contracts, logistics, property, enterprises. Golden snapshots after 1/7/30 days; exact ledger conservation and migration.
+3. U0.3: port individuals, families, professions, politics, diplomacy, justice, religion/magic, survival and military. All legacy actions covered; preserve unknown save data until schema migration is explicit.
+4. U0.4: native Unity 2D/URP art, tilemaps, lighting, interiors, NPC motion and active work; compare screenshots with original and reference.
+5. U0.5: combat, inventory, death, equipment, save/load; player builds and real input/audio/performance tests. Cross-check all outcomes with legacy behavior.
+6. U0.6: full natural playthrough, 3 mobile sizes + desktop, device/audio and strict visual benchmark. Only replace main after acceptance; continue roadmap 0.33 onward on native platform when relevant systems are verified.
+No AAA grade before actual captures. Minimum 8/10 per component, target 9–10. New Unity features require reproducible tests, no hidden loss of existing mechanics.

@@ -1,0 +1,6 @@
+{
+  "name": "HollowCrown.Core",
+  "rootNamespace": "HollowCrown.Core",
+  "autoReferenced": true,
+  "noEngineReferences": true
+}
