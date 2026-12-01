@@ -7,3 +7,8 @@ Baseline: main 60c9f890f2e4d291272aba3259d19032f025dd05, browser 0.32. Branch un
 5. U0.5: combat, inventory, death, equipment, save/load; player builds and real input/audio/performance tests. Cross-check all outcomes with legacy behavior.
 6. U0.6: full natural playthrough, 3 mobile sizes + desktop, device/audio and strict visual benchmark. Only replace main after acceptance; continue roadmap 0.33 onward on native platform when relevant systems are verified.
 No AAA grade before actual captures. Minimum 8/10 per component, target 9–10. New Unity features require reproducible tests, no hidden loss of existing mechanics.
+
+## U0.1 evidence
+- Native C# parity CI run 46634745845: 432 passed, 71 seed generators, 8 lossless v17 snapshots, 74 trade cases, 8 layouts and routes.
+- Added native Unity scene with reference demo, SpriteRenderer map/district, step navigation, trade, distinct file export/import, seeded geography preview. PlayMode smoke test configured; Unity runtime NOT verified.
+- URP 17.3.0 dependency only; no configured render asset or lighting. Next: U0.2 daily economy port with explicit version/feature gates, then full v17 parity. Do not equate imported data with migrated gameplay.
