@@ -40,4 +40,4 @@ for(const seed of ['balance-01','balance-02','balance-03','balance-04']){
  }
  eq([...visited].sort(),Object.keys(e.jobs).sort(),'all job types');
 }
-console.log(JSON.stringify({status:'passed',assertions:n,scope:'legacy economy inventory; no runtime configuration migration'}));
+console.log(JSON.stringify({status:'passed',assertions:n,scope:'economy resource query parity'}));

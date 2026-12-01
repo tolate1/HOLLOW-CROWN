@@ -265,6 +265,61 @@
         "unarmed": 19
       },
       "shieldDefenseCap": 1
+    },
+    "encounters": {
+      "baseHp": 24,
+      "hpBonusMax": 24,
+      "hpUnrestDivisor": 4,
+      "basePower": 5,
+      "powerBonusMax": 5,
+      "powerUnrestDivisor": 20,
+      "roadChanceBase": 12,
+      "roadChanceMax": 35,
+      "roadUnrestDivisor": 4,
+      "patrolUnrestMin": 15,
+      "patrolReward": 6,
+      "patrolUnrestReduction": 5,
+      "patrolFatigueMax": 60,
+      "patrolHealthMinExclusive": 20
+    },
+    "tactical": {
+      "guardFatigue": 2,
+      "attackFatigue": 5,
+      "withdrawFatigue": 7,
+      "approachFatigue": 3,
+      "fleeFatigue": 4,
+      "guardDefense": 3,
+      "withdrawBlockedAt": 92
+    },
+    "craft": {
+      "repairFee": 2,
+      "repairTools": 1,
+      "repairFatigue": 6,
+      "commissionFatigue": 8,
+      "craftFatigueLimit": 85,
+      "craftHealthMinExclusive": 20,
+      "qualitySkillPerRank": 5,
+      "qualityFeePerRank": 4
+    },
+    "loot": {
+      "pool": [
+        "dagger",
+        "staff",
+        "buckler",
+        "old_sword",
+        "shield",
+        "sword",
+        "axe",
+        "armor"
+      ],
+      "conditionBase": 35,
+      "conditionRange": 46,
+      "masterRollDivisor": 19,
+      "fineRollDivisor": 4,
+      "legacyOre": 2,
+      "saleFallbackFee": 3,
+      "saleBaseFraction": 0.35,
+      "saleQualityFraction": 0.07
     }
   }
 }
