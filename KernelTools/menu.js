@@ -93,7 +93,7 @@ function menu(w,E){
  for(const p of w.provinces.filter(p=>p.kingdom===o.kingdom)){add(group,p.name+" · дотация 30","royalGrant",[p.id],E.royalReason(w,"royalGrant",p.id));for(const t of w.settlements.filter(s=>s.province===p.id))add(group,t.name+" · помощь населению","royalRelief",[t.id],E.royalReason(w,"royalRelief",t.id));}
  }
  }
- if(w.version===22){
+ if(w.version>=22){
  const group="Королевский двор",o=w.royal.office;
  const p=w.provinces.find(p=>p.id===s.province),current=w.people.find(x=>x.id===p.ruler);summary.push("Наместник: "+current.name);
  if(o){for(const p of w.provinces.filter(p=>p.kingdom===o.kingdom)){
@@ -101,6 +101,13 @@ function menu(w,E){
  if(!a){for(const c of E.governorCandidates(w,p.id).slice(0,5))add(group,p.name+" · "+c.name+" · лояльность "+c.loyalty,"royalAppointGovernor",[p.id,c.id],E.courtReason(w,"royalAppointGovernor",p.id,c.id));}
  else{const name=w.people.find(x=>x.id===a.ruler).name;summary.push(p.name+" · "+name+" · лояльность "+a.loyalty+" · до дня "+a.end);for(const [k,v] of Object.entries(E.governorAgendas))add(group,p.name+" · "+v.name,"governorAgenda",[p.id,k],E.courtReason(w,"governorAgenda",p.id,k));add(group,p.name+" · отстранить наместника","royalDismissGovernor",[p.id],E.courtReason(w,"royalDismissGovernor",p.id));}
  }}
+ }
+ if(w.version===23){
+ const f=w.families,group="Семья",spouse=f.kin.hero.spouse,children=w.residents.filter(r=>f.kin[r.id].parents.includes("hero"));
+ if(spouse){const r=w.residents.find(r=>r.id===spouse);summary.push("Супруг: "+r.name+" · "+w.settlements.find(s=>s.id===r.settlement).name);add(group,"Поддержать семью · 3 монеты","familySupport",[spouse],E.familyReason(w,"familySupport",spouse));add(group,"Назначить супруга наследником","setHeir",[spouse],E.familyReason(w,"setHeir",spouse));}
+ else{const church=d.buildings.find(b=>b.type==="church");if(church&&!h.room)walk(group,"К церкви для заключения брака",entrance(church));for(const c of E.familyCandidates(w).slice(0,8))add(group,c.name+" · брак · доверие "+c.relation,"marry",[c.id],E.familyReason(w,"marry",c.id));}
+ for(const r of children){summary.push("Ребёнок: "+r.name+" · "+Math.floor(r.ageDays/360)+" лет"+(r.alive?"":" · умер"));if(r.alive&&r.ageDays>=18*360)add(group,r.name+" · назначить наследником","setHeir",[r.id],E.familyReason(w,"setHeir",r.id));}
+ if(f.heir)summary.push("Наследник: "+w.residents.find(r=>r.id===f.heir).name);
  }
  return {groups,summary};
 }

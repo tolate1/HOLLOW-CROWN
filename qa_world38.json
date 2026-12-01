@@ -1,0 +1,26 @@
+{
+  "version": "0.36a",
+  "status": "model_passed",
+  "localNode": "22.16.0",
+  "checks": 900,
+  "seeds": 4,
+  "simulatedDays": 128,
+  "births": 23,
+  "heroBirths": 4,
+  "marriages": 4,
+  "npcMarriages": 4,
+  "heroBequests": 4,
+  "npcInheritances": 4,
+  "sourceBlobs": {
+    "world38.js": "eab4512ca38b8baf2a947dd9ab5591e41de3e645",
+    "world19.js": "3b43b597653675cae5cde53d904f12568a56d864",
+    "test_world38.js": "070174b88055d340e0e4d9dcc6b14453c6212abb"
+  },
+  "limitations": [
+    "Prepared adult availability, candidate trust, deterministic monthly birth lottery and conserved treasury/food; natural marriage and birth frequency unverified",
+    "NPC households stay separate; initial kinship inferred on migration; hero age model starts at 24",
+    "Only monetary estate; hero debts reserved, land, goods and continuation as heir not transferred",
+    "Native QA and all-schema battle regression pending",
+    "No AAA claim"
+  ]
+}
