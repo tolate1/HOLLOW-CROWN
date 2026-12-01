@@ -321,5 +321,60 @@
       "saleBaseFraction": 0.35,
       "saleQualityFraction": 0.07
     }
+  },
+  "livelihood": {
+    "initialHunger": 10,
+    "initialFatigue": 10,
+    "mealRecovery": 35,
+    "mealMinHunger": 5,
+    "autoMealHunger": 30,
+    "dailyHunger": 16,
+    "dailyFatigue": 7,
+    "starvationAt": 80,
+    "starvationDamage": 5,
+    "exhaustionAt": 90,
+    "exhaustionDamage": 2,
+    "passiveRecovery": 2,
+    "recoveryHungerBelow": 40,
+    "recoveryFatigueBelow": 50,
+    "restHealingHungerBelow": 60,
+    "workFatigueLimit": 85,
+    "workHealthMinExclusive": 20,
+    "travelFatigue": 8,
+    "heavyWorkStrain": 12,
+    "otherWorkStrain": 7,
+    "rest": {
+      "street": {
+        "fee": 0,
+        "fatigue": 25,
+        "health": 3
+      },
+      "inn": {
+        "fee": 3,
+        "fatigue": 55,
+        "health": 10
+      },
+      "home": {
+        "fee": 0,
+        "fatigue": 65,
+        "health": 14
+      }
+    }
+  },
+  "activeWork": {
+    "startFatigueMax": 55,
+    "taskFatigueLimit": 85,
+    "taskHealthMinExclusive": 20,
+    "quick": {
+      "quality": 1,
+      "wear": 10,
+      "effort": 2
+    },
+    "careful": {
+      "quality": 3,
+      "wear": 18,
+      "effort": 4
+    },
+    "excellentQuality": 8
   }
 }

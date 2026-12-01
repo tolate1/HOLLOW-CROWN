@@ -1,6 +1,6 @@
 // HOLLOW CROWN 0.30a — shared adventurer state, equipment, tactical encounters and terminal runs.
 function createAdventure(B,N,config){
- const C=config.combat,EN=C.encounters,T=C.tactical,F=C.craft,L=C.loot;
+ const C=config.combat,EN=C.encounters,T=C.tactical,F=C.craft,L=C.loot,V=config.livelihood;
  const clone=x=>JSON.parse(JSON.stringify(x)),ok=x=>Number.isSafeInteger(x)&&x>=0,clamp=x=>Math.max(0,Math.min(100,x)),fail=m=>{throw Error(m);};
  const equipmentNames={old_sword:"Старый меч",staff:"Деревянный посох",sword:"Кованый меч",armor:"Кольчуга",shield:"Деревянный щит",dagger:"Кинжал",axe:"Боевой топор",buckler:"Малый щит"};
  const catalog=Object.fromEntries(Object.keys(equipmentNames).map(id=>[id,{name:equipmentNames[id],...C.equipment[id]}]));
@@ -37,7 +37,7 @@ function createAdventure(B,N,config){
  function commission(w,id){validate(w);const why=equipmentReason(w,id);if(why)fail(why);const n=clone(w),d=catalog[id],s=local(n);consume(n,d.materials);n.hero.gold-=d.fee;s.household+=d.fee;n.hero.gear.items.push({id,condition:100});n.hero.lastWorked=n.day;n.hero.vitals.fatigue=clamp(n.hero.vitals.fatigue+F.commissionFatigue);n.phase=2;event(n,"Получено снаряжение: "+d.name);validate(n);return n;}
  function repair(w,id){validate(w);const why=equipmentReason(w,id,true);if(why)fail(why);const n=clone(w);consume(n,{tools:F.repairTools});n.hero.gold-=F.repairFee;local(n).household+=F.repairFee;item(n,id).condition=100;n.hero.lastWorked=n.day;n.hero.vitals.fatigue=clamp(n.hero.vitals.fatigue+F.repairFatigue);n.phase=2;event(n,"Отремонтировано: "+catalog[id].name);validate(n);return n;}
  function finishRun(w,cause){const h=w.hero,a=h.adventure;h.alive=false;h.vitals.health=0;a.status="dead";a.cause=cause;a.endedDay=w.day;a.encounter=null;if(h.shift){h.shift=null;h.workRecord.cancelled++;}event(w,"Забег завершён: "+({combat:"погиб в бою",starvation:"голод",exhaustion:"истощение"}[cause]));}
- function survival(w,n){const v=n.hero.vitals,prev=w.hero.vitals.health;if(v.health===1){const hunger=v.hunger>=80?5:0,fatigue=v.fatigue>=90?2:0;if(prev<=hunger+fatigue)finishRun(n,hunger?"starvation":"exhaustion");}}
+ function survival(w,n){const v=n.hero.vitals,prev=w.hero.vitals.health;if(v.health===1){const hunger=v.hunger>=V.starvationAt?V.starvationDamage:0,fatigue=v.fatigue>=V.exhaustionAt?V.exhaustionDamage:0;if(prev<=hunger+fatigue)finishRun(n,hunger?"starvation":"exhaustion");}}
  function advance(w,days=1){validate(w);free(w);if(!Number.isInteger(days)||days<1||days>30)fail("Можно пропустить от 1 до 30 дней");let n=clone(w);for(let i=0;i<days;i++){const old=n;n=B.advance({...n,version:15},1);n.version=16;survival(old,n);if(!n.hero.alive)break;}validate(n);return n;}
  function nextPhase(w){validate(w);free(w);return w.phase===3?advance(w):baseAction(w,"nextPhase",[]);}
  function openEncounter(w,kind){const s=local(w),a=w.hero.adventure,hp=kind==="spar"?EN.baseHp:EN.baseHp+Math.min(EN.hpBonusMax,Math.floor(s.unrest/EN.hpUnrestDivisor)),power=kind==="spar"?EN.basePower:EN.basePower+Math.min(EN.powerBonusMax,Math.floor(s.unrest/EN.powerUnrestDivisor));a.encounter={kind,settlement:s.id,day:w.day,hp,maxHP:hp,power,distance:3,turn:0};a.log=[kind==="spar"?"Учебный поединок":kind==="patrol"?"Опасность на патруле":"Опасность на дороге"];event(w,a.log[0]);}

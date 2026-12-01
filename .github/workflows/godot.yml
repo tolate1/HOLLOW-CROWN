@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: godot-native-v4-${{ github.ref }}
+  group: godot-native-v5-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   simulation:

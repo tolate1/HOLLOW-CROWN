@@ -1,5 +1,6 @@
 // HOLLOW CROWN 0.29 — contextual active professions and quality-based shifts.
-function createActiveWork(B,N){
+function createActiveWork(B,N,config){
+ const W=config.activeWork;
  const clone=x=>JSON.parse(JSON.stringify(x)),fail=m=>{throw Error(m);},ok=x=>Number.isSafeInteger(x)&&x>=0;
  const jobs={
  cleaner:{site:["sanitation"],tool:"Метла",tasks:["Подмести улицу","Собрать мусор","Очистить проход"]},
@@ -13,7 +14,7 @@ function createActiveWork(B,N){
  };
  const near=(a,b,r=6)=>!!a&&!!b&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=r;
  function site(w,id){const j=jobs[id];if(!j)return null;return B.district(w,w.hero.location).buildings.find(b=>j.site.includes(b.type))||null;}
- function eligible(w,id){const j=jobs[id],s=site(w,id),offer=B.offers(w).find(j=>j.id===id);if(!j||!s||!offer)return "Профессия недоступна";if(w.hero.shift)return "Уже есть рабочее задание";if(w.phase>=2)return "Смену начинают утром или днём";if(w.hero.vitals.fatigue>55)return "Сначала отдохните";return offer.reason||"";}
+ function eligible(w,id){const j=jobs[id],s=site(w,id),offer=B.offers(w).find(j=>j.id===id);if(!j||!s||!offer)return "Профессия недоступна";if(w.hero.shift)return "Уже есть рабочее задание";if(w.phase>=2)return "Смену начинают утром или днём";if(w.hero.vitals.fatigue>W.startFatigueMax)return "Сначала отдохните";return offer.reason||"";}
  function atSite(w,id){const j=jobs[id],s=site(w,id);if(!s)return false;if(j.inside)return w.hero.room?.building===s.id&&B.available(w).some(s=>s.id==="station:0");return !w.hero.room&&near(w.hero.scene,N.entrance(s));}
  function targets(w,id){const j=jobs[id],s=site(w,id);if(!j||!s)return [];if(j.inside){const d=B.layout(w,s.id);return j.tasks.map((label,i)=>({label,room:s.id,...d.stations[i===1?1:0].approach}));}
  const d=B.district(w,w.hero.location),a=N.entrance(s),rows=Math.ceil(d.buildings.length/4),points=[];
@@ -31,11 +32,11 @@ function createActiveWork(B,N){
  function baseAction(w,k,args){validate(w);if(w.hero.shift&&!["enter","leave","eat","rest","autoMeal","advance","nextPhase"].includes(k))fail("Завершите или отмените текущее задание");const n=B[k]({...w,version:14},...args);n.version=15;if(n.hero.shift&&(n.day!==w.day||n.phase>=2)){n.hero.shift=null;n.hero.workRecord.cancelled++;event(n,"Смена прервана без оплаты");}validate(n);return n;}
  function startShift(w,id){validate(w);const why=eligible(w,id);if(why)fail(why);if(!atSite(w,id))fail("Подойдите к месту работы");const n=clone(w),s=site(n,id);n.hero.shift={job:id,day:n.day,settlement:n.hero.location,site:s.id,step:0,quality:0,wear:0,effort:0};event(n,"Начата смена: "+B.offers(n).find(j=>j.id===id).name);validate(n);return n;}
  function currentTask(w){const s=w.hero.shift;if(!s)return null;return targets(w,s.job)[s.step]||null;}
- function perform(w,mode){validate(w);const s=w.hero.shift,t=currentTask(w);if(!s||!t||!["careful","quick"].includes(mode))fail("Нет рабочего действия");const pos=t.room?w.hero.room:w.hero.scene;if((t.room?w.hero.room?.building!==t.room:!!w.hero.room)||!near(pos,t))fail("Подойдите к рабочему объекту");if(w.hero.vitals.fatigue>=85||w.hero.vitals.health<=20)fail("Нужен отдых");const n=clone(w),q=n.hero.shift,c=mode==="careful",effort=c?4:2;q.step++;q.quality+=c?3:1;q.wear+=c?18:10;q.effort+=effort;n.hero.vitals.fatigue=Math.min(100,n.hero.vitals.fatigue+effort);event(n,t.label+" — выполнено");validate(n);return n;}
+ function perform(w,mode){validate(w);const s=w.hero.shift,t=currentTask(w);if(!s||!t||!["careful","quick"].includes(mode))fail("Нет рабочего действия");const pos=t.room?w.hero.room:w.hero.scene;if((t.room?w.hero.room?.building!==t.room:!!w.hero.room)||!near(pos,t))fail("Подойдите к рабочему объекту");if(w.hero.vitals.fatigue>=W.taskFatigueLimit||w.hero.vitals.health<=W.taskHealthMinExclusive)fail("Нужен отдых");const n=clone(w),q=n.hero.shift,action=W[mode],effort=action.effort;q.step++;q.quality+=action.quality;q.wear+=action.wear;q.effort+=effort;n.hero.vitals.fatigue=Math.min(100,n.hero.vitals.fatigue+effort);event(n,t.label+" — выполнено");validate(n);return n;}
  function finishShift(w){validate(w);const s=w.hero.shift;if(!s||s.step!==3||!atSite(w,s.job))fail("Завершите все задания и вернитесь к месту работы");const why=B.offers(w).find(j=>j.id===s.job)?.reason;if(why)fail(why);
  const n=B.work({...w,version:14},s.job);n.version=15;n.hero.shift=null;n.hero.workRecord.completed++;n.phase=2;
- if(s.quality>=8){n.hero.workRecord.excellent++;const town=n.settlements.find(t=>t.id===n.hero.location);if(town.treasury>0){town.treasury--;n.hero.gold++;n.hero.workRecord.bonus++;}}
- event(n,"Смена завершена: качество "+s.quality+"/9"+(s.quality>=8?" · отличная работа":""));validate(n);return n;}
+ if(s.quality>=W.excellentQuality){n.hero.workRecord.excellent++;const town=n.settlements.find(t=>t.id===n.hero.location);if(town.treasury>0){town.treasury--;n.hero.gold++;n.hero.workRecord.bonus++;}}
+ event(n,"Смена завершена: качество "+s.quality+"/9"+(s.quality>=W.excellentQuality?" · отличная работа":""));validate(n);return n;}
  function cancelShift(w){validate(w);if(!w.hero.shift)fail("Нет смены");const n=clone(w);n.hero.shift=null;n.hero.workRecord.cancelled++;event(n,"Смена отменена без оплаты");validate(n);return n;}
  function offers(w){return B.offers(w).map(j=>jobs[j.id]?{...j,active:true,reason:eligible(w,j.id)}:j);}
  function work(w,id){return jobs[id]?startShift(w,id):baseAction(w,"work",[id]);}
@@ -60,5 +61,5 @@ function mountWorkBoard(host,w,E,N,act){
  if(task){btn("Аккуратно",()=>act(n=>E.perform(n,"careful")));btn("Быстро",()=>act(n=>E.perform(n,"quick")));}else btn("Получить оплату",()=>act(E.finishShift));
  btn("Отменить смену",()=>act(E.cancelShift));host.append(panel);
 }
-const HCActiveWork=createActiveWork(typeof module!=='undefined'&&module.exports?require('./world28.js'):HCDayCycle,typeof module!=='undefined'&&module.exports?require('./district18.js'):DistrictNavigation);
+const HCActiveWork=createActiveWork(typeof module!=='undefined'&&module.exports?require('./world28.js'):HCDayCycle,typeof module!=='undefined'&&module.exports?require('./district18.js'):DistrictNavigation,typeof module!=='undefined'&&module.exports?require('./balance.generated.js'):HCBalance);
 if(typeof module!=='undefined'&&module.exports)module.exports=HCActiveWork;
