@@ -620,6 +620,17 @@ artLab=function(){lab16c();let wrap=document.createElement('div');wrap.innerHTML
 
 // HOLLOW CROWN 0.18 — authored district plans, connected arcades, coherent routes and material passes.
 const cityPlan17b=cityPlan,layout17b=layout,building17b=building,details17b=cityDetails,road17b=roadDistance10,ground17b=groundArt,actor17b=actor,lab17b=artLab;
+// 0.74 — outer hamlets, within existing world bounds and away from core routes.
+const outerDistrict74=[
+ [-190,-125,45,34,'cottage'],[-122,-131,48,38,'granary'],[-51,-127,42,33,'cottage'],
+ [-185,382,48,34,'inn'],[-113,375,42,35,'townhouse'],[-44,388,44,30,'cottage'],
+ [330,-139,46,37,'townhouse'],[402,-131,46,33,'granary'],[475,-124,43,33,'cottage'],
+ [345,390,45,37,'inn'],[417,381,44,36,'townhouse'],[488,390,43,30,'granary']
+];
+function outerHouses74(t){
+ if(t<3)return [];
+ return outerDistrict74.slice(0,t===3?6:12).map(([x,y,w,z,variant],i)=>({x,y,w,h:z,variant,kind:variant==='granary'?4:variant==='inn'?1:0,r:'#927456',suburb12:true,block16:true,outer74:true,orientation18:'front',roof10:variant==='granary'?'hip':'gable',district10:t,block18:i<3?'northwest-hamlet':i<6?'southwest-hamlet':i<9?'northeast-hamlet':'southeast-hamlet'}))
+}
 const planCache18=new Map();
 const placements18={
  2:[[68,42,48,36],[116,48,42,30],[286,36,46,38],[332,28,52,48],[332,76,45,26],[66,183,52,40],[118,208,42,31],[276,180,48,42],[324,201,41,31],[365,183,42,40],[68,267,44,30],[112,253,45,44],[276,269,46,30],[322,255,43,44],[365,269,42,30]],
@@ -707,6 +718,7 @@ cityPlan=function(stage){
   if(houses[i].precinct17)houses[i].orientation18='front';
  }
  const connectors18=connectorDefs18[t].map((a,i)=>({x:a[0],y:a[1],w:a[2],h:a[3],kind:0,variant:'cottage',r:'#b7b9a7',block16:true,block18:groups18[i].id,connector18:true}));
+ houses.push(...outerHouses74(t));
  const plaza=plazas18[t];
  const result={...old,houses,connectors18,blocks18:groups18,plaza18:plaza,solids:[...houses,...connectors18,...old.walls]};
  planCache18.set(t,result);

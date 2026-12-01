@@ -288,3 +288,6 @@ Reworked three shared urban/road tree families with deterministic crown variatio
 
 # 0.73 — Regional trail substrates
 Five existing roads now have individually tuned soil/vegetation palettes, coherent field noise, irregular shoulders and subtle wheel wear. Native pixel material uses world coordinates across cached tile boundaries; road geometry, navigation and placements unchanged. Added five-road boundary consistency tests and ten desktop/mobile captures. Visual acceptance pending.
+
+# 0.74 — Outer hamlets
+Added six outer buildings in tier 3 and twelve in tier 4, grouped in four outer hamlets within existing bounds; tier 2 and its address-based interiors unchanged. Shared collision, navigation, street materials, shadows and rendering consume the expanded plan. Added route and collision assertions plus eight viewport captures. No new interiors or NPCs; older saves occupying new footprints may be relocated by existing start safety. Runtime and visual acceptance pending.
