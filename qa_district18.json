@@ -1,0 +1,17 @@
+{
+  "assertions": 15762,
+  "seeds": 12,
+  "settlements": 237,
+  "entrances": 3057,
+  "routeSteps": 353338,
+  "forcedMint": 20,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "limitations": [
+    "No actual browser execution or screenshots",
+    "Traversal is on separate district schematic, not original combat world",
+    "Player map position only stored for page session",
+    "Building interaction limited to inspect and cleaning; existing menus remain available",
+    "Forced mint fixture uses conserved transfers to induce deficit"
+  ]
+}
