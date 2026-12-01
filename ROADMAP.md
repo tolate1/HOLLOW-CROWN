@@ -61,3 +61,6 @@ Version 8 migration. Hero hunger/fatigue/health, food consumption with actual br
 
 ## 0.22 verification supplement
 96 additional assertions across 8 seeds: loan due/overdue/repayment, free home rest, enterprise shutdown when funds or materials missing, healing and ward effects. Prepared fixtures, no browser. No game code changes.
+
+# 0.23 — Warehouses and caravan economy (experimental)
+Version 9 migration. Physical warehouse and transit stock included in existing resource ledger; finite capacities, expansion, incoming reservations, deposit/withdraw, paid cart/guarded route, one road per day, deterministic delay and bread spoilage. NPC instant road trade disabled for v9, replaced by bounded prepaid shipments. Staffed enterprise optional output warehouse, paid inputs and wages, no instant sale, full storage blocks production. Named hired workers no longer receive background wage attribution. 242 assertions, 480 aggregate days; 5700 autonomous deliveries; 0.22 tests repeated. No browser/visual/device/combat validation. No caravan combat or physical animals, no warehouse title/rent. Next: diplomacy, regional tariffs, legal/illegal trade, physical scene and active occupations. AAA gate not passed.

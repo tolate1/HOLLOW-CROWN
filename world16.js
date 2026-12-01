@@ -4,7 +4,7 @@ function createEconomy(Base){
  const jobs={farm:{name:"Батрак",skill:"farming",wage:3},bake:{name:"Пекарь",skill:"baking",wage:4},smith:{name:"Подмастерье кузнеца",skill:"forge",wage:5},guard:{name:"Помощник стражи",skill:"guard",wage:4},haul:{name:"Носильщик",skill:"trade",wage:3}};
  const clone=x=>JSON.parse(JSON.stringify(x)),ok=x=>Number.isSafeInteger(x)&&x>=0,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const fail=m=>{throw Error(m);};
- function totals(w){let money=w.hero.gold;const stock=Object.fromEntries(goods.map(g=>[g,w.hero.cargo?.[g]||0]));for(const a of [...w.kingdoms,...w.provinces,...w.settlements,...w.institutions])money+=a.treasury;for(const s of w.settlements){money+=s.household;for(const g of goods)stock[g]+=s.stocks[g];}return {money,stock};}
+ function totals(w){let money=w.hero.gold;const stock=Object.fromEntries(goods.map(g=>[g,w.hero.cargo?.[g]||0]));for(const a of [...w.kingdoms,...w.provinces,...w.settlements,...w.institutions])money+=a.treasury;for(const s of w.settlements){money+=s.household;for(const g of goods)stock[g]+=s.stocks[g];}if(w.logistics){for(const a of [...w.logistics.warehouses,...w.logistics.shipments.filter(x=>x.status==="moving")])for(const g of goods)stock[g]+=a.cargo[g]||0;}return {money,stock};}
  function validate(w){
  if(w?.version!==2)fail("Неподдерживаемая версия хроники");Base.validate({...w,version:1});
  if(!w.account||!ok(w.account.money)||!Array.isArray(w.events)||w.events.length>80||!ok(w.hero.lastWorked+1)||w.hero.lastWorked>w.day||!w.hero.cargo||!goods.every(g=>ok(w.hero.cargo[g])))fail("Повреждённые данные экономики");
@@ -37,7 +37,7 @@ function createEconomy(Base){
  const wear=Math.min(s.stocks.tools,Math.floor(demand(s,"tools")*.6));change(w,s,"tools",-wear);
  }
  // Immediate shipment along one road; actual goods and money move once. One pass in stable order.
- for(const r of w.roads){const a=byId.get(r.a),b=byId.get(r.b);for(const g of goods){const high=price(a,g)>price(b,g)?a:b,low=high===a?b:a;const unit=price(low,g);if(price(high,g)<=unit)continue;const n=Math.min(Math.max(0,low.stocks[g]-demand(low,g)*2),Math.max(0,demand(high,g)*3-high.stocks[g]),Math.ceil(demand(high,g)/2),Math.floor(high.household/unit));if(n>0){low.stocks[g]-=n;high.stocks[g]+=n;transfer(high,"household",low,"household",n*unit);}}}
+ if(!w.logistics)for(const r of w.roads){const a=byId.get(r.a),b=byId.get(r.b);for(const g of goods){const high=price(a,g)>price(b,g)?a:b,low=high===a?b:a;const unit=price(low,g);if(price(high,g)<=unit)continue;const n=Math.min(Math.max(0,low.stocks[g]-demand(low,g)*2),Math.max(0,demand(high,g)*3-high.stocks[g]),Math.ceil(demand(high,g)/2),Math.floor(high.household/unit));if(n>0){low.stocks[g]-=n;high.stocks[g]+=n;transfer(high,"household",low,"household",n*unit);}}}
  for(const s of w.settlements){
  const need=demand(s,"bread"),eat=Math.min(need,s.stocks.bread);change(w,s,"bread",-eat);const was=s.hunger;
  s.hunger=clamp(s.hunger+(eat<need?Math.ceil(12*(need-eat)/need):-5),0,100);s.unrest=clamp(s.unrest+(s.hunger>=30?3:-2),0,100);

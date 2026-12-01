@@ -10,7 +10,7 @@ function createSociety(B){
  const event=(w,text)=>{w.events.push({day:w.day,text});if(w.events.length>80)w.events.shift();};
  function pay(a,ak,b,bk,n){if(!ok(n)||a[ak]<n)fail("Недостаточно монет");a[ak]-=n;b[bk]+=n;}
  function resource(w,bag,g,n){if(!Number.isSafeInteger(n)||bag[g]+n<0)fail("Недостаточно ресурса: "+names[g]);bag[g]+=n;const a=extra.includes(g)?w.materialLedger[g]:w.account.goods[g];a[n>=0?"produced":"consumed"]+=Math.abs(n);}
- function totals(w){const t=B.totals(w);for(const g of extra)t.stock[g]=w.hero.cargo[g]+w.settlements.reduce((n,s)=>n+s.stocks[g],0);return t;}
+ function totals(w){const t=B.totals(w);for(const g of extra)t.stock[g]=w.hero.cargo[g]+w.settlements.reduce((n,s)=>n+s.stocks[g],0)+(w.logistics?[...w.logistics.warehouses,...w.logistics.shipments.filter(x=>x.status==="moving")].reduce((n,a)=>n+(a.cargo[g]||0),0):0);return t;}
  function validate(w){
  if(w?.version!==3)fail("Неподдерживаемая версия хроники");B.validate({...w,version:2});
  if(!w.materialLedger||!Array.isArray(w.plots)||!Array.isArray(w.contracts)||!Array.isArray(w.hero.memberships)||!ok(w.hero.reputation)||!ok(w.nextContract))fail("Повреждённые данные общества");

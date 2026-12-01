@@ -1,0 +1,42 @@
+{
+  "assertions": 242,
+  "seeds": 8,
+  "simulatedDays": 480,
+  "deliveries": 5700,
+  "spoiledBread": 31,
+  "heroRoutes": 8,
+  "production": 21,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regressions": [
+    {
+      "assertions": 244,
+      "seeds": 8,
+      "simulatedDays": 480,
+      "batches": 24,
+      "loans": 8,
+      "meals": 8,
+      "status": "passed",
+      "runtime": "JavaScript model, no browser"
+    },
+    {
+      "assertions": 96,
+      "seeds": 8,
+      "overdue": 8,
+      "home": 8,
+      "stopped": 8,
+      "heal": 8,
+      "ward": 8,
+      "status": "passed",
+      "runtime": "JavaScript model, no browser"
+    }
+  ],
+  "limitations": [
+    "No browser, screenshots, device or combat validation",
+    "Caravan risk is deterministic delay and bread spoilage, no combat, animals or physical wagons",
+    "NPC trade prepays source; no physical money shipment",
+    "Player warehouse is a bounded shared local facility, no purchase or rent yet",
+    "Prepared capital and property fixtures; natural career affordability untested",
+    "Only 0.22 suites rerun; older suite regression pending"
+  ]
+}
