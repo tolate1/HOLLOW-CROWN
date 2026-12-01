@@ -1,0 +1,26 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.50",
+    "HOLLOW CROWN · DEVELOPMENT 0.51"
+  ],
+  [
+    "fx.push({x:f.x,y:f.y,t:.38,kind:'hit',angle:attackFacing,weapon:hero.weapon});f.flash=.12",
+    "fx.push(materialEvent51({x:f.x,y:f.y,t:.38,kind:'hit',angle:attackFacing,weapon:hero.weapon},impactMaterial51(f)));f.flash=.12"
+  ],
+  [
+    "fx.push({x:t.v.x,y:t.v.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)});\n sound(160);",
+    "fx.push(materialEvent51({x:t.v.x,y:t.v.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)},t.kind==='guard'?'metal':'cloth'));\n if(!beginning40())sound(160);"
+  ],
+  [
+    "fx.push({x:hero.x,y:hero.y,t:.30,kind:'hurt',angle:f.eFace23});sound(90);",
+    "fx.push(materialEvent51({x:hero.x,y:hero.y,t:.30,kind:'hurt',angle:f.eFace23},heroMaterial51()));if(!beginning40())sound(90);"
+  ],
+  [
+    "fx.push({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:g.angle});sound(90)",
+    "fx.push(materialEvent51({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:g.angle},heroMaterial51()));if(!beginning40())sound(90)"
+  ],
+  [
+    "fx.push({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:f.angle});sound(90)",
+    "fx.push(materialEvent51({x:hero.x,y:hero.y,t:.30,kind:'hurt',angle:f.angle},heroMaterial51()));if(!beginning40())sound(90)"
+  ]
+]
