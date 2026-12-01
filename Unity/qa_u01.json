@@ -24,5 +24,11 @@
     "Full legacy model and all state transitions not ported",
     "Snapshot importer checks limited invariants, not complete legacy validation",
     "No new art approval, no screenshot or performance result"
-  ]
+  ],
+  "sceneCommit": "54ef06d86b9441e5db2455d8918f952135133824",
+  "sceneCommitCoreCI": {
+    "run": 46635243990,
+    "conclusion": "success",
+    "scope": "C# core parity only, not Unity editor"
+  }
 }

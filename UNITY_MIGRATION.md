@@ -13,5 +13,8 @@ No AAA grade before actual captures. Minimum 8/10 per component, target 9–10. 
 - Added native Unity scene with reference demo, SpriteRenderer map/district, step navigation, trade, distinct file export/import, seeded geography preview. PlayMode smoke test configured; Unity runtime NOT verified.
 - URP 17.3.0 dependency only; no configured render asset or lighting. Next: U0.2 daily economy port with explicit version/feature gates, then full v17 parity. Do not equate imported data with migrated gameplay.
 
-## U0.2a candidate — native base economy
-Ported v2 daily grain/ore/bread/tools simulation, weather/seasons, road trade, tax and church/royal relief, five job offers and paid work, direct-road travel. Native v2 world creation and controls. Explicitly forbid applying old v2 tick to v17 imports. Expanded parity CI: 17 seeds, days 1/7/30/120, work and travel. Result pending; advanced v3–v17 simulation not yet migrated.
+## U0.2a — native base economy
+Ported v2 daily grain/ore/bread/tools simulation, weather/seasons, road trade, tax and church/royal relief, five job offers and paid work, direct-road travel. Native v2 world creation and controls. Explicitly forbid applying old v2 tick to v17 imports. Expanded parity CI: 17 seeds, days 1/7/30/120, work and travel. CI run 46635590294 completed successfully: 696 checks (264 additional), 17 v2 seeds including 1/7/30/120-day snapshots, job offers/work, direct travel and rejection of v17 tick. Advanced v3–v17 simulation not yet migrated.
+
+## Current gate
+Main 0.32 CI 46633774264 succeeded. Unity branch C# core parity passed; actual editor compilation, PlayMode test, standalone player and visual/auditory/performance QA remain blocked by missing verified Unity runtime/license. U0.2b: v3 wood/stone, contracts, guilds, land/building, enterprises; preserve deterministic event order and finite ledgers. U0.2c: civic buildings and currency, then full logistics and society migration in dependency order. Native 0.33 state powers follow the parity gate.

@@ -1,0 +1,44 @@
+{
+  "version": "U0.2a",
+  "baseline": "60c9f890f2e4d291272aba3259d19032f025dd05",
+  "testedCommit": "d860ffabd248ce1eca060f6b1188b5f88f0803c9",
+  "run": 46635590294,
+  "job": 142601099258,
+  "conclusion": "success",
+  "assertions": 696,
+  "previousAssertions": 432,
+  "additionalAssertions": 264,
+  "generatorSeeds": 71,
+  "importedV17Snapshots": 8,
+  "tradeCases": 74,
+  "districts": 8,
+  "routes": 8,
+  "nativeEconomySeeds": 17,
+  "economyDaysCompared": [
+    1,
+    7,
+    30,
+    120
+  ],
+  "legacyMainCI": {
+    "run": 46633774264,
+    "conclusion": "success"
+  },
+  "editor": {
+    "status": "not_run",
+    "reason": "No verified Unity editor installation or license activation in current environment",
+    "workflow": ".github/workflows/unity-editor.yml"
+  },
+  "playerBuild": "not_run",
+  "visual": "N/A",
+  "audio": "N/A",
+  "performance": "N/A",
+  "limitations": [
+    "Native v2 simulation is equivalent to legacy world16.js, not full v17 simulation",
+    "Do not run v2 tick on v17 imports; this is enforced and tested",
+    "v17 save fields preserved, selected invariants and trade/movement verified, not complete schema validation or behavioral port",
+    "Unity scene source and PlayMode test exist but have not been compiled/run by Unity editor",
+    "URP dependency only; no configured renderer, no screenshots, no standalone executable",
+    "No 0.33 political development on Unity until required state and rules are ported"
+  ]
+}
