@@ -19,6 +19,16 @@ foreach(var w in data["worlds"])
  Check((bool?)JObject.Parse(bridge.Import(bad.ToString(Formatting.None)))["ok"]==false,"reject counterfeit money");Equal(State(),w,"failed import atomic");
  Check((bool?)Command("eval",new JArray("1+1"))["ok"]==false,"arbitrary code rejected");Equal(State(),w,"forbidden command atomic");
  Check((bool?)Command("trade",new JArray("bread",999999,"buy"))["ok"]==false,"invalid quantity");Equal(State(),w,"failed action atomic");
+ var menu=Ok(Command("menu"),"context menu")["result"];
+ Check(menu["groups"]["Время и быт"].Any(),"time menu");
+ var d=Ok(Command("district",new JArray((string)w["hero"]["location"])),"district")["result"];
+ var b=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
+ var target=new JObject{["x"]=(int)b["x"]+28,["y"]=(int)b["y"]+52};
+ var walked=Ok(Command("walk",new JArray(target)),"walk");
+ Check((int)walked["world"]["hero"]["scene"]["x"]==(int)target["x"]&&(int)walked["world"]["hero"]["scene"]["y"]==(int)target["y"],"walk endpoint");
+ Ok(Command("menu"),"menu after walk");Ok(Command("residentPositions"),"resident positions");
+ Check((bool?)Command("walk",new JArray(new JObject{["x"]=-1,["y"]=-1}))["ok"]==false,"blocked route");
+ Equal(State(),walked["world"],"failed walk atomic");
 }
 int done=0;
 foreach(var c in data["cases"])
@@ -29,4 +39,5 @@ foreach(var c in data["cases"])
  Console.WriteLine($"PASS {++done}: {method} ({watch.Elapsed.TotalSeconds:F1}s)");
 }
 var catalog=Ok(Command("catalog"),"catalog")["result"];
+Check(!data["missing"].Any()&&!data["suiteFailures"].Any(),"all mutators have successful cases");
 Console.WriteLine(new JObject{["assertions"]=assertions,["cases"]=done,["registeredMutators"]=catalog["commands"].Count(),["covered"]=data["covered"],["missing"]=data["missing"],["suiteFailures"]=data["suiteFailures"],["elapsedSeconds"]=watch.Elapsed.TotalSeconds}.ToString(Formatting.None));

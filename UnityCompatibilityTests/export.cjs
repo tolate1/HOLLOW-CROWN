@@ -38,6 +38,17 @@ for(const suite of suites){
  m.require=p=>{const x=original(p);if(!/^\.\/world\d+\.js$/.test(p))return x;if(x.generate)return wrap(x);const r={...x};for(const k of Object.keys(r))if(r[k]?.generate)r[k]=wrap(r[k]);return r;};
  const log=console.log;try{console.log=()=>{};m._compile(fs.readFileSync(filename,"utf8"),filename);}catch(e){failures.push({suite,error:e.message});}finally{console.log=log;}
 }
+// Explicit v17 paths for the three actions missing in the first CI run.
+for(const w of worlds){
+ const joined=add(w,"joinBloc",["commons"]);if(joined){const next=E.advance(joined);add(next,"leaveBloc",[]);}
+ const b=E.district(w,w.hero.location).buildings.find(b=>b.type==="church");
+ if(b){let n=E.decode(E.encode(w));for(const q of N.route(E.district(n,n.hero.location),n.hero.scene,N.entrance(b)))E.recordStep(n,q);
+ const inside=E.enter(n,b.id),layout=E.layout(inside,b.id),station=layout.stations.find(a=>a.role==="rite");
+ if(station){for(const q of N.route(layout,inside.hero.room,station.approach))E.recordInteriorStep(inside,q);add(inside,"use",[station.id,"rite"]);}}
+}
+const withLoot=cases.find(c=>c.world.hero.gear.loot)?.world||cases.find(c=>c.expected.hero.gear.loot)?.expected;
+if(withLoot)add(withLoot,"discardLoot",[]);
 const allCases=[];const counts={};for(const c of cases){if((counts[c.method]||0)>=2)continue;counts[c.method]=(counts[c.method]||0)+1;allCases.push(c);}
 fs.writeFileSync(path.join(__dirname,"fixtures.generated.json"),JSON.stringify({worlds,cases:allCases,covered:Object.keys(counts),missing:required.filter(k=>!counts[k]),suiteFailures:failures}));
 console.log(JSON.stringify({worlds:worlds.length,cases:allCases.length,covered:Object.keys(counts).length,missing:required.filter(k=>!counts[k]),suiteFailures:failures}));
+if(required.some(k=>!counts[k])||failures.length)throw Error("Missing mutator coverage or historical fixture failure");

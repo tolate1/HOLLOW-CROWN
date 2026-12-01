@@ -19,7 +19,7 @@ namespace HollowCrown.Unity
         private string menuGroup="Время и быт";
         private string commandName="",commandArgs="[]";
         private JArray commandNames;
-        private bool technical;
+        private bool technical,visualRoute;
         private bool Full=>session!=null&&display!=null&&(int)display["version"]==17;
         private JObject display;
         private Camera view;
@@ -84,7 +84,7 @@ namespace HollowCrown.Unity
         }
         private void NewLayer()
         {
-            route.Clear();actor=null;district=null;
+            route.Clear();visualRoute=false;actor=null;district=null;
             if(layer!=null){layer.SetActive(false);Destroy(layer);}
             layer=new GameObject("Native world geometry");layer.transform.SetParent(transform,false);
         }
@@ -196,7 +196,8 @@ namespace HollowCrown.Unity
         private void Update()
         {
             if(!districtMode||route.Count==0)return;
-            clock+=Time.unscaledDeltaTime;if(clock<.035f)return;clock=0;Step(route.Dequeue());
+            clock+=Time.unscaledDeltaTime;if(clock<.035f)return;clock=0;
+            var next=route.Dequeue();if(visualRoute){if(actor!=null)actor.transform.localPosition=Position(next);if(route.Count==0)visualRoute=false;}else Step(next);
         }
         private void EconomyAction(Action fn,bool rebuild=false)
         {
@@ -231,7 +232,7 @@ namespace HollowCrown.Unity
         }
         public bool Run(string method,JArray args=null)
         {
-            try{if(!Full)return false;var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));Accept(r);status="Готово";return true;}
+            try{if(!Full||IsMoving)return false;var from=HeroPoint();var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));if((bool?)r["ok"]!=true)throw new InvalidOperationException((string)r["error"]);if(method=="walk")districtMode=true;Accept(r);if(method=="walk"&&r["result"] is JArray points&&points.Count>0&&actor!=null){actor.transform.localPosition=Position(from);route=new Queue<GridPoint>(points.Select(p=>new GridPoint((int)p["x"],(int)p["y"])));visualRoute=true;}status="Готово";return true;}
             catch(Exception e){status=e.Message;return false;}
         }
         private void BuildInterior()
@@ -256,17 +257,17 @@ namespace HollowCrown.Unity
             var groups=(JObject)commandMenu["groups"];foreach(var g in groups.Properties())if(GUILayout.Button((g.Name==menuGroup?"● ":"")+g.Name))menuGroup=g.Name;
             if(groups[menuGroup] is JArray list)foreach(var a in list)
             {
-                string reason=(string)a["reason"];GUI.enabled=string.IsNullOrEmpty(reason);
+                string reason=(string)a["reason"];GUI.enabled=string.IsNullOrEmpty(reason)&&!IsMoving;
                 if(GUILayout.Button((string)a["label"]+(reason==""?"":" · "+reason))){GUI.enabled=true;Run((string)a["method"],(JArray)a["args"]);break;}
                 GUI.enabled=true;
             }
-            technical=GUILayout.Toggle(technical,"Технический доступ ко всем командам");
+            if(Debug.isDebugBuild)technical=GUILayout.Toggle(technical,"Технический доступ ко всем командам");
             if(technical)
             {
                 GUILayout.Label(string.Join(", ",commandNames.Select(x=>(string)x)));
                 commandName=GUILayout.TextField(commandName);commandArgs=GUILayout.TextField(commandArgs);
                 if(GUILayout.Button("Выполнить JSON-команду"))
-                    try{Run(commandName,JArray.Parse(commandArgs));}catch(Exception e){status=e.Message;}
+                    try{if(commandName=="beginRealtime"||commandName=="checkpointRealtime")throw new InvalidOperationException("Боевые результаты нельзя вводить вручную");if(!commandNames.Any(x=>(string)x==commandName))throw new InvalidOperationException("Неизвестная команда");Run(commandName,JArray.Parse(commandArgs));}catch(Exception e){status=e.Message;}
             }
         }
         private void OnGUI()

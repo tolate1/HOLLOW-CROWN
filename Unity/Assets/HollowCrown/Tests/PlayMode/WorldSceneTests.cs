@@ -28,5 +28,8 @@ public class WorldSceneTests
         Assert.AreEqual(b.Entrance.X,(int)view.Snapshot["hero"]["scene"]["x"]);
         Assert.AreEqual(b.Entrance.Y,(int)view.Snapshot["hero"]["scene"]["y"]);
         Assert.IsNotNull(Object.FindFirstObjectByType<Camera>());
+        int day=(int)view.Snapshot["day"];
+        Assert.IsTrue(view.Run("advance",new Newtonsoft.Json.Linq.JArray(1)));
+        Assert.AreEqual(day+1,(int)view.Snapshot["day"]);
     }
 }
