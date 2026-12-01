@@ -1,0 +1,44 @@
+name: World model and browser QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run committed world model suites
+        run: |
+          set -e
+          for suite in test_world*.js test_district18.js test_careers19.js test_edges22.js; do
+            echo "=== $suite ==="
+            node "$suite"
+          done
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run real Chromium interface scenarios
+        run: node tests/world-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world29-browser
+          path: review/world29-browser
+          if-no-files-found: warn

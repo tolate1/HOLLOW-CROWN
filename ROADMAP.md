@@ -85,3 +85,6 @@ Version 14 migration. Four persisted periods with one simulation tick at night r
 
 # 0.29 — Active professions (experimental)
 Version 15 migration. Eight active public professions, proximity-gated shift start, three sequential contextual work targets, careful/quick choices, tool wear, quality and fatigue, return for wages, one funded quality bonus, evening finish, cancellation and expiry without payment, persisted progress. Existing production/wages/XP execute only at final settlement. Outdoor tasks and public guild/market interior tasks, click-to-route UI, job board. 24737 assertions, 64 completed shifts, 8 natural cleaner starts; 0.28 regression repeated. No browser/visual/device/combat validation. Checkpoint-based not distinct minigames; tools per-shift. P0 remains open.
+
+## 0.29 verification supplement
+Reproduced 24,737 new and 16,101 previous model assertions from committed source. Added GitHub Actions configuration for all committed world model suites and actual Chromium interface smoke tests (four viewport sizes, active cleaner shift, save/reload, no double pay, page errors and overflow, screenshots). CI result not yet verified; do not treat configuration as successful browser execution.
