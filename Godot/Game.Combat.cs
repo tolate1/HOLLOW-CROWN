@@ -14,24 +14,24 @@ public partial class Game : Control
     void BattleCommand(string method,JArray args=null)
     {
         var before=battle;var r=Call(method,args);
-        battle=(JObject)r["result"];canvas.Battle=battle;
+        battle=(JObject)r["result"];
+        bool heroMoving=false,enemyMoving=false;
         if(before!=null){
-            canvas.HeroMoving=MapCanvas.P(before["hero"]).DistanceTo(MapCanvas.P(battle["hero"]))>.01f;
-            canvas.EnemyMoving=MapCanvas.P(before["enemy"]).DistanceTo(MapCanvas.P(battle["enemy"]))>.01f;
+            heroMoving=WorldPoint(before["hero"]).DistanceTo(WorldPoint(battle["hero"]))>.01f;
+            enemyMoving=WorldPoint(before["enemy"]).DistanceTo(WorldPoint(battle["enemy"]))>.01f;
             if((int)battle["hero"]["hp"]<(int)before["hero"]["hp"])PlayCue(90);
             if((int)battle["enemy"]["hp"]<(int)before["enemy"]["hp"])PlayCue(125);
             if((float)battle["attackWind"]>(float)before["attackWind"])PlayCue(190);
             if((float)battle["dodgeTime"]>(float)before["dodgeTime"])PlayCue(310);
         }
-        canvas.QueueRedraw();
         if((bool?)r["finished"]==true||(bool?)r["paused"]==true){battle=null;navigation.EndBattle();Refresh();}
+        else canvas.ShowBattle(RenderProjection.Battle(battle),heroMoving,enemyMoving);
     }
     void AdvanceRoute(double delta)
     {
         if(navigation.Advance(delta,out var point))
         {
-            canvas.VisualHero=navigation.IsWalking?point:(Vector2?)null;
-            canvas.QueueRedraw();
+            canvas.SetRoutePoint(navigation.IsWalking?point:(Vector2?)null);
         }
     }
     public override void _Process(double delta)

@@ -1,0 +1,6 @@
+# Stage 3f — renderer data boundary
+Base d4cb3ba09ff9dd05c02863d216816d40707c969d; main e559025a54f472917d5918190bf72114818c3e59. Stage 3c accepted by CI; stage 3d and 3e native jobs succeeded but full CI not finished at start. No cancellation or merge.
+
+Actual scene hierarchy unchanged: Chronicle (Control/Game.cs) -> Session (Node), runtime VBoxContainer UI with MapCanvas (Control), AudioStreamPlayer. Button.Pressed and MapCanvas.TargetClicked remain wired as before. Game refresh queries kernel and converts results into immutable typed map, district and battle frames; MapCanvas only draws engine-independent values and local route/animation flags. No new nodes/signals.
+
+Removed mutable JSON fields from MapCanvas, added explicit scene transitions clearing inactive frames; renderer no longer reads world economy, family, governance or save data. No intended change to palette, geometry, textures, actor atlas, animation phase rules, camera or balance. Projection happens on scene refresh and battle ticks rather than each draw. Performance improvement is not asserted without profiling. Twelve deterministic assertions added, four native mode checks added. Local .NET/Godot unavailable. Exact screenshot comparison pending. Stage 3 remains OPEN pending full CI and final review.

@@ -47,6 +47,10 @@ public partial class Game : Control
     {
         return session.Execute(method,args);
     }
+    static Vector2 WorldPoint(JToken token)
+    {
+        var point=RenderProjection.Point(token);return new Vector2(point.X,point.Y);
+    }
     void NewWorld(string value)
     {
         if(!navigation.CanNavigate)throw new InvalidOperationException("Сначала завершите действие");
@@ -74,13 +78,13 @@ public partial class Game : Control
         var old=(string)world["hero"]["location"];var r=Call(method,args);
         if(method=="battleStart")
         {
-            battle=(JObject)r["result"];navigation.BeginBattle();checkpointClock=0;combatInput.Reset();canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
+            battle=(JObject)r["result"];navigation.BeginBattle();checkpointClock=0;combatInput.Reset();RefreshCanvas();RefreshActions();return;
         }
         navigation.OnAction(method,old!=(string)world["hero"]["location"]);
         Refresh();
         if(method=="walk"&&r["result"] is JArray points&&points.Count>0)
         {
-            if(navigation.StartRoute(points.Select(MapCanvas.P),out var first))canvas.VisualHero=first;
+            if(navigation.StartRoute(points.Select(WorldPoint),out var first))canvas.SetRoutePoint(first);
         }
         message.Text="Действие выполнено";
     }

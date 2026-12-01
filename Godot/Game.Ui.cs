@@ -42,16 +42,17 @@ public partial class Game : Control
     }
     void RefreshCanvas()
     {
-        canvas.World=world;canvas.Mode=navigation.CanvasMode;canvas.Battle=battle;canvas.VisualHero=null;
         if(navigation.Mode==ViewMode.District)
         {
             var h=world["hero"];
             var indoor=h["room"] is JObject;
-            canvas.District=(JObject)Call(indoor?"layout":"district",new JArray(indoor?(string)h["room"]["building"]:(string)h["location"]))["result"];
-            canvas.Residents=indoor?new JArray():(JArray)Call("residentPositions")["result"];
+            var district=(JObject)Call(indoor?"layout":"district",new JArray(indoor?(string)h["room"]["building"]:(string)h["location"]))["result"];
+            var residents=indoor?new JArray():(JArray)Call("residentPositions")["result"];
+            canvas.ShowDistrict(RenderProjection.District(world,district,residents));
         }
+        else if(navigation.Mode==ViewMode.Battle)canvas.ShowBattle(RenderProjection.Battle(battle));
+        else canvas.ShowMap(RenderProjection.Map(world));
         section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":"Текущее поселение";
-        canvas.QueueRedraw();
     }
     void RefreshActions()
     {
