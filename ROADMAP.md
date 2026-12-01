@@ -240,3 +240,6 @@ Three one-time quests: letter 24 gold, road midpoint survey 28 gold (0.8s contin
 
 # 0.58.1 — Quest mortality consistency
 Quest availability derives from persistent NPC death; accepted letters survive sender death, but dead recipients block payout. Completed quests remain complete. Failed surveys stop objective rendering and progression. No save schema changes. Added nine focused policy assertions; runtime and visual validation pending.
+
+# 0.59 — Earned goodwill
+Completed civilian quests grant 5% purchase discount each (max 15%, rounded up), derived from saved journal without new state. Sale prices unchanged; positive buy/sell spread retained. City market displays goodwill. Build reconstruction matched exact expected HTML; focused assertions added, runtime/visual results pending.

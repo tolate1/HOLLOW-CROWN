@@ -4573,9 +4573,18 @@ function restock57(){
 function cityTrade57(){return beginning40()&&hero.stage===2&&!playing&&inventoryOpen19&&shop46&&nearShop54('armor')}
 function owns57(h,id){const q=goods57[id];return q?.weapon!==undefined?h.bag.includes(q.weapon):h.gear46?.owned.includes(id)}
 function equipped57(h,id){const q=goods57[id];return q?.weapon!==undefined?h.weapon===q.weapon:h.gear46?.[gearSpec46[id]?.slot]===id}
+// 0.59 — earned goodwill, derived from completed quests (no save migration).
+function goodwill59(h=hero){
+ const states=world35(h)?.quests58?.states;
+ return ['letter','survey','food'].filter(id=>states?.[id]===2).length
+}
+function purchasePrice59(id,h=hero){
+ const base=goods57[id].buy;
+ return Math.max(sellPrice57(id)+1,Math.ceil(base*(100-5*goodwill59(h))/100))
+}
 function quote57(id,mode,h=hero){
- const q=goods57[id],s=market57(h);if(!q||!s||!['buy','sell'].includes(mode))return {ok:false,reason:'Недоступно',price:0};
- const buy=mode==='buy',price=buy?q.buy:sellPrice57(id),owned=owns57(h,id);
+ const q=goods57[id],s=market57(h);if(!Object.hasOwn(goods57,id)||!q||!s||!['buy','sell'].includes(mode))return {ok:false,reason:'Недоступно',price:0};
+ const buy=mode==='buy',price=buy?purchasePrice59(id,h):sellPrice57(id),owned=owns57(h,id);
  const reason=buy?(owned?'Уже есть':!s.stock[id]?'Нет в наличии':h.gold<price?'Мало монет':'') : !owned?'Нет предмета':equipped57(h,id)?'Сначала снимите':s.stock[id]>=6?'Склад полон':s.purse<price?'Нет денег у кузнеца':'';
  return {ok:!reason,reason,price}
 }
@@ -4604,7 +4613,7 @@ inventory19=function(tab='gear'){
  const e=$('#menu .hc19-gearstats'),s=market57();if(!e||!s)return ret;
  const buys=Object.keys(goods57).filter(id=>!owns57(hero,id)).map(id=>row57(id,'buy')).join('');
  const sells=Object.keys(goods57).filter(id=>owns57(hero,id)).map(id=>row57(id,'sell')).join('');
- e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
+ e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Доверие жителей: '+goodwill59()+'/3 · скидка '+(goodwill59()*5)+'%</p><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
  return ret
 };
 
