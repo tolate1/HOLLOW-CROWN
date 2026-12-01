@@ -285,3 +285,6 @@ Added role-scaled flat entrance paving where existing walkable space permits, wi
 
 # 0.72 — Organic vegetation
 Reworked three shared urban/road tree families with deterministic crown variation, layered directional foliage, preserved inherited opacity and bounded 108-sprite cache. Existing placement and collision untouched. Added sprite clipping, diversity and cache checks plus forest screenshots. Visual acceptance pending.
+
+# 0.73 — Regional trail substrates
+Five existing roads now have individually tuned soil/vegetation palettes, coherent field noise, irregular shoulders and subtle wheel wear. Native pixel material uses world coordinates across cached tile boundaries; road geometry, navigation and placements unchanged. Added five-road boundary consistency tests and ten desktop/mobile captures. Visual acceptance pending.

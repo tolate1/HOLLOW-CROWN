@@ -2855,15 +2855,35 @@ interact35=function(){
  if(foes.some(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<25&&clearLine(f.x,f.y,hero.x,hero.y)))return false;
  return a.kind==='travel'?depart36(a):arrive36(a)
 };
+// 0.73 — distinct trail substrates, coherent world-space terrain.
+const trailPalette73={
+ 'ash-road':{floor:[[74,82,52],[97,103,63]],soil:[133,115,85],dust:[159,140,105]},
+ 'old-wood':{floor:[[48,61,44],[76,85,54]],soil:[109,93,68],dust:[130,115,83]},
+ 'crown-pass':{floor:[[76,80,65],[108,108,87]],soil:[126,119,99],dust:[151,144,122]},
+ 'river-path':{floor:[[54,76,62],[83,103,76]],soil:[110,101,79],dust:[137,127,99]},
+ 'pilgrim-road':{floor:[[69,77,52],[97,103,73]],soil:[129,114,91],dust:[151,134,106]}
+};
+function trailPixel73(r,x,y){
+ const p=trailPalette73[r.id]||trailPalette73['ash-road'],d=Math.abs(y-roadY36(r,x)),seed=r.seed;
+ const field=noise20(x,y,48,seed+730),detail=noise20(x,y,12,seed+731);
+ const grain=pixelNoise(x,y,seed+732),edge=13+(noise20(x,y,21,seed+733)-.5)*7;
+ const ground=mix20(p.floor[0],p.floor[1],.72*field+.28*detail);
+ const shoulder=Math.max(0,Math.min(1,(edge+9-d)/9));
+ const track=Math.max(0,1-Math.abs(d-6)/3);
+ const soil=mix20(p.soil,p.dust,.35+.35*detail-track*.24);
+ let rgb=mix20(ground,soil,shoulder);
+ const fleck=grain<.035?-9:grain>.97?8:Math.round((grain-.5)*5);
+ if(d>edge+6&&grain>.92&&detail>.58)rgb=mix20(rgb,p.dust,.17);
+ return rgb.map(c=>Math.max(0,Math.min(255,c+fleck)))
+}
 function tile36(r,tx,ty){
  const key=r.id+','+tx+','+ty;if(roadTiles36.has(key))return roadTiles36.get(key);
- const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');
- const grass=r.a===2?['#414d38','#4b553b','#535c40']:r.a===3?['#5c6048','#66674e','#6c6b52']:['#5e6843','#687348','#707a4b'];
- for(let y=0;y<64;y+=2)for(let x=0;x<64;x+=2){
-  const wx=tx*64+x,wy=ty*64+y,d=Math.abs(wy-roadY36(r,wx)),v=pixelNoise(wx,wy,r.seed);
-  ctx.fillStyle=d<12?['#908063','#9b896c','#a39172'][v<.2?0:v>.8?2:1]:d<17?'#797958':grass[v<.2?0:v>.8?2:1];ctx.fillRect(x,y,2,2);
-  if(d>18&&v>.97){ctx.fillStyle='#89906a';ctx.fillRect(x,y,1,2)}
+ const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),im=ctx.createImageData(64,64);
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  const rgb=trailPixel73(r,tx*64+x,ty*64+y),i=(y*64+x)*4;
+  im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255;
  }
+ ctx.putImageData(im,0,0);
  roadTiles36.set(key,c);if(roadTiles36.size>192)roadTiles36.delete(roadTiles36.keys().next().value);return c
 }
 const sceneBefore36=scene,artBefore36=combatArt,hudBefore36=updateHUD;
