@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>HollowCrown.Compatibility</AssemblyName><LangVersion>9.0</LangVersion><CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup>
+ <ItemGroup><PackageReference Include="Jint" Version="4.4.0"/><PackageReference Include="Acornima" Version="1.2.0"/></ItemGroup>
+</Project>
