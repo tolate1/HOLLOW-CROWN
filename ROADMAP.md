@@ -79,3 +79,6 @@ Version 12 migration. Persistent district coordinates, validated adjacent moveme
 
 # 0.27 — Enterable interiors and contextual workplaces (experimental)
 Version 13 migration. Enter completed public or owned buildings from nearby entrance, leave only at exit, separate persistent room coordinates, collision-aware room movement, twenty room definitions, level-dependent extra furniture, contextual station actions with proximity checks, SVG renderer and keyboard/click controls. 34314 assertions, 120 public room visits, 31928 route steps, 8 unmodified cleaner shifts; 0.26 regression repeated. No browser/visual/device/combat validation. Shared room geometry and compatibility menus remain; private room scenarios pending. P0 not passed.
+
+# 0.28 — Day cycle and scheduled citizen movement (experimental)
+Version 14 migration. Four persisted periods with one simulation tick at night rollover, deterministic citizen home/work/church/market/protest destinations, hired employee workplace mapping, browser SVG route animation and contextual proximity conversation, night tint. 16101 assertions, 312 NPC routes, 6 completed home and 6 forge lifecycle fixtures with actual purchase/build/training/entry/operation. No browser, visuals, physical device, real motion or storage test. No indoor NPCs, moving actor collision, real-time clock or combat integration. P0 remains open.

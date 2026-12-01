@@ -1,0 +1,21 @@
+{
+  "assertions": 16101,
+  "seeds": 6,
+  "transitions": 24,
+  "pathsChecked": 312,
+  "routeSteps": 15272,
+  "privateHomes": 6,
+  "privateForges": 6,
+  "worked": 6,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "limitations": [
+    "No browser, visual, motion or actual storage validation",
+    "Four manual day phases, not a real-time clock; economic simulation still runs once per day",
+    "Residents animate between computed outside destinations; no physical indoor NPCs or collision between moving actors",
+    "Private house/forge tests use conserved starting capital of 1000 and legal-status fixture; construction and training actions are real",
+    "Initial 250-coin fixture could not afford both properties; affordability needs balance test",
+    "No combat integration; menu actions still available remotely",
+    "0.27 full regression not rerun in this commit"
+  ]
+}
