@@ -31,12 +31,14 @@ public partial class Game : Control
         try{
             if(route.Count>0){walkClock+=delta;if(walkClock>=.035){walkClock=0;canvas.VisualHero=route.Dequeue();if(route.Count==0)canvas.VisualHero=null;canvas.QueueRedraw();}return;}
             if(battle==null)return;
-            bool pressed=Input.IsPhysicalKeyPressed(Key.Space),evade=Input.IsPhysicalKeyPressed(Key.Shift);
-            attack|=pressed&&!attackHeld;dodge|=evade&&!dodgeHeld;attackHeld=pressed;dodgeHeld=evade;
-            int dx=(Input.IsPhysicalKeyPressed(Key.D)||Input.IsPhysicalKeyPressed(Key.Right)?1:0)-(Input.IsPhysicalKeyPressed(Key.A)||Input.IsPhysicalKeyPressed(Key.Left)?1:0);
-            int dy=(Input.IsPhysicalKeyPressed(Key.S)||Input.IsPhysicalKeyPressed(Key.Down)?1:0)-(Input.IsPhysicalKeyPressed(Key.W)||Input.IsPhysicalKeyPressed(Key.Up)?1:0);
-            accumulated=Math.Min(.1,accumulated+delta);
-            while(accumulated>=.025&&battle!=null){accumulated-=.025;BattleCommand("battleTick",new JArray(.025,dx,dy,attack,dodge));attack=dodge=false;}
+            combatInput.Sample(delta,
+                Input.IsPhysicalKeyPressed(Key.A)||Input.IsPhysicalKeyPressed(Key.Left),
+                Input.IsPhysicalKeyPressed(Key.D)||Input.IsPhysicalKeyPressed(Key.Right),
+                Input.IsPhysicalKeyPressed(Key.W)||Input.IsPhysicalKeyPressed(Key.Up),
+                Input.IsPhysicalKeyPressed(Key.S)||Input.IsPhysicalKeyPressed(Key.Down),
+                Input.IsPhysicalKeyPressed(Key.Space),Input.IsPhysicalKeyPressed(Key.Shift));
+            while(battle!=null&&combatInput.TryTakeStep(out var frame))
+                BattleCommand("battleTick",new JArray(frame.Delta,frame.X,frame.Y,frame.Attack,frame.Dodge));
             if(battle!=null)info.Text="Здоровье: "+battle["hero"]["hp"]+"\nПротивник: "+battle["enemy"]["hp"]+"/"+battle["enemy"]["max"]+"\nWASD · Space · Shift";
         }catch(Exception e){GD.PushError(e.Message);message.Text=e.Message;}
     }
