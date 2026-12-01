@@ -1,0 +1,45 @@
+{
+  "assertions": 4437,
+  "seeds": 48,
+  "weeks": 768,
+  "simulatedDays": 5376,
+  "orders": 39,
+  "completed": 39,
+  "enterprises": 48,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regressions": [
+    {
+      "assertions": 3599,
+      "seeds": 512,
+      "uniqueWorlds": 512,
+      "origins": 9,
+      "status": "passed",
+      "runtime": "JavaScript engine, no browser"
+    },
+    {
+      "assertions": 7910,
+      "seeds": 64,
+      "weeks": 1536,
+      "simulatedDays": 10752,
+      "shortageObservations": 484,
+      "jobs": [
+        "bake",
+        "smith",
+        "guard",
+        "haul",
+        "farm"
+      ],
+      "status": "passed",
+      "runtime": "JavaScript engine, no browser"
+    }
+  ],
+  "limitations": [
+    "No browser, visual or physical-device checks",
+    "Tests fund and relocate hero using explicit conserved-money fixtures for construction coverage",
+    "Property is schematic, no physical building placement",
+    "Enterprises are manually operated; no hired production staff or individual NPC routines",
+    "One guild institution per town with skill memberships, no guild politics yet",
+    "Timber/stone not yet transported by NPC road trade"
+  ]
+}
