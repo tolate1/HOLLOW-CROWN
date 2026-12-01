@@ -85,3 +85,6 @@ Inventory capacity, equipment quality, loot, resale and expanded types. 1998 new
 
 ## 0.32 — Гарнизоны и военная служба
 Named local garrisons, bounded budgets, supplies, service ranks and guard/patrol credit. 4330 new model checks and 1998 inventory regression checks passed; 0.31 browser CI passed. 0.32 browser CI pending. Military campaigns, officers with command powers and territorial war remain open. Next 0.33: actual civil appointment/authority and limited public budgets, with permissions and succession audit.
+
+## 0.33a — municipal office (development branch)
+Schema 18 adds appointment of elected councillor as acting mayor/elder, real ruler ID substitution and restoration on dismissal, finite municipal budget, reserve, four public measures, paid administrative shift and term expiry. 928 local JS assertions passed on prepared candidates, eight actual elections, 32 decisions, 8 wages, 8 term expiries. Unity host dual-schema and menus added; integration CI pending, native editor not run on this branch. No provincial/royal succession or natural career balance verified. Separate branch prevents parallel licensed Unity builds.

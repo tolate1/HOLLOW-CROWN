@@ -33,5 +33,14 @@ function menu(w,E){
  const hall=d.buildings.find(b=>["hall","elder"].includes(b.type));if(hall&&!h.room)walk("Служба","К ратуше",entrance(hall));
  if(h.service){add("Служба","Учебная смена","drill",[],E.serviceReason(w,"drill"));add("Служба","Уйти со службы","resign",[],E.serviceReason(w,"resign"));}else add("Служба","Поступить на службу","enlist",[],E.serviceReason(w,"enlist"));
  for(const kind of ["spar","patrol"])add("Служба",kind==="spar"?"Учебный поединок":"Опасный патруль","patrol",[kind],E.patrolReason(w,kind));
+ if(w.version===18){
+ const office=w.governance.office;
+ if(hall&&!h.room)walk("Управление","К ратуше для государственных дел",entrance(hall));
+ if(!office)add("Управление","Получить полномочия главы поселения","appoint",[],E.officeReason(w,"appoint"));
+ else {summary.push("Глава поселения: "+w.settlements.find(s=>s.id===office.settlement).name+" · срок до дня "+office.end);
+ for(const [id,d] of Object.entries(E.decrees))add("Управление",d.name+" · "+d.cost+" из казны","decree",[id],E.officeReason(w,id));
+ add("Управление","Административная смена · 4 монеты","administration",[],E.officeReason(w,"salary"));
+ add("Управление","Сложить полномочия","resignOffice",[],E.officeReason(w,"resign"));}
+ }
  return {groups,summary};
 }

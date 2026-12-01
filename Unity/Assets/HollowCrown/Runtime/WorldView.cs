@@ -20,7 +20,7 @@ namespace HollowCrown.Unity
         private string commandName="",commandArgs="[]";
         private JArray commandNames;
         private bool technical,visualRoute;
-        private bool Full=>session!=null&&display!=null&&(int)display["version"]==17;
+        private bool Full=>session!=null&&display!=null&&((int)display["version"]==17||(int)display["version"]==18);
         private JObject display;
         private Camera view;
         private GameObject layer, actor;
@@ -67,7 +67,7 @@ namespace HollowCrown.Unity
         }
         public bool Import(string json)
         {
-            try{var raw=JObject.Parse(json);if((int)raw["version"]==17){EnsureSession();var r=JObject.Parse(session.Import(json));Accept(r,true);status="Мир 0.32 импортирован";}else SetWorld(WorldSnapshot.Decode(json));return true;}
+            try{var raw=JObject.Parse(json);if((int)raw["version"]==17||(int)raw["version"]==18){EnsureSession();var r=JObject.Parse(session.Import(json));Accept(r,true);status="Хроника импортирована";}else SetWorld(WorldSnapshot.Decode(json));return true;}
             catch(Exception e){status=e.Message;return false;}
         }
         private void SetWorld(WorldSnapshot next)
@@ -339,10 +339,10 @@ namespace HollowCrown.Unity
                     }
                 }
             }
-            GUILayout.Label("Новый мир 0.32 · все правила симуляции");
+            GUILayout.Label("Новый мир 0.33 · государственная карьера");
             seed=GUILayout.TextField(seed,80);
             if(GUILayout.Button("Новый seed"))
-                try{EnsureSession();Accept(JObject.Parse(session.Generate(seed)),true);status="Сгенерирован полный мир 0.32.";}catch(Exception e){status=e.Message;}
+                try{EnsureSession();Accept(JObject.Parse(session.Command("generateOffice",new JArray(seed).ToString(Formatting.None))),true);status="Сгенерирован мир 0.33.";}catch(Exception e){status=e.Message;}
             if(GUILayout.Button("Демонстрационный мир 0.32"))LoadDemo();
             GUILayout.Label("Импорт / отдельный файл Unity");
             importPath=GUILayout.TextField(importPath);
