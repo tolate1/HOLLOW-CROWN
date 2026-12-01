@@ -33,3 +33,6 @@ Previous compatibility CI 46638626077 passed 572 checks with all 69 mutations co
 
 ## CI recovery after license setup
 Run 46640105405 attempt 2: activation configuration gate passed; managed plugins compiled; editor action failed before launching Unity because automatic game-ci CLI release discovery returned GitHub API 403. Pin the pre-CLI test runner v4.3.2 and builder v4.8.2 for reproducibility. Actual activation and native compilation still unverified. Keep all test, build and capture gates enabled.
+
+## CI recovery: disk capacity
+Pinned GameCI actions bypassed the previous 403. Run 46644366805 license gate passed and managed plugins compiled; Docker image extraction failed with no space left on device before Unity launch. Reclaim disk on disposable hosted runners before editor/build jobs, keeping the licence gate and runtime tests intact. Native compilation still unverified.

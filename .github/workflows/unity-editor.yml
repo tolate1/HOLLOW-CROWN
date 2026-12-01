@@ -36,6 +36,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Reclaim disk on ephemeral hosted runner
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/miniconda /usr/local/share/chromium /usr/local/lib/heroku
+          docker system prune -af
+          df -h /
       - name: Prepare managed plugins
         run: python3 UnityCompatibility/prepare.py
       - name: Run real Unity PlayMode and EditMode tests
@@ -72,6 +78,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Reclaim disk on ephemeral hosted runner
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/miniconda /usr/local/share/chromium /usr/local/lib/heroku
+          docker system prune -af
+          df -h /
       - name: Prepare plugins and original art
         run: |
           python3 UnityCompatibility/prepare.py

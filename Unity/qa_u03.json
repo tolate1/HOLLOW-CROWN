@@ -33,17 +33,16 @@
     }
   },
   "native": {
-    "run": 46640105405,
-    "attempt": 2,
+    "run": 46644366805,
     "status": "blocked",
     "licenseGate": "passed",
-    "editor": "failed_before_launch",
-    "error": "Failed to resolve the latest game-ci CLI release: GitHub API returned 403.",
+    "editor": "docker_pull_failed",
+    "error": "no space left on device while extracting Unity editor Docker image",
     "windowsBuild": "skipped",
     "linuxBuild": "skipped",
     "playerCaptures": "not_run",
     "AAA": "N/A",
-    "fix": "Pin test-runner v4.3.2 (pre CLI rewrite) and builder v4.8.2; retry pending"
+    "fix": "Remove unused preinstalled SDKs and prune empty hosted runner Docker cache before pull; verify df in CI. Editor activation not tested."
   },
   "limitations": [
     "Native scene and adapter compile not yet verified by Unity Editor",
