@@ -1,0 +1,76 @@
+/* 0.58 — Small obligations: persistent civilian quests. */
+const quests58={
+ letter:{title:'Письмо плотника',from:'carpenter',to:'scribe54',reward:24,description:'Передайте запечатанное письмо Мартина Эдмунду в торговом городе.'},
+ survey:{title:'Состояние тракта',from:'scribe54',to:'scribe54',reward:28,description:'Осмотрите межевой камень в середине Пепельного тракта и вернитесь к Эдмунду.'},
+ food:{title:'Запас на дорогу',from:'keeper',to:'keeper',reward:16,description:'Передайте Освальду два дорожных пайка.'}
+};
+const names58={carpenter:'Мартин',scribe54:'Эдмунд',keeper:'Освальд'};
+function validQuests58(q){return record45(q)&&q.v===1&&record45(q.states)&&Object.keys(q.states).length===3&&Object.keys(quests58).every(id=>[0,1,2].includes(q.states[id]))&&typeof q.surveyed==='boolean'&&(!q.surveyed||q.states.survey>0)&&(q.states.survey!==2||q.surveyed)}
+function journal58(h=hero){return beginning40(h)?world35(h)?.quests58:null}
+function initJournal58(){if(!beginning40())return null;const w=world35();w.quests58??={v:1,states:{letter:0,survey:0,food:0},surveyed:false};return w.quests58}
+function npc58(id){
+ if(!beginning40()||road36())return null;
+ if(hero.stage===1){const p=residentsPlan42().find(p=>p.id===id),v=p&&residentPose42(p);return v?.place===place37()&&!fleeing44(p)?{p,v}:null}
+ if(hero.stage===2){if(room41()){const a=ownerInside56();return a?.p.id===id&&!townState55(id)?.fear?a:null}
+ const p=townPlans54get().find(p=>p.id===id),v=p&&townPose54(p);return v&&!townState55(id)?.fear?{p,v}:null}
+ return null
+}
+function nearQuestNpc58(id){
+ const a=npc58(id);if(!a)return false;const l=hero.stage===1?law43():cityLaw55();
+ return !l?.bounty&&!l?.pending.length&&Math.hypot(hero.x-a.v.x,hero.y-a.v.y)<=20&&clearLine(hero.x,hero.y,a.v.x,a.v.y)&&!foes.some(f=>f.hp>0&&Math.hypot(hero.x-f.x,hero.y-f.y)<25&&clearLine(hero.x,hero.y,f.x,f.y))
+}
+function questReady58(id){const q=journal58();return q?.states[id]===1&&(id==='letter'||id==='survey'&&q.surveyed||id==='food'&&rationCount40()>=2)}
+let questOpen58=false,holdSurvey58=0;
+function questCommit58(id,mode){
+ const spec=quests58[id],q=journal58();
+ if(!spec||!q||playing||!inventoryOpen19||!questOpen58||!['accept','claim'].includes(mode))return false;
+ if(mode==='accept'?(q.states[id]!==0||!nearQuestNpc58(spec.from)):(!questReady58(id)||!nearQuestNpc58(spec.to)))return false;
+ const next=structuredClone({...hero,foes,drops}),j=journal58(next);j.states[id]=mode==='accept'?1:2;
+ if(mode==='claim'){next.gold+=spec.reward;if(id==='food')next.world35.rations40=rationCount40()-2}
+ const a=saves.slice();a[slot]=next;if(!writeChronicles45(a))return false;
+ world35().quests58=j;hero.gold=next.gold;world35().rations40=next.world35.rations40;saves=a;sound(mode==='claim'?540:330);inventory19('quests58');return true
+}
+function surveyPoint58(){const r=links36.find(r=>r.id==='ash-road');if(!r)return null;const x=Math.round((roadGate36(r,0).x+roadGate36(r,1).x)/2);return {x,y:roadY36(r,x)}}
+function surveyTick58(dt){
+ const q=journal58(),p=surveyPoint58();
+ if(!playing||!q||q.states.survey!==1||q.surveyed||road36()?.id!=='ash-road'||!p||Math.hypot(hero.x-p.x,hero.y-p.y)>13||dodgeTime>0||attackWind>0||!clearLine(hero.x,hero.y,p.x,p.y)){holdSurvey58=0;return}
+ holdSurvey58+=Math.min(.05,Math.max(0,dt));
+ if(holdSurvey58>=.8-1e-6){
+  const next=structuredClone({...hero,foes,drops});journal58(next).surveyed=true;const a=saves.slice();a[slot]=next;
+  if(writeChronicles45(a)){q.surveyed=true;saves=a;sound(540)}holdSurvey58=0
+ }
+}
+const questStartBefore58=start,questTickBefore58=battleTick,questInvBefore58=inventory19,questArtBefore58=combatArt,questHudBefore58=updateHUD,questInteractBefore58=interact35,questResumeBefore58=resume;
+start=function(i){holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
+resume=function(){holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
+battleTick=function(dt){const ret=questTickBefore58(dt);if(Number.isFinite(dt)&&dt>0)surveyTick58(dt);return ret};
+function questCard58(id){
+ const spec=quests58[id],q=journal58(),state=q.states[id],ready=questReady58(id),accept=state===0,allowed=accept?nearQuestNpc58(spec.from):ready&&nearQuestNpc58(spec.to);
+ const status=state===2?'Выполнено':accept?'Доступно':ready?'Можно сдать':'В процессе';
+ const hint=state===2?'Награда получена':accept?'Получить: '+names58[spec.from]:id==='survey'&&!q.surveyed?'Межевой камень на Пепельном тракте':id==='food'&&!ready?'Припасы '+rationCount40()+'/2':'Сдать: '+names58[spec.to];
+ return '<article class="hc19-upgrade hc58-quest"><div class="hc46-title"><b>'+spec.title+'</b><span>'+status+'</span></div><p>'+spec.description+'</p><p>'+hint+' · '+spec.reward+' мон.</p>'+(state===2?'':'<button class="hc19-purchase" '+(allowed?'':'disabled')+' onclick="questCommit58(\''+id+'\',\''+(accept?'accept':'claim')+'\')">'+(accept?'Принять поручение':'Получить награду')+'</button>')+'</article>'
+}
+inventory19=function(tab='gear'){
+ questOpen58=false;
+ if(!beginning40())return questInvBefore58(tab);
+ const ret=questInvBefore58(tab==='quests58'?'gear':tab);
+ if(!inventoryOpen19||!journal58())return ret;
+ if(tab==='quests58'){
+  panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
+  inventoryOpen19=true;questOpen58=true;const back=$('#menu .back');if(back)back.onclick=()=>inventory19('gear')
+ }else if(tab==='gear'){
+  const el=$('#menu .hc19-gearstats');if(el)el.insertAdjacentHTML('afterend','<button class="hc19-secondary" onclick="inventory19(\'quests58\')">Поручения жителей · '+Object.values(journal58().states).filter(v=>v===1).length+'</button>')
+ }return ret
+};
+interact35=function(){
+ const a=action35(),ok=questInteractBefore58();if(ok&&talk42&&a?.resident&&journal58()&&Object.entries(quests58).some(([id,s])=>s.from===a.resident.id&&journal58().states[id]===0))talk42.message+=' У меня есть поручение. Откройте журнал в снаряжении.';return ok
+};
+combatArt=function(){
+ questArtBefore58();const q=journal58(),p=surveyPoint58();
+ if(!playing||!q||q.states.survey!==1||q.surveyed||road36()?.id!=='ash-road'||!p)return;
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));rect(p.x-5,p.y-2,10,3,'#45483b');poly([[p.x-3,p.y],[p.x-3,p.y-11],[p.x,p.y-15],[p.x+4,p.y-11],[p.x+4,p.y]],'#8f8c79');rect(p.x-2,p.y-10,2,9,'#b9b49b');rect(p.x-2,p.y-20,5,5,'#c8af79');if(holdSurvey58>0){rect(p.x-7,p.y-24,14,2,'#3b3e31');rect(p.x-7,p.y-24,14*holdSurvey58/.8,2,'#d7c59b')}}finally{g.restore()}
+};
+updateHUD=function(){
+ questHudBefore58();const q=journal58(),p=surveyPoint58();
+ if(playing&&refs22&&q?.states.survey===1&&!q.surveyed&&road36()?.id==='ash-road'&&p){const n=refs22.nodes;text22(n.objective,'Осмотрите межевой камень');text22(n.count,Math.round(Math.hypot(hero.x-p.x,hero.y-p.y))+' ед.');meter22(n.progress,holdSurvey58/.8*100)}
+};
