@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-01",
+  "head": "f274dd220cb76167594a25d9f24ea446280167a7",
+  "visualSource": {
+    "version": "0.34b",
+    "run": 46654219087,
+    "artifact": 15490952016,
+    "frames": 18,
+    "physical": [
+      {
+        "requested": "1280x800",
+        "actual": "1280x800",
+        "result": "pass"
+      },
+      {
+        "requested": "1440x900",
+        "actual": "1440x900",
+        "result": "pass"
+      },
+      {
+        "requested": "1920x1080",
+        "actual": "1728x1080",
+        "result": "fail"
+      }
+    ],
+    "renderer": "Mesa llvmpipe",
+    "audio": "dummy; asset/event coverage only",
+    "schema": 20,
+    "battleTicks": 46
+  },
+  "family": {
+    "checks": 900,
+    "seeds": 4,
+    "perSeed": [
+      {
+        "checks": 198,
+        "births": 4
+      },
+      {
+        "checks": 216,
+        "births": 3
+      },
+      {
+        "checks": 247,
+        "births": 8
+      },
+      {
+        "checks": 239,
+        "births": 8
+      }
+    ],
+    "births": 23,
+    "heroBirths": 4,
+    "inheritances": 8,
+    "sourceFilesMatched": 25,
+    "normalization": "strip surplus trailing newlines only",
+    "fixtures": true
+  },
+  "scores": {
+    "worldMap": 2,
+    "district": 2,
+    "materials": 3,
+    "combatActors": 4,
+    "combatComposition": 4,
+    "lighting": 2,
+    "palette": 3,
+    "hud": 2,
+    "menus": 2,
+    "informationHierarchy": 2,
+    "motion": null,
+    "particles": null,
+    "audibility": null,
+    "performance": null
+  },
+  "mean": 2.6,
+  "AAA": "FAIL",
+  "ci": {
+    "run": 46662495097,
+    "status": "failure",
+    "detail": "no artifacts or detailed job steps; root cause unconfirmed"
+  },
+  "captureVerifier": {
+    "testedOnPriorArtifact": true,
+    "passedSizes": 2,
+    "failedSizes": 1
+  },
+  "newNativeConfig": "pending CI"
+}

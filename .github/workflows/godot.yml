@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: godot-native-v3
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   simulation:
     runs-on: ubuntu-24.04
@@ -101,8 +101,8 @@ jobs:
           sudo apt-get install -y xvfb libgl1-mesa-dri
           for size in 1280x800 1440x900 1920x1080; do
             out="$PWD/godot-qa/$size"; mkdir -p "$out"
-            LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" "$GODOT" --path Godot --resolution "$size" -- --hc-qa="$out" 2>&1 | tee "$out/player.log"
-            python3 -c 'import json,glob,sys; p=sys.argv[1];r=json.load(open(p+"/runtime-report.json"));assert r["status"]=="passed" and r["audioAssets"]==9 and r["audioEvents"]>0 and len(glob.glob(p+"/*.png"))>=5,r' "$out"
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" "$GODOT" --path Godot --fullscreen --resolution "$size" -- --hc-qa="$out" 2>&1 | tee "$out/player.log"
+            python3 KernelTests/verify-native-captures.py "$out" "$size" --schema 23
           done
       - uses: actions/upload-artifact@v4
         if: always()
