@@ -24,3 +24,6 @@ The manually dispatched licensed editor workflow must pass Unity tests before bu
 
 ## Native build and evidence
 See [BUILD_SETUP.md](BUILD_SETUP.md). Automated license-presence gate, licensed real editor test, Linux/Windows builds, graphical standalone smoke with actual captures at three desktop sizes. Local Windows script uses an existing activated editor. No account credentials are stored in code. These native gates are not yet verified.
+
+### Confirmed blocker
+Native run 46639885768 failed the activation configuration gate; editor/build/player were skipped. Compatibility 46638626077 passed with assets, but a repeat art export hit Node 22 Undici readiness-probe assertion; replaced the probe with drained HEAD request, repeat CI pending. See qa_u03.json.

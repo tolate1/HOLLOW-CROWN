@@ -4,8 +4,12 @@ const fs=require("node:fs/promises"),path=require("node:path"),crypto=require("n
 const root=path.resolve(__dirname,".."),out=path.join(root,"Unity/Assets/Resources/LegacyArt");
 const {chromium}=require(path.join(root,".unity-art-tools/node_modules/playwright"));
 const base="http://127.0.0.1:8765";
-const server=spawn("python3",["-m","http.server","8765","--bind","127.0.0.1"],{cwd:root,stdio:"ignore"});
-async function ready(){for(let i=0;i<80;i++){try{if((await fetch(base+"/index.html")).ok)return;}catch{}await new Promise(r=>setTimeout(r,150));}throw Error("Server unavailable");}
+const server=spawn(process.platform==="win32"?"python":"python3",["-m","http.server","8765","--bind","127.0.0.1"],{cwd:root,stdio:"ignore"});
+const http=require("node:http");
+async function ready(){for(let i=0;i<80;i++){
+ const ok=await new Promise(resolve=>{const req=http.request(base+"/index.html",{method:"HEAD",timeout:1000,agent:false},res=>{res.resume();resolve(res.statusCode===200);});req.on("error",()=>resolve(false));req.on("timeout",()=>req.destroy());req.end();});
+ if(ok)return;await new Promise(r=>setTimeout(r,150));
+}throw Error("Server unavailable");}
 function wav(values,rate){
  const b=Buffer.alloc(44+values.length*2);b.write("RIFF",0);b.writeUInt32LE(b.length-8,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(values.length*2,40);
  for(let i=0;i<values.length;i++)b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,values[i]))*32767),44+i*2);return b;

@@ -1,0 +1,53 @@
+{
+  "baseline": "60c9f890f2e4d291272aba3259d19032f025dd05",
+  "compatibility": {
+    "commit": "315843a59f1c8809a0298a8e8e9204bc64e86d5b",
+    "run": 46638626077,
+    "assertions": 572,
+    "scenarios": 88,
+    "mutators": 69,
+    "status": "passed",
+    "artifact": 15484740391
+  },
+  "realCombat": {
+    "run": 46638936196,
+    "status": "passed",
+    "assertions": 12,
+    "scenarios": [
+      "win",
+      "loss",
+      "retreat"
+    ]
+  },
+  "assets": {
+    "run": 46638626077,
+    "status": "passed",
+    "stageTextures": 4,
+    "actorFrames": 288,
+    "soundSamples": 9,
+    "repeatExport": {
+      "run": 46638936119,
+      "status": "failed",
+      "cause": "Node 22 Undici Parser.finish assertion on fetch readiness probe",
+      "fix": "use node:http HEAD and drain response; Windows Python executable support; retest pending"
+    }
+  },
+  "native": {
+    "run": 46639885768,
+    "status": "blocked",
+    "licenseGate": "failed",
+    "editor": "skipped",
+    "windowsBuild": "skipped",
+    "linuxBuild": "skipped",
+    "playerCaptures": "not_run",
+    "AAA": "N/A",
+    "reason": "Required GitHub Actions Unity activation secrets not configured; no activated local editor in execution environment"
+  },
+  "limitations": [
+    "Native scene and adapter compile not yet verified by Unity Editor",
+    "Hybrid JS interpreter, not full C# migration",
+    "Static battle backgrounds do not implement original per-building dynamic occlusion",
+    "Actual graphical/animation/audio review and device performance not verified",
+    "Player smoke test uses prepared fixtures; no natural gameplay balance verification"
+  ]
+}
