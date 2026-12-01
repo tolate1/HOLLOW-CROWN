@@ -67,3 +67,6 @@ Version 9 migration. Physical warehouse and transit stock included in existing r
 
 # 0.24 — Diplomacy and border economics (experimental)
 Version 10 migration. Bilateral relations for all kingdoms, monthly deterministic changes influenced by crown grievances, neutral/pact/embargo states, royal border tariffs on player and NPC shipments, cheaper duties under pacts, embargo blocks new shipments (existing shipments finish). Capital council advisor can submit paid trade negotiation request, resolved by monthly authority rules. 153 assertions, 480 aggregate days; logistics regression repeated. No browser/visual/device/combat validation. No war, embassies or territorial changes yet. AAA gate not passed.
+
+## 0.24 verification supplement
+Executed all 13 committed model suites from 0.15 through 0.24 on current source in two batches: 39798 assertions passed. No browser, legacy combat, physical device, performance or visual validation. No game code changes.

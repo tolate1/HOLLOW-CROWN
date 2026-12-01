@@ -23,5 +23,79 @@
     "Embargo affects new shipments, already-dispatched shipments finish; hero travel remains possible",
     "Trade request requires capital council role, fixture used to exercise it",
     "Only logistics suite rerun in this commit"
-  ]
+  ],
+  "fullRegression": {
+    "total": 39798,
+    "suites": 13,
+    "sourceCommit": "b2bc1d803a021bc178be698f7ce04cf89f4f8a18",
+    "reports": [
+      {
+        "suite": "test_world15.js",
+        "assertions": 3599,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world16.js",
+        "assertions": 7910,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world17.js",
+        "assertions": 4437,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world18.js",
+        "assertions": 4598,
+        "status": "passed"
+      },
+      {
+        "suite": "test_district18.js",
+        "assertions": 15762,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world19.js",
+        "assertions": 398,
+        "status": "passed"
+      },
+      {
+        "suite": "test_careers19.js",
+        "assertions": 801,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world20.js",
+        "assertions": 1144,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world21.js",
+        "assertions": 414,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world22.js",
+        "assertions": 244,
+        "status": "passed"
+      },
+      {
+        "suite": "test_edges22.js",
+        "assertions": 96,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world23.js",
+        "assertions": 242,
+        "status": "passed"
+      },
+      {
+        "suite": "test_world24.js",
+        "assertions": 153,
+        "status": "passed"
+      }
+    ],
+    "runtime": "JavaScript model, no browser",
+    "execution": "two batches"
+  }
 }
