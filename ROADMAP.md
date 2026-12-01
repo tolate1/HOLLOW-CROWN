@@ -46,3 +46,6 @@ Added collision-aware keyboard/button movement and click-to-walk routing to ever
 
 # 0.19 — Named citizens and household society (experimental)
 Version 5 migration. Deterministic representative families, named citizens, age/skills/occupation/faith/health/hunger/relationships, work and home/church/street routines, household budget sub-balances inside existing money, maturation/birth/death, individual grievances and strikes, church relief, conversations/gifts/mentor training/petitions. Resident panel in world preview. 398 new model assertions, 1440 aggregate simulated days; prior suites rerun. No browser/visual/device/combat validation. Named citizens do not yet replace aggregate production/population; physical NPC rendering and individual property, migration and succession still open. No AAA approval.
+
+## 0.19b — Nutrition and accessible careers
+Fixed personal hunger using aggregate meals already consumed instead of post-consumption stock, moderated chronic starvation damage. Repeated same 12-seed population suite: deaths 906 → 0, births 89 → 92. Six hero shifts: woodcutter, mason, scribe, healer, church assistant, merchant assistant; employer-specific pay, material output, treatment and relief. 801 additional career assertions. No browser/visual validation. Balance provisional; individual citizens remain a representative subset.

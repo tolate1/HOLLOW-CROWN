@@ -37,8 +37,11 @@ function createPopulation(B){
  function spend(w,s,h,p){
  const price=B.price(s,"bread");
  // This is a household budget attribution inside existing consumption. No duplicate bread consumption.
- if(h.gold>=price&&s.stocks.bread>0&&s.hunger<70){h.gold-=price;p.hunger=clamp(p.hunger-9);}else{p.hunger=clamp(p.hunger+3+Math.floor(s.hunger/25));}
- if(p.hunger>=65)p.health=clamp(p.health-2);else p.health=clamp(p.health+1);
+ // Aggregate bread consumption has already happened; a zero remaining stock is not a missed meal.
+ if(s.hunger<30){if(h.gold>=price)h.gold-=price;p.hunger=clamp(p.hunger-8);}
+ else if(h.gold>=price&&s.stocks.bread>0&&s.hunger<85){h.gold-=price;p.hunger=clamp(p.hunger-5);}
+ else p.hunger=clamp(p.hunger+(s.hunger>=85?3:1));
+ if(p.hunger>=90&&s.hunger>=60)p.health=clamp(p.health-1);else if(p.hunger>=75&&w.day%3===0)p.health=clamp(p.health-1);else if(p.hunger<50)p.health=clamp(p.health+1);
  }
  function tick(w){
  reconcile(w);const households=new Map(w.households.map(h=>[h.id,h]));
@@ -52,7 +55,7 @@ function createPopulation(B){
  if(p.location==="work"){const wage=jobs[p.job].pay+Math.min(2,Math.floor(p.skill/10));const unassigned=Math.max(0,s.household-purseSum(w,s.id));if(unassigned>=wage){h.gold+=wage;p.earned+=wage;p.worked++;if(p.worked%5===0)p.skill++;}}
  spend(w,s,h,p);
  if(p.hunger>=60&&p.piety>=40&&w.day%7===0){const church=w.institutions.find(i=>i.settlement===s.id&&i.type==="church");if(church?.treasury>=2){pay(church,"treasury",s,"household",2);h.gold+=2;s.social.relief+=2;}}
- if(p.health===0||age>=85&&rnd(w,p.id,w.day)%360===0){p.alive=false;p.location="home";p.lastStrike=false;s.social.deaths++;event(w,p.name+" умер в "+s.name);if(p.lastStrike)strikers--;}
+ if(p.health===0||age>=85&&rnd(w,p.id,w.day)%360===0){p.alive=false;p.location="home";p.lastStrike=false;s.social.deaths++;event(w,p.name+" умер в "+s.name);}
  }
  s.social.strikers=people.filter(p=>p.alive&&p.lastStrike).length;
  if(s.social.strikers>0){s.dirt=clamp(s.dirt+Math.min(4,s.social.strikers));s.grievances.mayor=clamp(s.grievances.mayor+1);if(w.day%7===0)event(w,s.name+": "+s.social.strikers+" жителей бастуют");}
@@ -67,8 +70,13 @@ function createPopulation(B){
  function gift(w,id){validate(w);const n=clone(w),p=target(n,id),s=local(n),h=n.households.find(h=>h.id===p.household);if(p.lastGift===n.day)fail("Подарок уже передан сегодня");pay(n.hero,"gold",s,"household",2);h.gold+=2;p.lastGift=n.day;p.relation=Math.min(100,p.relation+5);event(n,"Помощь семье "+h.surname);validate(n);return n;}
  function petition(w,id){validate(w);const n=clone(w),p=target(n,id),s=local(n);if(n.hero.social.lastPetition===n.day||p.relation<10||n.hero.reputation<1||p.opinions.mayor<40)fail("Нужны доверие 10, репутация 1 и недовольный гражданин");n.hero.social.lastPetition=n.day;s.social.petitions++;if(s.treasury>=8){pay(s,"treasury",s,"household",5);const h=n.households.find(h=>h.id===p.household);h.gold+=5;s.grievances.mayor=clamp(s.grievances.mayor-4);event(n,"Ратуша удовлетворила прошение семьи "+h.surname);}else event(n,"Ратуша отклонила прошение: нет средств");validate(n);return n;}
  function study(w,id){validate(w);const n=clone(w),p=target(n,id),s=local(n),h=n.households.find(h=>h.id===p.household),skill=jobs[p.job].skill;if(!skill||p.skill<5||p.relation<6||n.hero.lastWorked===n.day||n.hero.social.lastStudy===n.day)fail("Нужны наставник с опытом 5, доверие 6 и свободная смена");pay(n.hero,"gold",s,"household",3);h.gold+=3;n.hero.skills[skill]=(n.hero.skills[skill]||0)+1;n.hero.lastWorked=n.day;n.hero.social.lastStudy=n.day;event(n,p.name+" обучил: "+jobs[p.job].name);validate(n);return n;}
- const api={...B,version:5,jobs,generate,encode,decode,validate,advance,travel,settlementResidents,worksite,talk,gift,petition,study};
- for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel","upgrade","operate","work"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
+ const heroJobs={wood:{name:"Лесоруб",skill:"woodcutting",wage:3},mason:{name:"Каменотёс",skill:"building",wage:3},scribe:{name:"Писарь",skill:"literacy",wage:4},healer:{name:"Помощник лекаря",skill:"medicine",wage:4},priest:{name:"Помощник при церкви",skill:"theology",wage:2},merchant:{name:"Помощник торговца",skill:"trade",wage:3}};
+ function employer(w,id){const s=local(w);return id==="scribe"?w.institutions.find(i=>i.settlement===s.id&&i.type==="library"):id==="healer"||id==="priest"?w.institutions.find(i=>i.settlement===s.id&&i.type==="church"):id==="merchant"?w.institutions.find(i=>i.settlement===s.id&&i.type==="market"):s;}
+ function extraOffers(w){const s=local(w);return Object.entries(heroJobs).filter(([id])=>id==="wood"?s.type==="деревня":!!employer(w,id)).map(([id,j])=>{const level=w.hero.skills[j.skill]||0,wage=j.wage+Math.min(3,Math.floor(level/5)),e=employer(w,id),patient=settlementResidents(w,s.id).some(p=>p.health<100);return {id,name:j.name,skill:j.skill,wage,reason:w.hero.lastWorked===w.day?"Смена уже завершена":e.treasury<wage?"Нет средств":id==="scribe"&&level<1?"Требуется грамотность":id==="healer"&&level<1?"Требуется знание медицины":id==="healer"&&!patient?"Нет пациентов":""};});}
+ function offers(w){return [...B.offers(w),...extraOffers(w)];}
+ function work(w,id){if(!Object.hasOwn(heroJobs,id))return baseAction(w,n=>B.work(n,id));validate(w);const job=extraOffers(w).find(j=>j.id===id);if(!job||job.reason)fail(job?.reason||"Работа недоступна");const n=clone(w),s=local(n);pay(employer(n,id),"treasury",n.hero,"gold",job.wage);if(id==="wood"||id==="mason"){const g=id==="wood"?"wood":"stone";s.stocks[g]+=4;n.materialLedger[g].produced+=4;}if(id==="healer"){const p=settlementResidents(n,s.id).filter(p=>p.health<100).sort((a,b)=>a.health-b.health)[0];p.health=clamp(p.health+8);p.relation=Math.min(100,p.relation+2);}if(id==="priest"){const p=settlementResidents(n,s.id).filter(p=>p.hunger>=30).sort((a,b)=>b.hunger-a.hunger)[0];const church=employer(n,id);if(p&&church.treasury>=2){pay(church,"treasury",s,"household",2);n.households.find(h=>h.id===p.household).gold+=2;s.social.relief+=2;}}n.hero.skills[job.skill]=(n.hero.skills[job.skill]||0)+1;n.hero.lastWorked=n.day;event(n,job.name+": заработано "+job.wage+" монет");validate(n);return n;}
+ const api={...B,version:5,jobs,generate,encode,decode,validate,advance,travel,settlementResidents,worksite,talk,gift,petition,study,offers,work};
+ for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel","upgrade","operate"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
  return Object.freeze(api);
 }
 const HCPopulation=createPopulation(typeof module!=='undefined'&&module.exports?require('./world18.js').HCCivic:HCCivic);

@@ -1,0 +1,35 @@
+{
+  "assertions": 398,
+  "seeds": 12,
+  "simulatedDays": 1440,
+  "initialResidents": 4169,
+  "births": 92,
+  "deaths": 0,
+  "strikersAtEnd": 1144,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "comparison": {
+    "sameSeeds": true,
+    "previousDeaths": 906,
+    "previousBirths": 89
+  },
+  "extraJobs": {
+    "assertions": 801,
+    "jobs": [
+      "wood",
+      "mason",
+      "healer",
+      "priest",
+      "scribe",
+      "merchant"
+    ],
+    "status": "passed"
+  },
+  "limitations": [
+    "No browser or visual test",
+    "Representative population, not full demographic simulation",
+    "Mortality balance still provisional; hunger and wages use aggregate accounting",
+    "New professions are shift-based, not active minigames",
+    "Prior kernel source unchanged"
+  ]
+}

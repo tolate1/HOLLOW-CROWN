@@ -11,7 +11,7 @@ function tests(E,B){
  const v=E.generate("invalid-"+i);v.households[0].gold=1e9;reject(()=>E.validate(v),"double counting");
  }
  // Explicit life-event fixtures, no arbitrary money creation.
- let w=E.generate("life-events"),p=w.residents.find(p=>p.job==="child");p.ageDays=16*360-1;w=E.advance(w);check(w.residents.find(x=>x.id===p.id).job!=="child","maturity");p=w.residents.find(p=>p.alive&&p.role==="adult");p.hunger=100;p.health=1;w=E.advance(w);check(!w.residents.find(x=>x.id===p.id).alive,"death");
+ let w=E.generate("life-events"),p=w.residents.find(p=>p.job==="child");p.ageDays=16*360-1;w=E.advance(w);check(w.residents.find(x=>x.id===p.id).job!=="child","maturity");p=w.residents.find(p=>p.alive&&p.role==="adult");p.hunger=100;p.health=1;w.settlements.find(s=>s.id===p.settlement).hunger=100;w=E.advance(w);check(!w.residents.find(x=>x.id===p.id).alive,"death");
  return {assertions,seeds:12,simulatedDays:days,initialResidents:residents,births,deaths,strikersAtEnd:strikes,status:"passed",runtime:"JavaScript model, no browser"};
 }
 console.log(JSON.stringify(tests(E,B),null,2));
