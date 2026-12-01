@@ -276,3 +276,6 @@ Replaced repetitive front-wall marks with bounded dressed stone courses and cohe
 
 # 0.69 — Roof material pass
 Reworked shared clipped roof surfaces with individual overlapping courses, bounded palette cache, coherent wear and directional lit/shaded contrast. Existing roof geometry and collision unchanged. Added deterministic canvas clipping, tonal contrast and repeatability checks plus desktop/mobile captures. Visual acceptance pending.
+
+# 0.70 — Architectural ground shadow atlas
+Height-scaled directional cast shadows and contact occlusion replace fixed per-building ground shadows. Union paths avoid repeated opacity accumulation across adjacent houses; cached per tier, ground-only. Existing collision, actors and HUD unchanged. Added alpha bounds, caching and viewport evidence tests; visual acceptance pending.

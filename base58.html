@@ -1086,13 +1086,33 @@ groundArt=function(ox,oy){const t=tier20();if(t<2)return terrainBefore20(ox,oy);
 roads=function(n,ox,oy){
  if(n<2)return roadsBefore20(n,ox,oy);
  const t=Math.min(4,n);tiled20(stoneCache20,t,ox,oy,true);
- // Consistent southeast shadows, restricted to ground before any actor is rendered.
- g.save();for(const h of cityPlan(t).houses){
-  const x=h.x,y=h.y+h.h,w=h.w;
-  g.globalAlpha=.13;poly([[x-1,y-4],[x+w+6,y-4],[x+w+24,y+10],[x+18,y+10]],'#1b241d');
-  g.globalAlpha=.20;poly([[x-1,y-3],[x+w+6,y-3],[x+w+13,y+4],[x+5,y+4]],'#20271e');
- }g.restore();
+ // Height-scaled cast shadows and contact occlusion, cached in world coordinates.
+ const a=shadowLayer70(t);g.drawImage(a.canvas,a.x,a.y);
 };
+// 0.70 — ground-only architectural shadow atlas.
+const shadowCache70=new Map();
+function shadowShape70(h){
+ const {x,y,w,h:z}=h,B=y+z;
+ const reach=Math.max(9,Math.min(32,Math.round(z*.55))),fall=Math.max(5,Math.round(reach*.48));
+ return {reach,fall,cast:[[x-1,B-4],[x+w+6,B-4],[x+w+6+reach,B+fall],[x+reach,B+fall]],contact:[[x-1,B-3],[x+w+6,B-3],[x+w+12,B+3],[x+3,B+3]]}
+}
+function shadowLayer70(t){
+ if(shadowCache70.has(t))return shadowCache70.get(t);
+ const houses=cityPlan(t).houses;
+ const x=Math.floor(Math.min(...houses.map(h=>h.x)))-8,y=Math.floor(Math.min(...houses.map(h=>h.y+h.h)))-8;
+ const right=Math.ceil(Math.max(...houses.map(h=>h.x+h.w)))+48,bottom=Math.ceil(Math.max(...houses.map(h=>h.y+h.h)))+24;
+ const canvas=document.createElement('canvas');canvas.width=right-x;canvas.height=bottom-y;
+ const a=canvas.getContext('2d');a.translate(-x,-y);
+ const fill=(pts)=>{a.beginPath();pts.forEach(([u,v],i)=>i?a.lineTo(u,v):a.moveTo(u,v));a.closePath();a.fill()};
+ // Union each tier before filling: adjoining buildings do not multiply opacity at seams.
+ const shapes=houses.map(shadowShape70);
+ for(const [key,color] of [['cast','rgba(23,30,24,.16)'],['contact','rgba(20,25,20,.25)']]){
+  a.fillStyle=color;a.beginPath();
+  for(const s of shapes){s[key].forEach(([u,v],i)=>i?a.lineTo(u,v):a.moveTo(u,v));a.closePath()}
+  a.fill('nonzero');
+ }
+ const layer={canvas,x,y};shadowCache70.set(t,layer);return layer
+}
 function tree20(x,y,t,kind){
  const p=climate20[t].leaf,n=pixelNoise(x,y,736),s=kind===2?1:kind===1?0.8:1.1;
  g.save();g.translate(Math.round(x),Math.round(y));g.scale(s,s);
