@@ -8,3 +8,6 @@ Parallel simulation and native QA, editor/art/dependency caches, verified upstre
 
 ## G0.2a export validation
 G0.1 run 46648493355: native Godot 4.5.1 Mono, OpenGL/llvmpipe, six 1280x800 screenshots, save/load, schema 18, real sparring victory in 46 ticks passed. Windows archive falsely appeared successful despite missing solution and .NET assemblies; do not distribute G0.1 Windows archive. Add solution, reject export error logs and missing assemblies, and test the packaged Windows EXE in headless mode. Linux native screenshots validate rendering separately. Linux audio backend fell back to dummy; audibility unverified. Visual audit: combat assets preserved but oversized/flat, district simplistic grid, UI generic and dense; AAA FAIL, no inferred score for untested effects/performance.
+
+## 0.34a: return to living-world roadmap
+Previous G0.2a CI 46649992488 passed native, simulation, Windows export, and packaged Windows headless launch. Next gameplay schema 19 uses same embedded kernel and adds regional administration; old v17/v18 saves migrate on load, older reference tests preserved. Native test now checks v19 after battle and reload. New CI pending.

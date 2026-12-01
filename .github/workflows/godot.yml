@@ -25,9 +25,10 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: hc-kernel-nuget-${{ hashFiles('KernelTests/*.csproj') }}
-      - name: Test rules and original combat for both save schemas
+      - name: Test rules and original combat for three save schemas
         run: |
           node test_world33.js
+          node test_world34.js
           node KernelTools/bundle.cjs
           node KernelTests/office-smoke.cjs
           node KernelTests/battle-smoke.cjs
@@ -177,7 +178,7 @@ jobs:
           if (!$p.WaitForExit(180000)) { $p.Kill(); throw "Windows player timed out" }
           if ($p.ExitCode -ne 0) { throw "Windows player exit $($p.ExitCode)" }
           $r=Get-Content (Join-Path $out 'runtime-report.json') -Raw | ConvertFrom-Json
-          if ($r.status -ne 'passed' -or $r.schema -ne 18 -or $r.graphical -ne $false) { throw "Unexpected Windows report" }
+          if ($r.status -ne 'passed' -or $r.schema -ne 19 -or $r.graphical -ne $false) { throw "Unexpected Windows report" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

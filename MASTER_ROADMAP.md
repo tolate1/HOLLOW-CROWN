@@ -91,3 +91,6 @@ Schema 18 adds appointment of elected councillor as acting mayor/elder, real rul
 
 ## Godot migration G0.1
 Godot is the sole active native engine. Retain the tested v17/v18 rules, C# core, original pixel assets and original real-time combat kernel. First gate: actual Godot compilation, map/district/interior, action menus, save/load, combat and rendered evidence. No AAA approval until native evidence is verified.
+
+## 0.34a — Наместник области
+Schema 19: promotion after 3 actual municipal measures and a completed/resigned local office, capital hall and reputation/skill requirements; 30-day mandate, replacement/restoration of provincial ruler, 15-coin grants, six-bread direct-road transfers, sanitation investments, paid administrative shift, budget reserve, daily limit and jurisdiction. NPC weekly grants to needy towns added; initial six scenarios did not trigger any NPC grants, targeted fixture pending. 918 local model assertions passed, 6 promotions and expiries; prepared candidate fixtures, natural progression unverified. Godot menu and schema migration integrated; native QA pending. Appointment of local NPC heads, royal power, dynasty and territorial conflict remain open.

@@ -6,3 +6,5 @@ const invalid=JSON.parse(ctx.hcCommand("appoint","[]"));assert.equal(invalid.ok,
 w=c("advance",[1]).world;assert.equal(w.version,18);assert.equal(w.day,1);
 w=c("generate",["legacy-regression"]).world;assert.equal(w.version,17);assert.ok(!c("menu").result.groups["Управление"]);
 console.log("Office host schema/menu/walk/rejection/advance/legacy regression passed.");
+
+let v=c("generateRegion",["regional-integration"]).world;assert.equal(v.version,19);assert.ok(c("menu").result.groups["Область"]);assert.ok(c("menu").result.groups["Управление"]);assert.ok(c("catalog").result.commands.includes("regionSupply"));assert.ok(c("regionReason",["appointRegion"]).result);const denied=JSON.parse(ctx.hcCommand("appointRegion","[]"));assert.equal(denied.ok,false);assert.deepEqual(c("snapshot").world,v);v=c("advance",[1]).world;assert.equal(v.version,19);assert.equal(v.day,1);const legacy=c("generateOffice",["upgrade-old"]).world;v=c("upgradeRegion",[JSON.stringify(legacy)]).world;assert.equal(v.version,19);assert.deepEqual(v.governance,legacy.governance);console.log("Regional host/menu/catalog/atomic rejection/save migration passed.");

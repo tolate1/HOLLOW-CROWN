@@ -33,7 +33,7 @@ function menu(w,E){
  const hall=d.buildings.find(b=>["hall","elder"].includes(b.type));if(hall&&!h.room)walk("Служба","К ратуше",entrance(hall));
  if(h.service){add("Служба","Учебная смена","drill",[],E.serviceReason(w,"drill"));add("Служба","Уйти со службы","resign",[],E.serviceReason(w,"resign"));}else add("Служба","Поступить на службу","enlist",[],E.serviceReason(w,"enlist"));
  for(const kind of ["spar","patrol"])add("Служба",kind==="spar"?"Учебный поединок":"Опасный патруль","patrol",[kind],E.patrolReason(w,kind));
- if(w.version===18){
+ if(w.version>=18){
  const office=w.governance.office;
  if(hall&&!h.room)walk("Управление","К ратуше для государственных дел",entrance(hall));
  if(!office)add("Управление","Получить полномочия главы поселения","appoint",[],E.officeReason(w,"appoint"));
@@ -41,6 +41,23 @@ function menu(w,E){
  for(const [id,d] of Object.entries(E.decrees))add("Управление",d.name+" · "+d.cost+" из казны","decree",[id],E.officeReason(w,id));
  add("Управление","Административная смена · 4 монеты","administration",[],E.officeReason(w,"salary"));
  add("Управление","Сложить полномочия","resignOffice",[],E.officeReason(w,"resign"));}
+ }
+ if(w.version===19){
+ const province=w.provinces.find(p=>p.id===s.province),a=w.regional,office=a.office,group="Область";
+ summary.push(province.name+" · областная казна "+province.treasury+" · стаж "+a.credits[province.id]+"/3");
+ if(office)summary.push("Наместник: "+w.provinces.find(p=>p.id===office.province).name+" · срок до дня "+office.end);
+ if(s.id===province.capital&&hall&&!h.room)walk(group,"К ратуше областной столицы",entrance(hall));
+ if(!office)add(group,"Получить полномочия наместника","appointRegion",[],E.regionReason(w,"appointRegion"));
+ else{
+  add(group,"Сложить полномочия","resignRegion",[],E.regionReason(w,"resignRegion"));
+  add(group,"Смена наместника · 6 монет","regionShift",[],E.regionReason(w,"regionShift"));
+  const towns=w.settlements.filter(t=>t.province===office.province);
+  for(const t of towns){
+   add(group,t.name+" · дотация 15","regionGrant",[t.id],E.regionReason(w,"regionGrant",t.id));
+   add(group,t.name+" · санитарная служба","regionBuild",[t.id],E.regionReason(w,"regionBuild",t.id));
+   for(const a of towns.filter(a=>a.id!==t.id&&w.roads.some(r=>r.a===a.id&&r.b===t.id||r.b===a.id&&r.a===t.id)))add(group,a.name+" → "+t.name+" · 6 хлеба","regionSupply",[a.id,t.id],E.regionReason(w,"regionSupply",t.id,a.id));
+  }
+ }
  }
  return {groups,summary};
 }
