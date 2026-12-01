@@ -4,11 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using HollowCrown.Compatibility;
 
 public partial class Game : Control
 {
-    ChronicleSession session;
+    SessionNode session;
     JObject world, menu, battle;
     MapCanvas canvas;
     Label info, message, section;
@@ -30,8 +29,11 @@ public partial class Game : Control
     {
         try {
             var text=Godot.FileAccess.GetFileAsString("res://Content/WorldKernel.txt");
-            session=new ChronicleSession(text);
+            session=GetNode<SessionNode>("Session");
+            session.Initialize(text);
             CreateUi();
+            session.StateChanged+=_=>world=session.ReadWorld();
+            session.CommandRejected+=(_,reason)=>message.Text=reason;
             combatAudio=new AudioStreamPlayer{VolumeDb=-9,MaxPolyphony=4};AddChild(combatAudio);
             foreach(int id in new[]{90,125,126,127,190,310,390,540,660}){var sound=GD.Load<AudioStream>("res://Content/LegacyArt/cue"+id+".wav");if(sound!=null)cues[id]=sound;}
             qaDir=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--hc-qa="))?.Substring(8);
@@ -42,13 +44,12 @@ public partial class Game : Control
     }
     JObject Call(string method,JArray args=null)
     {
-        var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));
-        if((bool?)r["ok"]!=true)throw new InvalidOperationException((string)r["error"]);return r;
+        return session.Execute(method,args);
     }
     void NewWorld(string value)
     {
         if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        world=(JObject)Call("generateFamilies",new JArray(value))["world"];seed.Text=value;mode="map";Refresh();message.Text="Новая хроника";
+        Call("generateFamilies",new JArray(value));seed.Text=value;mode="map";Refresh();message.Text="Новая хроника";
     }
     void SetMode(string value)
     {
@@ -59,17 +60,17 @@ public partial class Game : Control
     {
         if(route.Count>0)throw new InvalidOperationException("Дождитесь окончания пути");
         if(battle!=null)BattleCommand("battleCheckpoint");
-        var tmp=SavePath+".tmp";System.IO.File.WriteAllText(tmp,world.ToString(Formatting.None));System.IO.File.Move(tmp,SavePath,true);message.Text="Хроника сохранена";
+        session.Save(SavePath);message.Text="Хроника сохранена";
     }
     void Load()
     {
         if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        world=(JObject)Call("upgradeFamilies",new JArray(System.IO.File.ReadAllText(SavePath)))["world"];mode="map";seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
+        session.Load(SavePath);mode="map";seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
     }
     void Execute(string method,JArray args)
     {
         if(battle!=null||route.Count>0)return;
-        var old=(string)world["hero"]["location"];var r=Call(method,args);if(r["world"] is JObject w)world=w;
+        var old=(string)world["hero"]["location"];var r=Call(method,args);
         if(method=="battleStart")
         {
             battle=(JObject)r["result"];mode="battle";accumulated=checkpointClock=0;attack=dodge=attackHeld=dodgeHeld=false;canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;

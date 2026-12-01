@@ -22,17 +22,18 @@ public partial class Game : Control
             SetMode("district");await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
-            world=(JObject)Call("walk",new JArray(new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52}))["world"];
+            Call("walk",new JArray(new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52}));
             Refresh();await Capture("03-arrival");
-            var day=(int)world["day"];world=(JObject)Call("advance",new JArray(1))["world"];if((int)world["day"]!=day+1)throw new Exception("Day");
+            var day=(int)world["day"];Call("advance",new JArray(1));if((int)world["day"]!=day+1)throw new Exception("Day");
             Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
             // Prepared combat fixture. Uses original combat engine and actual frame input.
-            world["hero"]["legalStatus"]="free";foreach(var c in world["hero"]["knowledge"]["cases"])c["paid"]=true;
-            world["hero"]["vitals"]["health"]=100;
-            world["hero"]["gear"]["items"]=JArray.Parse("[{\"id\":\"sword\",\"condition\":100,\"quality\":2}]");
-            world["hero"]["gear"]["equipped"]=JObject.Parse("{\"weapon\":\"sword\",\"armor\":null,\"shield\":null}");
-            world=(JObject)Call("import",new JArray(world.ToString(Formatting.None)))["world"];
-            world=(JObject)Call("patrol",new JArray("spar"))["world"];
+            var fixture=(JObject)world.DeepClone();
+            fixture["hero"]["legalStatus"]="free";foreach(var c in fixture["hero"]["knowledge"]["cases"])c["paid"]=true;
+            fixture["hero"]["vitals"]["health"]=100;
+            fixture["hero"]["gear"]["items"]=JArray.Parse("[{\"id\":\"sword\",\"condition\":100,\"quality\":2}]");
+            fixture["hero"]["gear"]["equipped"]=JObject.Parse("{\"weapon\":\"sword\",\"armor\":null,\"shield\":null}");
+            Call("import",new JArray(fixture.ToString(Formatting.None)));
+            Call("patrol",new JArray("spar"));
             Execute("battleStart",new JArray("godot_qa"));await Capture("04-combat");
             int ticks=0;while(battle!=null&&ticks++<1400)
             {

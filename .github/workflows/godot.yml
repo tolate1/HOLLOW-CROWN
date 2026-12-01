@@ -37,6 +37,7 @@ jobs:
           node test_world38.js
           node KernelTools/bundle.cjs
           node KernelTests/office-smoke.cjs
+          node KernelTests/audit-family-bundle.cjs
           node KernelTests/battle-smoke.cjs
           node KernelTests/export.cjs
           dotnet run --project KernelTests/CompatibilityTests.csproj -c Release

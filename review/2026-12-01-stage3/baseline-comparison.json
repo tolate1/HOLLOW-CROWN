@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "0125a7965594ac2f300c111030dddb83da530522",
+  "baseline": "0a3c0072262aa8b7a42f46c8ab950599a5d4e4a8",
+  "run": 46675561617,
+  "legacyRun": 46675561662,
+  "artifact": 15503140647,
+  "ci": "success",
+  "frames": 18,
+  "identical": 16,
+  "differences": [
+    {
+      "frame": "1440x900/05-combat-motion.png",
+      "changedPixelPercent": 0.0742,
+      "meanAbsoluteChannelDifference": 0.0484
+    },
+    {
+      "frame": "1920x1080/05-combat-motion.png",
+      "changedPixelPercent": 0.564,
+      "meanAbsoluteChannelDifference": 0.3501
+    }
+  ],
+  "native": {
+    "schema": 23,
+    "battleTicks": 46,
+    "audioEvents": 5,
+    "sizes": [
+      "1280x800",
+      "1440x900",
+      "1920x1080"
+    ]
+  },
+  "visualScore": 2.6,
+  "AAA": "FAIL",
+  "motion": null,
+  "audibility": null,
+  "performance": null
+}

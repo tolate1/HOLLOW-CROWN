@@ -12,7 +12,7 @@ public partial class Game : Control
     }
     void BattleCommand(string method,JArray args=null)
     {
-        var before=battle;var r=Call(method,args);if(r["world"] is JObject w)world=w;
+        var before=battle;var r=Call(method,args);
         battle=(JObject)r["result"];canvas.Battle=battle;
         if(before!=null){
             canvas.HeroMoving=MapCanvas.P(before["hero"]).DistanceTo(MapCanvas.P(battle["hero"]))>.01f;
