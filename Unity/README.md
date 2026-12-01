@@ -18,3 +18,6 @@ The original Canvas combat logic is now loaded in an isolated managed runtime wi
 
 ### Reusing original assets
 The compatibility CI also exports four original stage backgrounds, a 288-frame directional character atlas (six hero weapon variants and three enemy types), and nine original procedural sound samples. These generated resources are packed into the prepared-project artifact. Local optional export: `npm install --prefix .unity-art-tools --no-save playwright@1.51.1`, `npx --prefix .unity-art-tools playwright install chromium`, `node UnityCompatibility/export-art.cjs`. Static backgrounds do not preserve per-building dynamic occlusion; frame interpolation, particles, GUI, and final Unity art still need visual review.
+
+### Native build gate
+The manually dispatched licensed editor workflow must pass Unity tests before building a Windows Standalone player. No Unity credentials or license data belong in the repository. The unlicensed CI jobs compile the .NET core and run the original rules but do not constitute an editor or player build. `Unity original battle smoke` drives actual original real-time movement, attacks, defeat and retreat in Node with no synthetic outcome writes.
