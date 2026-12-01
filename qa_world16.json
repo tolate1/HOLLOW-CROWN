@@ -1,0 +1,30 @@
+{
+  "assertions": 7910,
+  "seeds": 64,
+  "weeks": 1536,
+  "simulatedDays": 10752,
+  "shortageObservations": 484,
+  "jobs": [
+    "bake",
+    "smith",
+    "guard",
+    "haul",
+    "farm"
+  ],
+  "status": "passed",
+  "runtime": "JavaScript engine, no browser",
+  "limitations": [
+    "No browser run or screenshots",
+    "Aggregate economy, no individual household simulation",
+    "Instant NPC shipments, no caravan travel time",
+    "No combat integration or live device performance"
+  ],
+  "regression": {
+    "assertions": 3599,
+    "seeds": 512,
+    "uniqueWorlds": 512,
+    "origins": 9,
+    "status": "passed",
+    "runtime": "JavaScript engine, no browser"
+  }
+}

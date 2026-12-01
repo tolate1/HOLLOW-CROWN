@@ -1,0 +1,11 @@
+const Base=require('./world15.js'), E=require('./world16.js');
+function tests(E,Base){let assertions=0;function check(v,m){assertions++;if(!v)throw Error(m);}function reject(f,m){let bad=false;try{f()}catch{bad=true;}check(bad,m);}
+ let shortage=0,allJobs=new Set(),weeks=0;
+ for(let i=0;i<64;i++){const old=Base.generate("economy-"+i),start=E.decode(Base.encode(old));check(start.version===2&&start.hero.gold===old.hero.gold,"migration");check(E.encode(start)===E.encode(E.generate(old.seed)),"migration deterministic");let w=start;const money=E.totals(w).money;for(let j=0;j<24;j++){w=E.advance(w,7);weeks++;check(E.validate(w),"invariants");check(E.totals(w).money===money,"money");check(w.day===(j+1)*7,"day");check(E.encode(w)===E.encode(E.decode(E.encode(w))),"roundtrip");if(w.settlements.some(s=>s.hunger>=30))shortage++;}
+ check(E.encode(E.advance(start,7))===E.encode(E.advance(E.advance(start,3),4)),"chunk deterministic");
+ let n=start;for(const job of E.offers(n).filter(x=>!x.reason)){const result=E.work(n,job.id);allJobs.add(job.id);check(result.hero.gold===n.hero.gold+job.wage,"wage");check(result.hero.skills[job.skill]===(n.hero.skills[job.skill]||0)+1,"xp");check(E.totals(result).money===money,"work money");reject(()=>E.work(result,job.id),"double shift");check(n.hero.lastWorked===-1,"immutable");}
+ const neighbor=E.neighbors(n)[0];const moved=E.travel(n,neighbor.id);check(moved.hero.location===neighbor.id&&moved.day===1,"travel");reject(()=>E.travel(n,"invalid"),"bad travel");
+ const s=n.settlements.find(s=>s.id===n.hero.location);if(n.hero.gold>=E.price(s,"grain")){const bought=E.trade(n,"grain",1,"buy");check(bought.hero.cargo.grain===1,"buy");const sold=E.trade(bought,"grain",1,"sell");check(sold.hero.cargo.grain===0&&sold.hero.gold<=n.hero.gold,"sell");check(E.totals(sold).money===money,"trade money");}
+ reject(()=>E.trade(n,"tools",1,"sell"),"empty cargo");reject(()=>E.advance(n,31),"bounded time");const broken=JSON.parse(E.encode(n));broken.hero.gold++;reject(()=>E.validate(broken),"corrupt money");}
+ check(allJobs.size===5,"all jobs");check(shortage>0,"shortage exists");return {assertions,seeds:64,weeks,simulatedDays:weeks*7,shortageObservations:shortage,jobs:[...allJobs],status:"passed",runtime:"JavaScript engine, no browser"};}
+console.log(JSON.stringify(tests(E,Base),null,2));
