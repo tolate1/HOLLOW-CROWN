@@ -18,4 +18,5 @@ jobs:
       - run: node KernelTools/generate-balance.cjs --check
       - run: node KernelTests/balance-inventory.cjs
       - run: node KernelTests/balance-migration.cjs
-      - run: node test_world16.js && node test_world17.js
+      - run: node KernelTests/combat-balance-parity.cjs
+      - run: node test_world16.js && node test_world17.js && node test_world30.js && node test_world30_bridge.js && node test_world30_edges.js

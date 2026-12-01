@@ -159,5 +159,112 @@
         }
       }
     }
+  },
+  "combat": {
+    "equipment": {
+      "old_sword": {
+        "slot": "weapon",
+        "power": 10,
+        "materials": null,
+        "fee": 0
+      },
+      "staff": {
+        "slot": "weapon",
+        "power": 7,
+        "materials": {
+          "wood": 2
+        },
+        "fee": 2
+      },
+      "sword": {
+        "slot": "weapon",
+        "power": 15,
+        "materials": {
+          "ore": 4,
+          "tools": 1
+        },
+        "fee": 8
+      },
+      "armor": {
+        "slot": "armor",
+        "defense": 3,
+        "materials": {
+          "ore": 6,
+          "tools": 1
+        },
+        "fee": 12
+      },
+      "shield": {
+        "slot": "shield",
+        "defense": 2,
+        "materials": {
+          "wood": 3,
+          "tools": 1
+        },
+        "fee": 5
+      },
+      "dagger": {
+        "slot": "weapon",
+        "power": 9,
+        "materials": {
+          "ore": 2,
+          "tools": 1
+        },
+        "fee": 4
+      },
+      "axe": {
+        "slot": "weapon",
+        "power": 17,
+        "materials": {
+          "wood": 2,
+          "ore": 5,
+          "tools": 1
+        },
+        "fee": 10
+      },
+      "buckler": {
+        "slot": "shield",
+        "defense": 1,
+        "materials": {
+          "wood": 2,
+          "tools": 1
+        },
+        "fee": 3
+      }
+    },
+    "quality": {
+      "powerPerRank": 2,
+      "defensePerRank": 1
+    },
+    "damage": {
+      "minimum": 2,
+      "unarmed": 4,
+      "skillDivisor": 2,
+      "skillBonusMax": 4,
+      "tiredAt": 85,
+      "tiredPenalty": 3
+    },
+    "wear": {
+      "weapon": 4,
+      "armor": 3,
+      "realtimeShield": 2,
+      "tacticalShield": 4
+    },
+    "realtime": {
+      "swingFatigue": 3,
+      "dodgeFatigue": 5,
+      "receivedFatigue": 2,
+      "fleeFatigue": 4,
+      "dodgeBlockedAt": 92,
+      "retreatDistance": 55,
+      "reach": {
+        "staff": 34,
+        "dagger": 23,
+        "axe": 30,
+        "otherWeapon": 31,
+        "unarmed": 19
+      },
+      "shieldDefenseCap": 1
+    }
   }
 }

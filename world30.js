@@ -1,21 +1,14 @@
 // HOLLOW CROWN 0.30a — shared adventurer state, equipment, tactical encounters and terminal runs.
-function createAdventure(B,N){
+function createAdventure(B,N,config){
+ const C=config.combat;
  const clone=x=>JSON.parse(JSON.stringify(x)),ok=x=>Number.isSafeInteger(x)&&x>=0,clamp=x=>Math.max(0,Math.min(100,x)),fail=m=>{throw Error(m);};
- const catalog={
- old_sword:{name:"Старый меч",slot:"weapon",power:10,materials:null,fee:0},
- staff:{name:"Деревянный посох",slot:"weapon",power:7,materials:{wood:2},fee:2},
- sword:{name:"Кованый меч",slot:"weapon",power:15,materials:{ore:4,tools:1},fee:8},
- armor:{name:"Кольчуга",slot:"armor",defense:3,materials:{ore:6,tools:1},fee:12},
- shield:{name:"Деревянный щит",slot:"shield",defense:2,materials:{wood:3,tools:1},fee:5},
- dagger:{name:"Кинжал",slot:"weapon",power:9,materials:{ore:2,tools:1},fee:4},
- axe:{name:"Боевой топор",slot:"weapon",power:17,materials:{wood:2,ore:5,tools:1},fee:10},
- buckler:{name:"Малый щит",slot:"shield",defense:1,materials:{wood:2,tools:1},fee:3}
- };
+ const equipmentNames={old_sword:"Старый меч",staff:"Деревянный посох",sword:"Кованый меч",armor:"Кольчуга",shield:"Деревянный щит",dagger:"Кинжал",axe:"Боевой топор",buckler:"Малый щит"};
+ const catalog=Object.fromEntries(Object.keys(equipmentNames).map(id=>[id,{name:equipmentNames[id],...C.equipment[id]}]));
  const local=w=>w.settlements.find(s=>s.id===w.hero.location);
  function hash(...args){let h=2166136261;for(const c of JSON.stringify(args))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h;}
  function event(w,text){w.events.push({day:w.day,text});if(w.events.length>80)w.events.shift();}
  function item(w,id){return w.hero.gear.items.find(i=>i.id===id);}
- function equipped(w,slot){const id=w.hero.gear.equipped[slot],i=item(w,id);if(!i||!i.condition)return null;const d=catalog[id],q=i.quality||0;return {...d,...(d.power?{power:d.power+q*2}:{defense:d.defense+q}),quality:q};}
+ function equipped(w,slot){const id=w.hero.gear.equipped[slot],i=item(w,id);if(!i||!i.condition)return null;const d=catalog[id],q=i.quality||0;return {...d,...(d.power?{power:d.power+q*C.quality.powerPerRank}:{defense:d.defense+q*C.quality.defensePerRank}),quality:q};}
  function near(a,b){return !!a&&!!b&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=6;}
  function facility(w,types){const d=B.district(w,w.hero.location);return d.buildings.find(b=>types.includes(b.type)&&((w.hero.room?.building===b.id&&B.available(w).some(s=>s.id==="station:0"))||(!w.hero.room&&near(w.hero.scene,N.entrance(b)))));}
  function validate(w){
@@ -62,11 +55,11 @@ function createAdventure(B,N){
  if(move==="flee"){v.fatigue=clamp(v.fatigue+4);resolve(n,"flee");validate(n);return n;}
  if(move==="approach")q.distance=Math.max(1,q.distance-1);
  if(move==="withdraw")q.distance=Math.min(4,q.distance+2);
- if(move==="attack"){const weapon=equipped(n,"weapon"),damage=Math.max(2,(weapon?.power||4)+Math.min(4,Math.floor((h.skills.melee||0)/2))-(v.fatigue>=85?3:0));q.hp=Math.max(0,q.hp-damage);if(weapon)wear(n,"weapon",4);addLog(a,"Удар героя: "+damage);}
+ if(move==="attack"){const weapon=equipped(n,"weapon"),damage=Math.max(C.damage.minimum,(weapon?.power||C.damage.unarmed)+Math.min(C.damage.skillBonusMax,Math.floor((h.skills.melee||0)/C.damage.skillDivisor))-(v.fatigue>=C.damage.tiredAt?C.damage.tiredPenalty:0));q.hp=Math.max(0,q.hp-damage);if(weapon)wear(n,"weapon",C.wear.weapon);addLog(a,"Удар героя: "+damage);}
  v.fatigue=clamp(v.fatigue+(move==="guard"?2:move==="attack"?5:move==="withdraw"?7:3));
  if(!q.hp){resolve(n,"win");validate(n);return n;}
  if(q.distance>1){q.distance--;addLog(a,"Противник приближается");}
- else {const armor=equipped(n,"armor"),shield=equipped(n,"shield"),damage=Math.max(1,q.power-(armor?.defense||0)-(move==="guard"?3+(shield?.defense||0):0));v.health=Math.max(0,v.health-damage);if(armor)wear(n,"armor",3);if(move==="guard"&&shield)wear(n,"shield",4);addLog(a,"Получено урона: "+damage);if(v.health===0)resolve(n,"loss");}
+ else {const armor=equipped(n,"armor"),shield=equipped(n,"shield"),damage=Math.max(1,q.power-(armor?.defense||0)-(move==="guard"?3+(shield?.defense||0):0));v.health=Math.max(0,v.health-damage);if(armor)wear(n,"armor",C.wear.armor);if(move==="guard"&&shield)wear(n,"shield",C.wear.tacticalShield);addLog(a,"Получено урона: "+damage);if(v.health===0)resolve(n,"loss");}
  validate(n);return n;
  }
 
@@ -75,9 +68,9 @@ function createAdventure(B,N){
  function beginRealtime(w,id){validate(w);const e=w.hero.adventure.encounter;if(!e||e.realtime||typeof id!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(id))fail("Нет доступного сражения");const n=clone(w);n.hero.adventure.encounter.realtime={id,checkpoint:null};validate(n);return n;}
  function checkpointRealtime(w,id,c,outcome=null){validate(w);const e=w.hero.adventure.encounter,r=e?.realtime;if(!r||r.id!==id||!validCheckpoint(c)||![null,"win","loss","flee"].includes(outcome))fail("Неверный боевой сеанс");const prev=r.checkpoint||{hp:w.hero.vitals.health,enemyHP:e.hp,swings:0,hits:0,dodges:0,received:0};
  if(c.hp>prev.hp||c.enemyHP>prev.enemyHP||["swings","hits","dodges","received"].some(k=>c[k]<prev[k])||(c.enemyHP<prev.enemyHP&&c.hits===prev.hits)||(c.hp<prev.hp&&c.received===prev.received))fail("Несогласованное состояние боя");
- if(outcome==="win"?(c.enemyHP!==0||c.hp===0):outcome==="loss"?c.hp!==0:outcome==="flee"?(c.hp===0||c.enemyHP===0||Math.hypot(c.x-c.enemyX,c.y-c.enemyY)<55):(c.hp===0||c.enemyHP===0))fail("Неверный исход боя");
+ if(outcome==="win"?(c.enemyHP!==0||c.hp===0):outcome==="loss"?c.hp!==0:outcome==="flee"?(c.hp===0||c.enemyHP===0||Math.hypot(c.x-c.enemyX,c.y-c.enemyY)<C.realtime.retreatDistance):(c.hp===0||c.enemyHP===0))fail("Неверный исход боя");
  const n=clone(w),h=n.hero,a=h.adventure;if(outcome===null){a.encounter.realtime.checkpoint=clone(c);validate(n);return n;}
- h.vitals.health=c.hp;h.vitals.fatigue=clamp(h.vitals.fatigue+c.swings*3+c.dodges*5+c.received*2+(outcome==="flee"?4:0));wear(n,"weapon",c.swings*4);wear(n,"armor",c.received*3);wear(n,"shield",c.received*2);a.turns+=c.swings+c.dodges;resolve(n,outcome);validate(n);return n;
+ h.vitals.health=c.hp;h.vitals.fatigue=clamp(h.vitals.fatigue+c.swings*C.realtime.swingFatigue+c.dodges*C.realtime.dodgeFatigue+c.received*C.realtime.receivedFatigue+(outcome==="flee"?C.realtime.fleeFatigue:0));wear(n,"weapon",c.swings*C.wear.weapon);wear(n,"armor",c.received*C.wear.armor);wear(n,"shield",c.received*C.wear.realtimeShield);a.turns+=c.swings+c.dodges;resolve(n,outcome);validate(n);return n;
  }
 
 
@@ -103,5 +96,5 @@ function createAdventure(B,N){
  for(const k of ["recordStep","recordInteriorStep"])api[k]=(w,p)=>w.hero.alive&&!w.hero.adventure.encounter&&B[k](w,p);
  return Object.freeze(api);
 }
-const HCAdventure=createAdventure(typeof module!=='undefined'&&module.exports?require('./world29.js'):HCActiveWork,typeof module!=='undefined'&&module.exports?require('./district18.js'):DistrictNavigation);
+const HCAdventure=createAdventure(typeof module!=='undefined'&&module.exports?require('./world29.js'):HCActiveWork,typeof module!=='undefined'&&module.exports?require('./district18.js'):DistrictNavigation,typeof module!=='undefined'&&module.exports?require('./balance.generated.js'):HCBalance);
 if(typeof module!=='undefined'&&module.exports)module.exports=HCAdventure;
