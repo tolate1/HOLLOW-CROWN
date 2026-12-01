@@ -46,12 +46,14 @@ namespace HollowCrown.Unity
             var cameraObject=new GameObject("Chronicle Camera");
             cameraObject.transform.SetParent(transform,false);
             view=cameraObject.AddComponent<Camera>();view.orthographic=true;view.clearFlags=CameraClearFlags.SolidColor;
+            cameraObject.AddComponent<AudioListener>();
             view.backgroundColor=C(34,40,33);view.nearClipPlane=.1f;view.farClipPlane=100;view.transform.position=new Vector3(0,0,-10);
             texture=new Texture2D(1,1,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
             texture.SetPixel(0,0,Color.white);texture.Apply();
             tile=Sprite.Create(texture,new Rect(0,0,1,1),new Vector2(.5f,.5f),1);
             importPath=Path.Combine(Application.persistentDataPath,"unity-preview.json");
             LoadDemo();
+            StartQaIfRequested();
         }
         public void LoadDemo()
         {
@@ -254,7 +256,8 @@ namespace HollowCrown.Unity
             GUILayout.Label("Монеты: "+(long)display["hero"]["gold"]);
             if(commandMenu==null){GUILayout.Label("Меню недоступно: "+status);return;}
             foreach(var item in (JArray)commandMenu["summary"])GUILayout.Label((string)item);
-            GUILayout.BeginHorizontal();if(GUILayout.Button("Карта"))BuildMap();if(GUILayout.Button("Район"))OpenDistrict();GUILayout.EndHorizontal();
+            GUI.enabled=!IsMoving;
+            GUILayout.BeginHorizontal();if(GUILayout.Button("Карта"))BuildMap();if(GUILayout.Button("Район"))OpenDistrict();GUILayout.EndHorizontal();GUI.enabled=true;
             var groups=(JObject)commandMenu["groups"];foreach(var g in groups.Properties())if(GUILayout.Button((g.Name==menuGroup?"● ":"")+g.Name))menuGroup=g.Name;
             if(groups[menuGroup] is JArray list)foreach(var a in list)
             {

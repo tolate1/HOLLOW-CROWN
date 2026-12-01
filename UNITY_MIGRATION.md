@@ -27,3 +27,6 @@ Original movement, attack timing, collision layout, AI and funded outcomes are r
 
 ### Art preservation gate
 Offline export uses the actual legacy renderer to create stage textures, directional/pose sprite atlas and original sound samples; no fabricated art or replacement mockup. Native sprite and audio adapters consume generated assets. Offline exporter and actual editor tests are separate gates; neither establishes AAA quality.
+
+## Native build gate expansion
+Previous compatibility CI 46638626077 passed 572 checks with all 69 mutations covered, exported 4 original backgrounds, 288 sprite frames and 9 sound samples. Native QA workflow now explicitly checks license settings, runs editor tests, builds Linux/Windows, launches actual Linux player and captures full frames at three desktop sizes. Local Windows runner provided. Visual AAA remains N/A until actual native evidence is collected.

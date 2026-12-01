@@ -21,3 +21,6 @@ The compatibility CI also exports four original stage backgrounds, a 288-frame d
 
 ### Native build gate
 The manually dispatched licensed editor workflow must pass Unity tests before building a Windows Standalone player. No Unity credentials or license data belong in the repository. The unlicensed CI jobs compile the .NET core and run the original rules but do not constitute an editor or player build. `Unity original battle smoke` drives actual original real-time movement, attacks, defeat and retreat in Node with no synthetic outcome writes.
+
+## Native build and evidence
+See [BUILD_SETUP.md](BUILD_SETUP.md). Automated license-presence gate, licensed real editor test, Linux/Windows builds, graphical standalone smoke with actual captures at three desktop sizes. Local Windows script uses an existing activated editor. No account credentials are stored in code. These native gates are not yet verified.

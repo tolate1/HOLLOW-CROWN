@@ -1,10 +1,31 @@
-name: Unity editor QA (licensed runner)
+name: Unity native editor, player and visual QA
 on:
+  push:
+    branches: [unity-migration]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: unity-native-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  license-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check license configuration without exposing credentials
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ] || { [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; }; then
+            echo "::error::Unity activation not configured. See Unity/BUILD_SETUP.md. No editor or player test was run."
+            exit 1
+          fi
+          echo "License configuration present; activation itself is tested by Unity."
   editor:
+    needs: license-gate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -17,27 +38,30 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Prepare managed plugins
         run: python3 UnityCompatibility/prepare.py
-      - name: Run Unity PlayMode and EditMode tests
+      - name: Run real Unity PlayMode and EditMode tests
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           projectPath: Unity
           unityVersion: 6000.3.0f1
           testMode: all
           artifactsPath: unity-test-results
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Unity test results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: unity-test-results
           path: unity-test-results
-
-  windows-build:
+  build:
     needs: editor
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        platform: [StandaloneLinux64, StandaloneWindows64]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -48,26 +72,58 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Prepare managed plugins and original assets
+      - name: Prepare plugins and original art
         run: |
           python3 UnityCompatibility/prepare.py
           npm install --prefix .unity-art-tools --no-save playwright@1.51.1
           npx --prefix .unity-art-tools playwright install --with-deps chromium
           node UnityCompatibility/export-art.cjs
-      - name: Build Windows player
+      - name: Build native Unity player
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
         with:
           projectPath: Unity
           unityVersion: 6000.3.0f1
-          targetPlatform: StandaloneWindows64
+          targetPlatform: ${{ matrix.platform }}
           buildName: HollowCrown
           allowDirtyBuild: true
       - uses: actions/upload-artifact@v4
-        if: success()
         with:
-          name: HollowCrown-Windows-player
-          path: build/StandaloneWindows64
+          name: HollowCrown-${{ matrix.platform }}
+          path: build/${{ matrix.platform }}
+          if-no-files-found: error
+  graphical-smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HollowCrown-StandaloneLinux64
+          path: player
+      - name: Install software graphics and virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64
+      - name: Run player with graphics at three desktop sizes
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          exe=$(find player -type f \( -name HollowCrown -o -name HollowCrown.x86_64 \) | head -1)
+          test -n "$exe"
+          chmod +x "$exe"
+          for size in 1280x720 1600x900 1920x1080; do
+            width=${size%x*}; height=${size#*x}
+            out="$PWD/native-qa/$size"; mkdir -p "$out"
+            timeout 240 xvfb-run -a -s "-screen 0 ${size}x24" "$exe" -force-glcore -screen-fullscreen 0 -screen-width "$width" -screen-height "$height" -logFile "$out/player.log" -hc-smoke "$out"
+            python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); assert p["status"]=="passed" and len(p["screenshots"])>=5, p' "$out/runtime-report.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Unity-native-runtime-evidence
+          path: native-qa/
+          if-no-files-found: warn

@@ -107,7 +107,7 @@ namespace HollowCrown.Unity
         {
             try
             {
-                string path=Path.Combine(Application.persistentDataPath,"unity-preview.json"),temp=path+".tmp";
+                string path=qaDriving?Path.Combine(qaOutput,"qa-save.json"):Path.Combine(Application.persistentDataPath,"unity-preview.json"),temp=path+".tmp";
                 Directory.CreateDirectory(Application.persistentDataPath);File.WriteAllText(temp,display.ToString(Formatting.None));
                 if(File.Exists(path))File.Replace(temp,path,path+".bak");else File.Move(temp,path);
             }
@@ -117,6 +117,7 @@ namespace HollowCrown.Unity
         {
             try
             {
+                if(qaDriving)return;
                 if(Input.GetKeyDown(KeyCode.Space))attackInput=true;if(Input.GetKeyDown(KeyCode.LeftShift))dodgeInput=true;
                 int dx=(Input.GetKey(KeyCode.RightArrow)||Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.LeftArrow)||Input.GetKey(KeyCode.A)?1:0);
                 int dy=(Input.GetKey(KeyCode.DownArrow)||Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.UpArrow)||Input.GetKey(KeyCode.W)?1:0);
