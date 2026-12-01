@@ -3212,7 +3212,7 @@ action35=function(){
   return null
  }
  const old=actionBefore41();if(old)return old;
- if(![1,2].includes(hero.stage)||road36())return null;
+ if(![1,2,3,4].includes(hero.stage)||road36())return null;
  const q=roomsFor56(hero.stage).find(h=>near(h.door));return q?{kind:'roomEnter41',r:q,p:q.door,label:'Войти · '+q.name}:null
 };
 function safeInteraction41(){
@@ -4668,7 +4668,24 @@ function houses56(){
   if([roomSpawn41,roomExit41,chestPoint41(r),s.inside].every(p=>!roomBlocked41(r,p.x,p.y)))out.push(r)
  }return plans56=out
 }
-function roomsFor56(stage){return stage===1?houses41():stage===2?houses56():[]}
+// 0.75 — public roadside shelters and supply stores, stable region-qualified IDs.
+const outerRooms75=new Map();
+function roomsOuter75(t){
+ if(t!==3&&t!==4)return [];
+ if(outerRooms75.has(t))return outerRooms75.get(t);
+ const out=[];
+ for(const h of cityPlan(t).houses.filter(h=>h.outer74&&['inn','granary'].includes(h.variant))){
+  const door={x:Math.round(h.x+h.w/2),y:h.y+h.h+15};
+  if(solidAt(door.x,door.y,t,2)||!pathTo(35,145,door.x,door.y,t).length)continue;
+  const store=h.variant==='granary';
+  const furniture=store?[['shelf',15,15,36,13],['shelf',108,15,34,13],['barrel',20,44,18,18],['barrel',20,68,18,18],['table',98,51,30,23],['chest',112,82,22,13]]:
+   [['bed',16,20,28,40],['bed',113,20,28,40],['table',61,45,31,22],['hearth',62,10,33,18],['chest',24,82,22,13]];
+  const r={id:'outer-house:'+t+':'+h.x+':'+h.y,stage:t,name:store?'Дорожный склад':'Приют путников',floor:store?'stone':'wood',loot:{gold:0,rations:store?2:1,sword:false},furniture,door,house:h};
+  if([roomSpawn41,roomExit41,chestPoint41(r)].every(p=>!roomBlocked41(r,p.x,p.y))&&roomPath56(r,roomSpawn41,chestPoint41(r)))out.push(r);
+ }
+ outerRooms75.set(t,out);return out
+}
+function roomsFor56(stage){return stage===1?houses41():stage===2?houses56():roomsOuter75(stage)}
 function ownerInside56(r=room41()){
  if(!r?.owner)return null;
  const p=townPlans54get().find(p=>p.id===r.owner),s=townState55(r.owner);
@@ -4730,7 +4747,7 @@ interact35=function(){
 };
 combatArt=function(){
  artBefore56();if(!cityLocal54())return;
- g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));for(const r of houses56()){const {x,y}=r.door;rect(x-5,y-3,10,3,'#65563e');rect(x-4,y-3,8,1,'#bca477');rect(x-1,y-1,2,2,'#c6ae79')}}finally{g.restore()}
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));for(const r of roomsFor56(hero.stage)){const {x,y}=r.door;rect(x-5,y-3,10,3,'#65563e');rect(x-4,y-3,8,1,'#bca477');rect(x-1,y-1,2,2,'#c6ae79')}}finally{g.restore()}
 };
 updateHUD=function(){
  hudBefore56();const r=playing?room41():null;

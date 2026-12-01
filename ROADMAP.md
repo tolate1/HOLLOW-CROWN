@@ -291,3 +291,6 @@ Five existing roads now have individually tuned soil/vegetation palettes, cohere
 
 # 0.74 — Outer hamlets
 Added six outer buildings in tier 3 and twelve in tier 4, grouped in four outer hamlets within existing bounds; tier 2 and its address-based interiors unchanged. Shared collision, navigation, street materials, shadows and rendering consume the expanded plan. Added route and collision assertions plus eight viewport captures. No new interiors or NPCs; older saves occupying new footprints may be relocated by existing start safety. Runtime and visual acceptance pending.
+
+# 0.75 — Outer district interiors
+Existing room system extended to public shelters and stores in tiers 3–4. Region-qualified IDs, walkable furniture layouts, finite ration caches, entry/exit and existing save validation. Added browser tests for entry, loot, repeat prevention and exit. No NPC ownership or rest service yet; runtime and visual confirmation pending.
