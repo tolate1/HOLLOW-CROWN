@@ -1,0 +1,16 @@
+name: Stage 4 balance inventory parity
+on:
+  push:
+    branches: ['stage4/balance-prep']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node KernelTests/balance-inventory.cjs
