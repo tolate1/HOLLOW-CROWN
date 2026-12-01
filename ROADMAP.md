@@ -58,3 +58,6 @@ Version 7 migration. Court in every settlement, academy in towns, budget-backed 
 
 # 0.22 — Livelihood, credit and staffed enterprises (experimental)
 Version 8 migration. Hero hunger/fatigue/health, food consumption with actual bread ledger, automatic meals, street/inn/home rest, exhaustion gates, inn and credit house geometry. Finite lender funds, 30-day loans, 10% fixed interest, partial repayment, overdue restriction. Skilled trusted local NPC hires, one worker per workshop/farm, daily input purchase, output sale, wage to family and real cash flow, remote production, shortage/strike/no funds/no buyer states. 244 assertions, 480 aggregate days; previous knowledge suite repeated. Health floor 1 pending unified death; named employment overlaps aggregate background, no separate warehouse. No browser/visual/device or combat checks. AAA gate not passed. Next: caravan logistics, active professions, actual walkable homes, legal default enforcement, full scene integration.
+
+## 0.22 verification supplement
+96 additional assertions across 8 seeds: loan due/overdue/repayment, free home rest, enterprise shutdown when funds or materials missing, healing and ward effects. Prepared fixtures, no browser. No game code changes.

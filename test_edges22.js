@@ -1,0 +1,13 @@
+const E=require('./world22.js');
+function edgeTests(E){let assertions=0;function check(v,m){assertions++;if(!v)throw Error(m);}function reject(fn,m){let bad=false;try{fn()}catch{bad=true;}check(bad,m);}
+let overdue=0,home=0,stopped=0,heal=0,ward=0;
+for(let i=0;i<8;i++){
+let w=E.generate("edge22-"+i),s=w.settlements.find(s=>s.type==="столица");w.hero.location=s.id;w.hero.legalStatus="free";for(const c of w.hero.knowledge.cases)c.paid=true;w.hero.reputation=1;s.household-=100;w.hero.gold+=100;w.hero.vitals.autoMeal=false;
+const credit=w.institutions.find(c=>c.id===s.id+":credit");if(credit.treasury<10){s.household-=10;credit.treasury+=10;}
+w=E.borrow(w,10);w=E.advance(w,30);check(!E.overdue(w),"due day");w=E.advance(w);check(E.overdue(w),"overdue");reject(()=>E.borrow(w,10),"overdue blocked");w=E.repay(w,0,11);check(!E.overdue(w),"repay clears");overdue++;
+const p=w.plots.find(p=>p.settlement===s.id);p.owner="hero";p.kind="house";p.stage=3;p.level=1;w.hero.vitals.fatigue=100;w.hero.vitals.health=50;w.hero.vitals.hunger=20;const gold=w.hero.gold;w=E.rest(w,"home");check(w.hero.vitals.fatigue===35,"home fatigue");check(w.hero.vitals.health===64,"home health");check(w.hero.gold===gold,"home free");home++;
+w=E.advance(w);let plot=w.plots.find(q=>q.settlement===s.id&&q.id!==p.id);plot.owner="hero";plot.kind="forge";plot.stage=3;plot.level=1;let r=w.residents.find(p=>p.settlement===s.id&&p.job==="smith"&&p.alive);r.skill=5;r.relation=10;r.temper=0;r.piety=0;r.opinions.mayor=0;w=E.hire(w,plot.id,r.id);let city=w.settlements.find(t=>t.id===s.id);city.household+=w.hero.gold;w.hero.gold=0;w=E.advance(w);check(w.employment[0].status==="no_funds"||w.employment[0].status==="shortage","no funds / materials");check(w.employment[0].batches===0,"no output");stopped++;
+city=w.settlements.find(t=>t.id===s.id);city.household-=20;w.hero.gold+=20;w.hero.vitals.fatigue=10;w.hero.vitals.health=100;w.hero.skills.medicine=3;w.hero.skills.magic=3;w.hero.knowledge.progress.salve=3;w.hero.knowledge.progress.ward=4;w.hero.knowledge.focus=12;let patient=w.residents.find(p=>p.settlement===s.id&&p.alive);patient.health=50;w=E.cast(w,"heal");check(w.residents.find(p=>p.id===patient.id).health===65,"heal");heal++;w=E.advance(w);w.hero.vitals.fatigue=10;w.hero.vitals.health=100;const k=w.kingdoms.find(k=>k.capital===s.id);if(!w.hero.knowledge.permits.includes(k.id))w.hero.knowledge.permits.push(k.id);w=E.cast(w,"ward");check(w.settlements.find(t=>t.id===s.id).knowledge.wardUntil===w.day+5,"ward duration");check(E.validate(w),"invariants");ward++;}
+return {assertions,seeds:8,overdue,home,stopped,heal,ward,status:"passed",runtime:"JavaScript model, no browser"};
+}
+console.log(JSON.stringify(edgeTests(E),null,2));
