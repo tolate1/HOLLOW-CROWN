@@ -77,7 +77,7 @@ function menu(w,E){
  }
  }
  }
- if(w.version===21){
+ if(w.version>=21){
  const king=w.kingdoms.find(k=>k.id===w.provinces.find(p=>p.id===s.province).kingdom),a=w.royal,o=a.office,group="Корона";
  const ruler=w.people.find(p=>p.id===king.ruler);summary.push(king.name+" · "+ruler.name+" · налог "+king.taxRate+"% · казна "+king.treasury);
  if(o)summary.push("Корона · легитимность "+o.legitimacy+"%");
@@ -92,6 +92,15 @@ function menu(w,E){
  for(const law of E.royalLaws.filter(l=>l!==realm.law))add(group,"Закон: "+law,"royalLaw",[law],E.royalReason(w,"royalLaw",law));
  for(const p of w.provinces.filter(p=>p.kingdom===o.kingdom)){add(group,p.name+" · дотация 30","royalGrant",[p.id],E.royalReason(w,"royalGrant",p.id));for(const t of w.settlements.filter(s=>s.province===p.id))add(group,t.name+" · помощь населению","royalRelief",[t.id],E.royalReason(w,"royalRelief",t.id));}
  }
+ }
+ if(w.version===22){
+ const group="Королевский двор",o=w.royal.office;
+ const p=w.provinces.find(p=>p.id===s.province),current=w.people.find(x=>x.id===p.ruler);summary.push("Наместник: "+current.name);
+ if(o){for(const p of w.provinces.filter(p=>p.kingdom===o.kingdom)){
+ const a=w.court.posts.find(a=>a.province===p.id);
+ if(!a){for(const c of E.governorCandidates(w,p.id).slice(0,5))add(group,p.name+" · "+c.name+" · лояльность "+c.loyalty,"royalAppointGovernor",[p.id,c.id],E.courtReason(w,"royalAppointGovernor",p.id,c.id));}
+ else{const name=w.people.find(x=>x.id===a.ruler).name;summary.push(p.name+" · "+name+" · лояльность "+a.loyalty+" · до дня "+a.end);for(const [k,v] of Object.entries(E.governorAgendas))add(group,p.name+" · "+v.name,"governorAgenda",[p.id,k],E.courtReason(w,"governorAgenda",p.id,k));add(group,p.name+" · отстранить наместника","royalDismissGovernor",[p.id],E.courtReason(w,"royalDismissGovernor",p.id));}
+ }}
  }
  return {groups,summary};
 }

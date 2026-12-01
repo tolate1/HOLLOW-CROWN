@@ -1,0 +1,18 @@
+{
+  "version": "0.35b",
+  "localNode": "22.16.0",
+  "assertions": 1355,
+  "governors": 4,
+  "decisions": 4,
+  "dismissals": 1,
+  "refusals": 1,
+  "expiries": 1,
+  "deaths": 1,
+  "status": "model_passed",
+  "limitations": [
+    "Prepared candidate support and economy; natural progression unverified",
+    "Active NPC governors remain administrative representatives, not separate daily NPC job schedule",
+    "Godot native/menu QA and packaged Windows regression pending",
+    "No AAA claim"
+  ]
+}

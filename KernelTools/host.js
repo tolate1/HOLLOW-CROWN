@@ -5,14 +5,14 @@ let hcState=null,hcBattle=null;
 function hcCommand(method,json){
  try {
   const args=JSON.parse(json);if(!Array.isArray(args))throw Error("Expected argument array");
-  const E=hcState?.version===21?HCCrown:hcState?.version===20?HCDelegation:hcState?.version===19?HCRegion:hcState?.version===18?HCOffice:HCMilitary;
+  const E=hcState?.version===22?HCCourt:hcState?.version===21?HCCrown:hcState?.version===20?HCDelegation:hcState?.version===19?HCRegion:hcState?.version===18?HCOffice:HCMilitary;
   let result;
   if(hcBattle&&!(["battleTick","battleCheckpoint","battleRetreat","battleStatus","snapshot","catalog"].includes(method)))throw Error("Сначала завершите или приостановите боевой сеанс");
-  if(method==="catalog"){const civic=(hcState?.version||0)>=18,regional=(hcState?.version||0)>=19,delegated=(hcState?.version||0)>=20,royal=hcState?.version===21;return JSON.stringify({ok:true,result:{commands:[...HC_COMMANDS,...(civic?["appoint","resignOffice","decree","administration"]:[]),...(regional?E.regionCommands:[])],queries:[...HC_QUERIES,...(civic?["officeReason"]:[]),...(regional?["regionReason"]:[]),...(delegated?["mayorReason","mayorCandidates"]:[]),...(royal?["royalReason"]:[])]}});}
-  if(["generate","generateOffice","generateRegion","generateDelegation","generateCrown","import","upgradeRegion","upgradeDelegation","upgradeCrown"].includes(method)){
-   const version=method==="import"?JSON.parse(args[0]).version:method==="upgradeCrown"||method==="generateCrown"?21:method==="upgradeDelegation"||method==="generateDelegation"?20:method==="upgradeRegion"?19:method==="generateRegion"?19:method==="generateOffice"?18:17;
-   const api=version===21?HCCrown:version===20?HCDelegation:version===19?HCRegion:version===18?HCOffice:HCMilitary;
-   const n=method==="import"||method==="upgradeRegion"||method==="upgradeDelegation"||method==="upgradeCrown"?api.decode(args[0]):api.generate(args[0]);api.validate(n);hcState=n;
+  if(method==="catalog"){const civic=(hcState?.version||0)>=18,regional=(hcState?.version||0)>=19,delegated=(hcState?.version||0)>=20,royal=(hcState?.version||0)>=21,court=hcState?.version===22;return JSON.stringify({ok:true,result:{commands:[...HC_COMMANDS,...(civic?["appoint","resignOffice","decree","administration"]:[]),...(regional?E.regionCommands:[])],queries:[...HC_QUERIES,...(civic?["officeReason"]:[]),...(regional?["regionReason"]:[]),...(delegated?["mayorReason","mayorCandidates"]:[]),...(royal?["royalReason"]:[]),...(court?["courtReason","governorCandidates"]:[])]}});}
+  if(["generate","generateOffice","generateRegion","generateDelegation","generateCrown","generateCourt","import","upgradeRegion","upgradeDelegation","upgradeCrown","upgradeCourt"].includes(method)){
+   const version=method==="import"?JSON.parse(args[0]).version:method==="upgradeCourt"||method==="generateCourt"?22:method==="upgradeCrown"||method==="generateCrown"?21:method==="upgradeDelegation"||method==="generateDelegation"?20:method==="upgradeRegion"?19:method==="generateRegion"?19:method==="generateOffice"?18:17;
+   const api=version===22?HCCourt:version===21?HCCrown:version===20?HCDelegation:version===19?HCRegion:version===18?HCOffice:HCMilitary;
+   const n=method==="import"||method==="upgradeRegion"||method==="upgradeDelegation"||method==="upgradeCrown"||method==="upgradeCourt"?api.decode(args[0]):api.generate(args[0]);api.validate(n);hcState=n;
    return JSON.stringify({ok:true,world:hcState});
   }
   if(!hcState)throw Error("No world loaded");
@@ -52,7 +52,8 @@ function hcCommand(method,json){
   if(method==="menu")result=menu(w,E);
   else if(method==="officeReason"&&w.version>=18)result=E.officeReason(w,args[0]);
   else if(method==="regionReason"&&w.version>=19)result=E.regionReason(w,...args);
-  else if(w.version===21&&method==="royalReason")result=E.royalReason(w,...args);
+  else if(w.version===22&&["courtReason","governorCandidates"].includes(method))result=E[method](w,...args);
+  else if(w.version>=21&&method==="royalReason")result=E.royalReason(w,...args);
   else if(w.version>=20&&["mayorReason","mayorCandidates"].includes(method))result=E[method](w,...args);
   else if(HC_QUERIES.includes(method))result=E[method](w,...args);
   else if(method==="metadata")result={goods:E.goods,names:E.names,buildings:E.buildings,catalog:E.catalog,ranks:E.ranks,qualities:E.qualities};

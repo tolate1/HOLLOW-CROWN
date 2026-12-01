@@ -21,7 +21,7 @@ function createRegion(B,N){
  function grant(w,p,s,amount,actor){p.treasury-=amount;s.treasury+=amount;w.regional.spent+=amount;if(actor==="npc")w.regional.npcGrants++;history(w,p,"Дотация казне "+s.name,s.id,amount,actor);}
  function normalize(w,oldDay){
   const o=w.regional.office;if(o&&(!w.hero.alive||w.hero.legalStatus==="wanted"||w.justice.custody||w.day>=o.end))close(w,"Полномочия наместника прекращены");
-  if(w.day>oldDay&&w.day%7===0)for(const p of w.provinces){if(w.regional.office?.province===p.id||p.treasury<70)continue;const s=w.settlements.filter(s=>s.province===p.id&&s.treasury<18&&s.grievances.nobility>=35).sort((a,b)=>b.grievances.nobility-a.grievances.nobility||a.treasury-b.treasury||a.id.localeCompare(b.id))[0];if(s)grant(w,p,s,10,"npc");}
+  if(w.day>oldDay&&w.day%7===0)for(const p of w.provinces){if(w.regional.office?.province===p.id||w.court?.posts?.some(o=>o.province===p.id)||p.treasury<70)continue;const s=w.settlements.filter(s=>s.province===p.id&&s.treasury<18&&s.grievances.nobility>=35).sort((a,b)=>b.grievances.nobility-a.grievances.nobility||a.treasury-b.treasury||a.id.localeCompare(b.id))[0];if(s)grant(w,p,s,10,"npc");}
   validate(w);return w;
  }
  function base(w,k,args){validate(w);if(k==="appoint"&&w.regional.office)fail("Сначала сложите полномочия наместника");const n=B[k](project(w),...args);n.version=19;if(k==="decree"){const p=region(n);n.regional.credits[p.id]++;}return normalize(n,w.day);}
