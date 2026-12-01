@@ -297,3 +297,6 @@ Existing room system extended to public shelters and stores in tiers 3–4. Regi
 
 # 0.76 — Shelter rest
 Fixed exterior entrance marker scope for tiers 3–4. Added one restorative stay per shelter per chronicle, costing one ration and restoring up to 45 HP, atomic candidate-save transaction with strict validated IDs. Added browser tests for failed-write rollback, successful rest, duplicate prevention and reload. No time advance or NPC service yet. Runtime/visual acceptance pending.
+
+# 0.77 — Outer inhabitants
+Four named residents across tiers 3–4, deterministic collision-checked home/work routes, offscreen day/night progress, contextual dialogue and persistent injury/death. Existing city/village law unchanged; no outer law, corpse art or actual ownership yet. Added browser route/dialogue/persistence checks. Runtime and visual acceptance pending.

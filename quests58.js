@@ -248,3 +248,90 @@ combatArt=function(){
  const used=world35().rested76?.[r.id];rect(p.x-5,p.y-2,10,3,'#493f32');rect(p.x-4,p.y-2,8,1,used?'#777363':'#c3ac76');
  }finally{g.restore()}
 };
+
+// 0.77 — outer district inhabitants. Persistent route progress, injury and death.
+const outerPeople77=[
+ {id:'miller77',name:'Альбрехт',job:'Кладовщик',t:3,home:[-122,-131],work:[-94,30],hint:'В дорожном складе оставляют припасы для путников.'},
+ {id:'host77',name:'Ингрид',job:'Смотрительница приюта',t:3,home:[-185,382],work:[-150,330],hint:'Отдохните в приюте, если есть дорожный паёк.'},
+ {id:'porter77',name:'Рудольф',job:'Носильщик',t:4,home:[402,-131],work:[410,-55],hint:'Северные склады снабжают город.'},
+ {id:'keeper77',name:'Агнес',job:'Смотрительница приюта',t:4,home:[345,390],work:[370,335],hint:'Южный приют открыт для путешественников.'}
+];
+const outerPlans77=new Map();
+function segment77(a,b,t){
+ const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2));
+ for(let i=0;i<=n;i++)if(solidAt(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,t,1))return false;
+ return true
+}
+function plans77(t){
+ if(outerPlans77.has(t))return outerPlans77.get(t);
+ const out=[];
+ for(const p of outerPeople77.filter(p=>p.t===t)){
+  const h=cityPlan(t).houses.find(h=>h.outer74&&h.x===p.home[0]&&h.y===p.home[1]);
+  if(!h)continue;
+  const a={x:Math.round(h.x+h.w/2),y:h.y+h.h+15},b=findPoint35(t,...p.work,3);
+  if(!b||solidAt(a.x,a.y,t,2))continue;
+  const raw=[a,...pathTo(a.x,a.y,b.x,b.y,t),b],route=[a];let i=0;
+  while(i<raw.length-1){
+   let j=raw.length-1;while(j>i&&!segment77(raw[i],raw[j],t))j--;
+   if(j===i)break;
+   if(Math.hypot(raw[i].x-raw[j].x,raw[i].y-raw[j].y)>.01)route.push(raw[j]);i=j
+  }
+  if(i!==raw.length-1||route.length<2)continue;
+  const cum=[0];for(let j=1;j<route.length;j++)cum.push(cum[j-1]+Math.hypot(route[j].x-route[j-1].x,route[j].y-route[j-1].y));
+  out.push({...p,route,cum,length:cum.at(-1)})
+ }
+ outerPlans77.set(t,out);return out
+}
+function validOuter77(m){
+ return record45(m)&&Object.entries(m).every(([id,s])=>outerPeople77.some(p=>p.id===id)&&record45(s)&&finite45(s.d,0,10000)&&finite45(s.hp,0,10)&&finite45(s.fear,0,25))
+}
+function outerState77(p,h=hero){
+ const w=world35(h);if(!w)return null;
+ w.outer77??={};return w.outer77[p.id]??={d:0,hp:10,fear:0}
+}
+function outerPose77(p,h=hero){
+ const s=outerState77(p,h);if(!s||s.hp<=0)return null;
+ const day=working42(world35(h)?.life42?.minute??480)&&s.fear<=0,d=Math.min(p.length,s.d);
+ if(!day&&d<=.001)return null;
+ let j=1;while(j<p.cum.length-1&&p.cum[j]<d)j++;
+ const a=p.route[j-1],b=p.route[j],k=(d-p.cum[j-1])/(p.cum[j]-p.cum[j-1]);
+ return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,angle:Math.atan2(b.y-a.y,b.x-a.x)+(day?0:Math.PI),moving:day?d<p.length-.001:d>.001,distance:d}
+}
+function visibleOuter77(){
+ if(!playing||!beginning40()||hero.stage<3||hero.stage>4||road36()||room41())return [];
+ return plans77(hero.stage).map(p=>({p,v:outerPose77(p)})).filter(a=>a.v)
+}
+function tickOuter77(dt){
+ if(!playing||!beginning40()||!Number.isFinite(dt)||dt<=0)return;
+ const step=Math.min(.05,dt),day=working42(world35()?.life42?.minute??480);
+ for(const t of [3,4])for(const p of plans77(t)){
+  const s=outerState77(p);if(!s.hp)continue;s.fear=Math.max(0,s.fear-step);
+  const target=day&&s.fear<=0?p.length:0,d=target-s.d;
+  s.d+=Math.sign(d)*Math.min(Math.abs(d),step*(s.fear>0?30:18))
+ }
+}
+const tickBefore77=battleTick,addBefore77=addResidents42,actionBefore77=action35,interactBefore77=interact35,swingBefore77=swing;
+battleTick=function(dt){const ret=tickBefore77(dt);tickOuter77(dt);return ret};
+addResidents42=function(objects){
+ addBefore77(objects);for(const {p,v} of visibleOuter77())objects.push([v.y,()=>drawPerson47(v.x,v.y,{role:'wanderer',weapon:-1,angle:v.angle,moving:v.moving,distance:v.distance})])
+};
+action35=function(){
+ const old=actionBefore77();if(old)return old;
+ const a=visibleOuter77().filter(({v})=>Math.hypot(hero.x-v.x,hero.y-v.y)<=17&&clearLine(hero.x,hero.y,v.x,v.y)).sort((a,b)=>Math.hypot(hero.x-a.v.x,hero.y-a.v.y)-Math.hypot(hero.x-b.v.x,hero.y-b.v.y))[0];
+ return a?{kind:'talk77',p:a.v,resident:a.p,label:'Поговорить · '+a.p.name}:null
+};
+interact35=function(){
+ const a=action35();if(a?.kind!=='talk77')return interactBefore77();
+ if(!safeInteraction41())return false;
+ talk42={place:place37(),left:7,name:a.resident.name,job:a.resident.job,message:a.resident.hint};sound(330);return true
+};
+swing=function(){
+ const before=foes.map(f=>f.hp);swingBefore77();
+ if(hero.weapon===-1&&foes.some((f,i)=>f.hp<before[i]))return;
+ const targets=visibleOuter77().filter(({v})=>hitGeometry49(hero.x,hero.y,attackFacing,v.x,v.y,weapon49()));
+ targets.sort((a,b)=>Math.hypot(hero.x-a.v.x,hero.y-a.v.y)-Math.hypot(hero.x-b.v.x,hero.y-b.v.y));
+ for(const {p,v} of hero.weapon===-1?targets.slice(0,1):targets){
+  const s=outerState77(p);s.hp=Math.max(0,s.hp-Math.max(1,(hero.weapon===-1?1:items[hero.weapon].power)+(hero.talent||0)));s.fear=25;
+  fx.push(materialEvent51({x:v.x,y:v.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)},'cloth'));save()
+ }
+};
