@@ -1,0 +1,34 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.55",
+    "HOLLOW CROWN · DEVELOPMENT 0.56"
+  ],
+  [
+    "return id?houses41().find(p=>p.id===id)||null:null",
+    "return id?roomsFor56(h.stage).find(p=>p.id===id)||null:null"
+  ],
+  [
+    "if(hero.stage!==1||road36())return null;\n const q=houses41().find(h=>near(h.door));",
+    "if(![1,2].includes(hero.stage)||road36())return null;\n const q=roomsFor56(hero.stage).find(h=>near(h.door));"
+  ],
+  [
+    "!houses41().some(r=>r.id===w.inside41.id)",
+    "!roomsFor56(h.stage).some(r=>r.id===w.inside41.id)"
+  ],
+  [
+    "if(a?.kind==='chest41'&&beginning40()){",
+    "if(a?.kind==='chest41'&&beginning40()&&hero.stage===1){"
+  ],
+  [
+    "[60,100].includes(q.fine)",
+    "[25,60,100].includes(q.fine)"
+  ],
+  [
+    "const home=findPoint35(2,...p.home,5),work=findPoint35(2,...p.work,5);",
+    "const home=houses56().find(r=>r.owner===p.id)?.door||findPoint35(2,...p.home,5),work=findPoint35(2,...p.work,5);"
+  ],
+  [
+    "const v=pixelNoise(x,y,411);rect(x,y,16,6,v<.3?'#7a674d':v>.8?'#8d795a':'#827052');rect(x,y+5,16,1,'#5c4e3c');rect(x+(y%12?0:8),y,1,5,'#61523e')",
+    "const v=pixelNoise(x,y,411),stone=r.floor==='stone';rect(x,y,16,6,stone?(v<.3?'#68695e':v>.8?'#8b8b7b':'#797a6d'):(v<.3?'#7a674d':v>.8?'#8d795a':'#827052'));rect(x,y+5,16,1,stone?'#51554e':'#5c4e3c');rect(x+(y%12?0:8),y,1,5,stone?'#555950':'#61523e')"
+  ]
+]

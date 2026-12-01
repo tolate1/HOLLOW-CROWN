@@ -219,7 +219,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 .hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.55</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.56</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -3000,7 +3000,7 @@ function houses41(){
  }
  return plans41=out
 }
-function room41(h=hero){const id=world35(h)?.inside41?.id;return id?houses41().find(p=>p.id===id)||null:null}
+function room41(h=hero){const id=world35(h)?.inside41?.id;return id?roomsFor56(h.stage).find(p=>p.id===id)||null:null}
 const roomBounds41={x0:8,y0:12,x1:148,y1:120},roomExit41={x:78,y:116},roomSpawn41={x:78,y:101};
 function roomBlocked41(r,x,y){
  const b=roomBounds41;if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)return true;
@@ -3024,8 +3024,8 @@ action35=function(){
   return null
  }
  const old=actionBefore41();if(old)return old;
- if(hero.stage!==1||road36())return null;
- const q=houses41().find(h=>near(h.door));return q?{kind:'roomEnter41',r:q,p:q.door,label:'Войти · '+q.name}:null
+ if(![1,2].includes(hero.stage)||road36())return null;
+ const q=roomsFor56(hero.stage).find(h=>near(h.door));return q?{kind:'roomEnter41',r:q,p:q.door,label:'Войти · '+q.name}:null
 };
 function safeInteraction41(){
  return playing&&hero.hp>0&&attackWind<=0&&dodgeTime<=0&&parry32.window<=0&&!foes.some(f=>f.hp>0&&Math.hypot(f.x-hero.x,f.y-hero.y)<25&&clearLine(f.x,f.y,hero.x,hero.y))
@@ -3082,7 +3082,7 @@ scene=function(){
  const r=playing?room41():null;if(!r)return sceneBefore41();
  const ox=Math.round(W/2-hero.x),oy=Math.round(H/2-hero.y);rect(0,0,W,H,'#242722');g.save();try{
  g.translate(ox,oy);rect(-4,-8,164,140,'#332f28');rect(0,0,156,128,'#554b3b');
- for(let y=8;y<124;y+=6)for(let x=8;x<148;x+=16){const v=pixelNoise(x,y,411);rect(x,y,16,6,v<.3?'#7a674d':v>.8?'#8d795a':'#827052');rect(x,y+5,16,1,'#5c4e3c');rect(x+(y%12?0:8),y,1,5,'#61523e')}
+ for(let y=8;y<124;y+=6)for(let x=8;x<148;x+=16){const v=pixelNoise(x,y,411),stone=r.floor==='stone';rect(x,y,16,6,stone?(v<.3?'#68695e':v>.8?'#8b8b7b':'#797a6d'):(v<.3?'#7a674d':v>.8?'#8d795a':'#827052'));rect(x,y+5,16,1,stone?'#51554e':'#5c4e3c');rect(x+(y%12?0:8),y,1,5,stone?'#555950':'#61523e')}
  rect(0,0,156,9,'#51463a');rect(0,8,8,116,'#51463a');rect(148,8,8,116,'#51463a');rect(0,124,68,4,'#4b4135');rect(88,124,68,4,'#4b4135');
  rect(1,2,154,2,'#aa936e');rect(2,10,2,110,'#887353');rect(151,10,2,110,'#8f7856');
  for(const x of [36,108]){rect(x,1,17,7,'#383c33');rect(x+2,2,13,4,'#8c9a82');rect(x+8,2,1,4,'#524e40')}
@@ -3287,7 +3287,7 @@ interact35=function(){
   hero.gold-=l.bounty;l.bounty=0;l.guard.last=null;l.guard.mode='patrol';l.guard.route=[];l.guard.wait=0;
   talk42={place:place37(),left:5,name:'Стражник',job:'Розыск',message:'Штраф уплачен. Можете идти.'};save();sound(330);return true
  }
- if(a?.kind==='chest41'&&beginning40()){
+ if(a?.kind==='chest41'&&beginning40()&&hero.stage===1){
   const r=room41(),witness=witnesses43(),ok=interactBefore43();
   if(ok)recordTheft43(r,witness);
   return ok
@@ -3457,7 +3457,7 @@ function validSlot45(h){
   if(w.town54!==undefined&&!validTown54(w.town54))return false;
   if(w.law55!==undefined&&!validCityLaw55(w.law55))return false;
   if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;
-  if(w.inside41!==undefined&&(!record45(w.inside41)||w.road36!==undefined||!houses41().some(r=>r.id===w.inside41.id)||!validArea45(w.inside41.outside)))return false;
+  if(w.inside41!==undefined&&(!record45(w.inside41)||w.road36!==undefined||!roomsFor56(h.stage).some(r=>r.id===w.inside41.id)||!validArea45(w.inside41.outside)))return false;
   if(w.life42!==undefined){
    const l=w.life42;
    if(!record45(l)||l.v!==1||!finite45(l.minute,0,1440)||!record45(l.people)||Object.values(l.people).some(p=>!record45(p)||!finite45(p.distance,0,10000)||(p.hp44!==undefined&&!finite45(p.hp44,0,10))))return false
@@ -4222,7 +4222,7 @@ function townPlans54get(){
  if(townPlans54)return townPlans54;
  const out=[];
  for(const p of townsfolk54){
-  const home=findPoint35(2,...p.home,5),work=findPoint35(2,...p.work,5);if(!home||!work)continue;
+  const home=houses56().find(r=>r.owner===p.id)?.door||findPoint35(2,...p.home,5),work=findPoint35(2,...p.work,5);if(!home||!work)continue;
   const raw=[home,...pathTo(home.x,home.y,work.x,work.y,2),work],route=[home];let at=0;
   while(at<raw.length-1){
    let j=raw.length-1;while(j>at&&!segmentTown54(raw[at],raw[j]))j--;
@@ -4325,7 +4325,7 @@ function validCityLaw55(l){
  if(!record45(l)||l.v!==1||!finite45(l.bounty,0,1e9)||!Number.isInteger(l.assaults)||l.assaults<0||!Number.isInteger(l.fatal)||l.fatal<0||!record45(l.people)||!Array.isArray(l.pending)||l.pending.length>1000)return false;
  const pos=p=>record45(p)&&finite45(p.x,-300,600)&&finite45(p.y,-300,500);
  if(!Object.entries(l.people).every(([id,s])=>townsfolk54.some(p=>p.id===id)&&record45(s)&&finite45(s.hp,0,10)&&finite45(s.fear,0,25)&&(s.corpse===null||pos(s.corpse))))return false;
- if(!l.pending.every(q=>pos(q)&&townsfolk54.some(p=>p.id===q.witness)&&finite45(q.left,0,4)&&[60,100].includes(q.fine)))return false;
+ if(!l.pending.every(q=>pos(q)&&townsfolk54.some(p=>p.id===q.witness)&&finite45(q.left,0,4)&&[25,60,100].includes(q.fine)))return false;
  const g=l.guard;
  return pos(g)&&finite45(g.hp,0,cityGuardHP55)&&finite45(g.angle,-7,7)&&finite45(g.wind44,0,.65)&&finite45(g.recover44,0,1.15)&&finite45(g.replacement44,0,30)&&[0,1].includes(g.patrol)&&Array.isArray(g.route)&&g.route.length<=500&&g.route.every(pos)&&(g.last===null||pos(g.last))&&(g.goal===null||pos(g.goal))&&finite45(g.wait,0,.6)
 }
@@ -4453,6 +4453,96 @@ updateHUD=function(){
  const l=cityLaw55(),n=refs22.nodes;if(l?.bounty){text22(n.objective,'Розыск · торговый город');text22(n.count,l.bounty+' мон.');meter22(n.progress,100)}
  else if(l?.pending.length){text22(n.objective,'Нападение замечено');text22(n.count,'Свидетель');meter22(n.progress,0)}
 };
+/* 0.56 — Behind the doors: city workshops and homes. */
+const roomSpecs56=[
+ {owner:'smith54',name:'Кузница Герольда',anchor:[276,180],floor:'stone',loot:{gold:16,rations:0,sword:false},furniture:[['hearth',18,12,43,23],['anvil56',22,54,24,16],['rack56',110,16,30,18],['table',102,48,35,20],['chest',115,83,22,13]],inside:{x:65,y:57}},
+ {owner:'baker54',name:'Лавка Марты',anchor:[66,183],floor:'wood',loot:{gold:6,rations:3,sword:false},furniture:[['shelf',15,14,39,13],['shelf',106,14,34,13],['counter56',19,43,48,20],['barrel',118,44,18,18],['chest',24,83,22,13]],inside:{x:87,y:47}},
+ {owner:'scribe54',name:'Дом писаря',anchor:[332,76],floor:'wood',loot:{gold:10,rations:1,sword:false},furniture:[['bed',16,18,28,40],['shelf',110,15,32,14],['desk56',98,49,38,21],['hearth',62,10,33,18],['chest',114,83,22,13]],inside:{x:82,y:65}}
+];
+let plans56=null;
+function houses56(){
+ if(plans56)return plans56;
+ const out=[];
+ for(const s of roomSpecs56){
+  const h=cityPlan(2).houses.find(h=>h.x===s.anchor[0]&&h.y===s.anchor[1]);if(!h)continue;
+  const door={x:Math.round(h.x+h.w/2),y:h.y+h.h+12};
+  if(solidAt(door.x,door.y,2,2)||!pathTo(15,145,door.x,door.y,2).length)continue;
+  const r={...s,id:'city-house:'+h.x+':'+h.y,stage:2,door,house:h};
+  if([roomSpawn41,roomExit41,chestPoint41(r),s.inside].every(p=>!roomBlocked41(r,p.x,p.y)))out.push(r)
+ }return plans56=out
+}
+function roomsFor56(stage){return stage===1?houses41():stage===2?houses56():[]}
+function ownerInside56(r=room41()){
+ if(!r?.owner)return null;
+ const p=townPlans54get().find(p=>p.id===r.owner),s=townState55(r.owner);
+ if(!p||!s||s.hp<=0||townDay55(p)||town54()?.people[p.id]>.001)return null;
+ return {p,v:{...r.inside,angle:Math.PI/2,moving:false,distance:0,working:false}}
+}
+function roomPath56(r,a,b){
+ const queue=[a],seen=new Set([a.x+','+a.y]);let i=0;
+ while(i<queue.length&&queue.length<20000){
+  const p=queue[i++];if(Math.hypot(p.x-b.x,p.y-b.y)<3)return true;
+  for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const q={x:p.x+dx,y:p.y+dy},k=q.x+','+q.y;if(!seen.has(k)&&!roomBlocked41(r,q.x,q.y)){seen.add(k);queue.push(q)}}
+ }return false
+}
+const furnitureBefore56=furniture41,addBefore56=addResidents42,actionBefore56=action35,interactBefore56=interact35,artBefore56=combatArt,hudBefore56=updateHUD,surfaceBefore56=surface51;
+surface51=function(h=hero){return room41(h)?.floor||surfaceBefore56(h)};
+furniture41=function(f,opened){
+ const [kind,x,y,w,h]=f;
+ if(!['anvil56','rack56','counter56','desk56'].includes(kind))return furnitureBefore56(f,opened);
+ rect(x-2,y+h-2,w+5,5,'#342f28');
+ if(kind==='anvil56'){
+  rect(x+6,y+7,w-12,h-7,'#68563e');rect(x+4,y+h-4,w-8,4,'#463c31');
+  poly([[x,y+2],[x+w-5,y],[x+w,y+4],[x+w-6,y+8],[x+5,y+8]],'#3c4745');rect(x+4,y+2,w-9,2,'#acb6a7');rect(x+9,y+8,7,3,'#63716b')
+ }else if(kind==='rack56'){
+  rect(x,y,w,h,'#4e4133');rect(x+2,y+2,w-4,2,'#b19b73');
+  for(let i=0;i<3;i++){rect(x+5+i*8,y+4,2,11,'#899892');rect(x+3+i*8,y+12,6,2,'#ae9668')}
+ }else{
+  rect(x,y,w,h,'#514332');rect(x+2,y+2,w-4,h-6,'#927653');rect(x+2,y+2,w-4,2,'#bba27b');
+  if(kind==='counter56')for(let i=0;i<4;i++){rect(x+5+i*10,y+6,7,5,'#b89c64');rect(x+6+i*10,y+6,5,1,'#ddc18a')}
+  else{rect(x+6,y+6,12,8,'#c7b78d');for(let i=0;i<3;i++)rect(x+8,y+8+i*2,8,1,'#887958');rect(x+w-9,y+8,3,4,'#393c35')}
+ }
+};
+addResidents42=function(objects){
+ addBefore56(objects);const a=ownerInside56();
+ if(a)objects.push([a.v.y,()=>drawPerson47(a.v.x,a.v.y,{role:a.p.id,angle:a.v.angle,weapon:-1})])
+};
+action35=function(){
+ const a=actionBefore56();if(a)return a;
+ const n=ownerInside56();
+ if(n&&Math.hypot(hero.x-n.v.x,hero.y-n.v.y)<=17&&clearLine(hero.x,hero.y,n.v.x,n.v.y))return {kind:'talk56',p:n.v,resident:n.p,label:'Поговорить · '+n.p.name};
+ return null
+};
+interact35=function(){
+ const a=action35(),r=room41();
+ if(a?.kind==='talk56'){
+  if(!safeInteraction41())return false;
+  talk42={place:place37(),left:7,name:a.resident.name,job:a.resident.job,message:a.resident.hint};sound(330);return true
+ }
+ if(a?.kind==='roomEnter41'&&a.r.stage===2){
+  const g=cityLaw55()?.guard;if(g?.hp>0&&cityLaw55().bounty&&Math.hypot(hero.x-g.x,hero.y-g.y)<25&&segmentTown54(g,hero))return false
+ }
+ const witness=a?.kind==='chest41'&&r?.stage===2?ownerInside56(r):null;
+ const seen=witness&&Math.hypot(hero.x-witness.v.x,hero.y-witness.v.y)<=95&&clearLine(witness.v.x,witness.v.y,hero.x,hero.y);
+ const ok=interactBefore56();
+ if(ok&&a?.kind==='chest41'&&r?.stage===2){
+  const l=initCityLaw55();l.thefts56=(l.thefts56||0)+1;
+  if(seen){l.pending.push({witness:witness.p.id,left:4,fine:25,x:r.door.x,y:r.door.y});talk42={place:place37(),left:5,name:witness.p.name,job:witness.p.job,message:'Это чужие вещи. Я сообщу страже.'}}
+  save()
+ }return ok
+};
+combatArt=function(){
+ artBefore56();if(!cityLocal54())return;
+ g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));for(const r of houses56()){const {x,y}=r.door;rect(x-5,y-3,10,3,'#65563e');rect(x-4,y-3,8,1,'#bca477');rect(x-1,y-1,2,2,'#c6ae79')}}finally{g.restore()}
+};
+updateHUD=function(){
+ hudBefore56();const r=playing?room41():null;
+ if(r?.stage!==2||!refs22)return;
+ const n=refs22.nodes,l=cityLaw55();text22(n.region,r.name);
+ if(l?.bounty){text22(n.objective,'Розыск · торговый город');text22(n.count,l.bounty+' мон.');meter22(n.progress,100)}
+ else if(l?.pending.length){text22(n.objective,'Кража замечена');text22(n.count,'Свидетель');meter22(n.progress,0)}
+};
+
 // All save validators and their constant dependencies must exist before boot.
 bootChronicles45();
 
