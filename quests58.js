@@ -70,8 +70,8 @@ function surveyTick58(dt){
  }
 }
 const questStartBefore58=start,questTickBefore58=battleTick,questInvBefore58=inventory19,questArtBefore58=combatArt,questHudBefore58=updateHUD,questInteractBefore58=interact35,questResumeBefore58=resume;
-start=function(i){holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
-resume=function(){holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
+start=function(i){dialogueNpc65=null;holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
+resume=function(){dialogueNpc65=null;holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
 battleTick=function(dt){const ret=questTickBefore58(dt);if(Number.isFinite(dt)&&dt>0)surveyTick58(dt);return ret};
 // 0.61 — restitution via the city scribe; transactional and never clears criminal bounty.
 const restitutionCost61=40;
@@ -158,13 +158,43 @@ function questCard58(id){
  const hint=blocked?'Погиб: '+names58[blocked]:state===2?(id==='food'&&q.foodResolution64==='donation'?'Закупка оплачена':'Награда получена'):accept?'Получить: '+names58[spec.from]:id==='survey'&&!q.surveyed?'Межевой камень на Пепельном тракте':id==='food'&&!ready?'Припасы '+rationCount40()+'/2':'Сдать: '+names58[spec.to];
  return '<article class="hc19-upgrade hc58-quest"><div class="hc46-title"><b>'+spec.title+'</b><span>'+status+'</span></div><p>'+spec.description+'</p><p>'+hint+(id==='food'&&q.foodResolution64==='donation'?'':' · '+spec.reward+' мон.')+'</p>'+(state===2||blocked?'':'<button class="hc19-purchase" '+(allowed?'':'disabled')+' onclick="questCommit58(\''+id+'\',\''+(accept?'accept':'claim')+'\')">'+(accept?'Принять поручение':'Получить награду')+'</button>')+donationButton64(id,state,blocked)+'</article>'
 }
+// 0.65 — contextual conversations, reusing verified quest transactions.
+let dialogueNpc65=null;
+function dialogueQuests65(id,h=hero){
+ const q=journal58(h);if(!q)return [];
+ return Object.keys(quests58).filter(key=>{
+  const s=quests58[key],state=q.states[key];
+  return !questBlock581(key,h)&&(state===0&&s.from===id||state===1&&s.to===id)
+ })
+}
+function dialogueAvailable65(id){
+ return personalIds62.includes(id)&&nearQuestNpc58(id)&&
+ (dialogueQuests65(id).length>0||world35()?.personal62?.[id]>0||id==='scribe54'&&cityLaw55()?.notoriety60>0)
+}
+function renderDialogue65(id){
+ const n=npc58(id);if(!n||!nearQuestNpc58(id))return false;
+ const line=personalLine62(id)||n.p.hint,quests=dialogueQuests65(id);
+ questOpen58=true;
+ panel(n.p.name,'<section class="hc65-dialogue"><div class="eyebrow">'+n.p.job+'</div><p class="hc65-line">'+line+'</p><div class="hc65-actions">'+quests.map(questCard58).join('')+(id==='scribe54'?restitutionCard61():'')+reconciliationCards63()+'</div><button class="hc19-secondary" onclick="dialogueNpc65=null;inventory19(\'quests58\')">Все поручения</button><button class="primary hc19-return" onclick="resume()">Закончить разговор</button></section>');
+ inventoryOpen19=true;questOpen58=true;dialogueNpc65=id;
+ const back=$('#menu .back');if(back){back.onclick=resume;back.textContent='‹ Закончить разговор'}
+ return true
+}
+function openDialogue65(id){
+ if(!safeInteraction41()||!dialogueAvailable65(id))return false;
+ save();playing=false;keys={};document.body.classList.remove('play');inventoryOpen19=true;questOpen58=true;
+ if(renderDialogue65(id))return true;
+ resume();return false
+}
 inventory19=function(tab='gear'){
  questOpen58=false;
  if(!beginning40())return questInvBefore58(tab);
+ const active=dialogueNpc65;dialogueNpc65=null;
  const ret=questInvBefore58(tab==='quests58'?'gear':tab);
  if(!inventoryOpen19||!journal58())return ret;
  if(tab==='quests58'){
   questOpen58=true;
+  if(active&&renderDialogue65(active))return ret;
   panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+restitutionCard61()+reconciliationCards63()+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
   inventoryOpen19=true;questOpen58=true;const back=$('#menu .back');if(back)back.onclick=()=>inventory19('gear')
  }else if(tab==='gear'){
@@ -172,7 +202,8 @@ inventory19=function(tab='gear'){
  }return ret
 };
 interact35=function(){
- const a=action35(),previous=talk42,ok=questInteractBefore58();if(ok&&talk42&&talk42!==previous&&a?.resident){const line=personalLine62(a.resident.id);if(line)talk42.message=line}if(ok&&talk42&&talk42!==previous&&a?.resident&&journal58()&&Object.entries(quests58).some(([id,s])=>s.from===a.resident.id&&journal58().states[id]===0&&!questBlock581(id)))talk42.message+=' У меня есть поручение. Откройте журнал в снаряжении.';return ok
+ const a=action35();if(a?.resident&&!a.shop&&['talk42','talk54','talk56'].includes(a.kind)&&openDialogue65(a.resident.id))return true;
+ const previous=talk42,ok=questInteractBefore58();if(ok&&talk42&&talk42!==previous&&a?.resident){const line=personalLine62(a.resident.id);if(line)talk42.message=line}if(ok&&talk42&&talk42!==previous&&a?.resident&&journal58()&&Object.entries(quests58).some(([id,s])=>s.from===a.resident.id&&journal58().states[id]===0&&!questBlock581(id)))talk42.message+=' У меня есть поручение. Откройте журнал в снаряжении.';return ok
 };
 combatArt=function(){
  questArtBefore58();const q=journal58(),p=surveyPoint58();

@@ -258,3 +258,6 @@ Smith and baker refuse trade at negative personal standing; interaction becomes 
 
 # 0.64 — Alternate civilian resolution
 Supply request may be completed by donating 10 gold instead of delivering two rations. Donation consumes gold, retains rations, grants the same one-time goodwill but no cash reward. Optional validated outcome in existing journal; old saves remain valid. Journal records chosen outcome. Build reconstruction matched; focused regression added; runtime/visual evidence pending. No AAA approval.
+
+# 0.65 — Contextual conversations
+NPCs with local quests or reconciliation now open a contextual conversation showing relevant actions, reusing verified transactions. Ordinary dialogue and merchant flows retained. Conversation resets on resume/start; full journal remains accessible. New panel style and isolated selection tests; browser visual and runtime confirmation pending.
