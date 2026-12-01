@@ -321,3 +321,6 @@ Four outer residents now have role-specific width/height, facial complexion and 
 
 # 0.84 — Armor materials
 Reworked mail weave, leather panels/seams and helmet faceting at native pixel scale. Directional details and back-facing armor preserved; no combat/stat changes. Added 24 deterministic equipment/direction raster checks and canvas atlas. CI 0.79 succeeded; 0.84 visual acceptance pending.
+
+# 0.85 — Weapon art
+Five blade profiles with individual taper, width, crossguard, grip and steel colors; spear socket and shaft detail. Existing nominal lengths and combat definitions preserved. Added 30 deterministic raster cases and weapon atlas capture. Runtime and visual acceptance pending.
