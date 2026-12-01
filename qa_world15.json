@@ -1,0 +1,13 @@
+{
+  "assertions": 3599,
+  "seeds": 512,
+  "uniqueWorlds": 512,
+  "origins": 9,
+  "status": "passed",
+  "runtime": "JavaScript engine, no browser",
+  "limitations": [
+    "Tests executed against in-memory JavaScript implementation, not browser",
+    "No browser screenshots or visual benchmark",
+    "No live ticks, job gameplay, combat integration, or real browser storage verification"
+  ]
+}
