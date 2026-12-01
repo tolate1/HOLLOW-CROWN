@@ -91,3 +91,6 @@ Distinct deterministic synthesized cloth/leather/metal hits and grass/dirt/stone
 
 ## 0.51 QA follow-up
 Registered step51 in existing scene effect dispatch (feel09) so exterior settlement footsteps render, not only road/interior overlay. Syntax check passed; real raster test pending.
+
+# 0.52 — Hours of ash / clock-driven atmosphere
+Smooth 24-hour ambient color/darkness interpolation tied to existing persisted life42 clock. Maximum ambient dark overlay .48, local player readability fill, anchored village/city light pools, interior hearth/window lights with day-dependent strength, same-size reusable lighting canvas, HUD time phase. Gameplay/AI unchanged, combat overlays drawn after atmosphere; old campaign unchanged. 18/18 isolated checks passed; four viewport dawn/noon/sunset/night and interior captures and luminance regression pending CI. Limitations: no directional moving sun shadows, no light occlusion/physical GI, no actual weather, no visual acceptance. 0.51 CI in progress at initial check. No merge or AAA approval.

@@ -219,7 +219,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 .hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.51</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.52</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -3985,6 +3985,91 @@ combatArt=function(){
  g.save();try{g.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
  for(const e of fx)if(e.kind==='step51'||e.material51&&['hit','hurt'].includes(e.kind))impact09(g,e)
  }finally{g.restore()}
+};
+
+/* 0.52 — Hours of ash: persistent-clock daylight and world anchored local lighting. */
+const hours52=[
+ [0,.48,[18,26,34],'Ночь'],[300,.48,[18,26,34],'Ночь'],[360,.30,[75,57,51],'Рассвет'],
+ [450,.07,[166,123,74],'Утро'],[600,0,[119,109,79],'День'],[960,0,[119,109,79],'День'],
+ [1080,.12,[135,86,52],'Закат'],[1170,.34,[49,43,59],'Сумерки'],[1260,.48,[18,26,34],'Ночь'],[1440,.48,[18,26,34],'Ночь']
+];
+function daylight52(minute){
+ const t=Number.isFinite(minute)?((minute%1440)+1440)%1440:480;
+ let i=1;while(i<hours52.length-1&&hours52[i][0]<=t)i++;
+ const a=hours52[i-1],b=hours52[i],u=(t-a[0])/(b[0]-a[0]),k=u*u*(3-2*u);
+ const mix=(x,y)=>x+(y-x)*k;
+ return {dark:mix(a[1],b[1]),rgb:a[2].map((x,j)=>Math.round(mix(x,b[2][j]))),label:a[3]}
+}
+function atmosphere52(h=hero){
+ if(!beginning40(h))return null;
+ return daylight52(world35(h)?.life42?.minute)
+}
+let villageLights52=null;
+function exteriorLights52(h=hero){
+ if(road36(h))return [];
+ if(h.stage===1){
+  if(!villageLights52)villageLights52=houses41().map(r=>({x:r.door.x+5,y:r.door.y-4,r:25,kind:'lantern'}));
+  return villageLights52
+ }
+ return lamps27(Math.min(4,h.stage)).filter(l=>l.kind!=='inlay').map(l=>({x:l.x,y:l.y-8,r:l.kind==='forge'?38:28,kind:l.kind}))
+}
+function interiorLights52(room,day){
+ const lights=[];
+ for(const [kind,x,y,w,h] of room.furniture)if(kind==='hearth')lights.push({x:x+w/2,y:y+h-4,r:40,kind:'hearth'});
+ if(day.dark<.30)for(const x of [44,116])lights.push({x,y:9,r:32,kind:'window'});
+ return lights
+}
+function lightPoints52(h,day){
+ const room=room41(h);return room?interiorLights52(room,day):exteriorLights52(h)
+}
+function lightStrength52(l,day){
+ if(l.kind==='window')return Math.max(0,.27-day.dark*.8);
+ if(l.kind==='hearth')return .30+day.dark*.20;
+ return Math.min(.38,day.dark*.74)
+}
+let layer52=null;
+function lightLayer52(w,h){
+ if(!layer52||layer52.width!==w||layer52.height!==h){
+  layer52=document.createElement('canvas');layer52.width=w;layer52.height=h
+ }return layer52
+}
+function paintAtmosphere52(ctx,h,day,w,hgt){
+ const room=room41(h),dark=room?Math.min(.48,.16+day.dark*.45):day.dark;
+ const layer=lightLayer52(w,hgt),a=layer.getContext('2d');
+ const ox=Math.round(w/2-h.x),oy=Math.round(hgt/2-h.y);
+ a.save();try{
+  a.clearRect(0,0,w,hgt);a.globalCompositeOperation='source-over';a.globalAlpha=1;
+  a.fillStyle='rgba('+day.rgb.join(',')+','+dark+')';a.fillRect(0,0,w,hgt);
+  // A bounded soft fill keeps the player readable; lamps remove darkness only locally.
+  a.globalCompositeOperation='destination-out';
+  const pool=(x,y,r,power)=>{
+   if(x+r<0||y+r<0||x-r>w||y-r>hgt)return;
+   const grad=a.createRadialGradient(x,y,0,x,y,r);
+   grad.addColorStop(0,'rgba(0,0,0,'+power+')');grad.addColorStop(.45,'rgba(0,0,0,'+power*.65+')');grad.addColorStop(1,'rgba(0,0,0,0)');
+   a.fillStyle=grad;a.fillRect(x-r,y-r,r*2,r*2)
+  };
+  if(dark>.1)pool(w/2,hgt/2,36,.26);
+  const lights=lightPoints52(h,day).filter(l=>l.x+ox+l.r>=0&&l.y+oy+l.r>=0&&l.x+ox-l.r<=w&&l.y+oy-l.r<=hgt);
+  for(const l of lights)pool(l.x+ox,l.y+oy,l.r,lightStrength52(l,day));
+  ctx.save();try{
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(layer,0,0);
+   for(const l of lights){
+    const x=l.x+ox,y=l.y+oy,p=lightStrength52(l,day)*.55;if(p<=.01)continue;
+    const c=l.kind==='window'?'212,207,166':'219,158,78',gr=ctx.createRadialGradient(x,y,0,x,y,l.r);
+    gr.addColorStop(0,'rgba('+c+','+p+')');gr.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=gr;ctx.fillRect(x-l.r,y-l.r,l.r*2,l.r*2)
+   }
+  }finally{ctx.restore()}
+ }finally{a.restore()}
+}
+const sceneBefore52=scene,hudBefore52=updateHUD;
+scene=function(){
+ sceneBefore52();if(!playing)return;const d=atmosphere52();if(d)paintAtmosphere52(g,hero,d,W,H)
+};
+updateHUD=function(){
+ hudBefore52();if(!playing||!beginning40()||!refs22)return;
+ const d=atmosphere52(),l=world35().life42;if(!d||!l)return;
+ const room=room41(),road=road36(),where=room?'Интерьер':road?'Тракт':'Область '+String(hero.stage).padStart(2,'0');
+ text22(refs22.nodes.chapter,where+' · '+clockLabel42(l)+' · '+d.label)
 };
 
 window.addEventListener("blur",()=>{keys={}});home();requestAnimationFrame(frame);</script></html>
