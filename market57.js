@@ -32,9 +32,13 @@ function goodwill59(h=hero){
  const states=world35(h)?.quests58?.states;
  return ['letter','survey','food'].filter(id=>states?.[id]===2).length
 }
+function cityStanding60(h=hero){
+ const l=world35(h)?.law55;
+ return Math.max(-3,goodwill59(h)-(l?.notoriety60??(l?.bounty>0?1:0)))
+}
 function purchasePrice59(id,h=hero){
  const base=goods57[id].buy;
- return Math.max(sellPrice57(id)+1,Math.ceil(base*(100-5*goodwill59(h))/100))
+ return Math.max(sellPrice57(id)+1,Math.ceil(base*(100-5*cityStanding60(h))/100))
 }
 function quote57(id,mode,h=hero){
  const q=goods57[id],s=market57(h);if(!Object.hasOwn(goods57,id)||!q||!s||!['buy','sell'].includes(mode))return {ok:false,reason:'Недоступно',price:0};
@@ -67,6 +71,6 @@ inventory19=function(tab='gear'){
  const e=$('#menu .hc19-gearstats'),s=market57();if(!e||!s)return ret;
  const buys=Object.keys(goods57).filter(id=>!owns57(hero,id)).map(id=>row57(id,'buy')).join('');
  const sells=Object.keys(goods57).filter(id=>owns57(hero,id)).map(id=>row57(id,'sell')).join('');
- e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Доверие жителей: '+goodwill59()+'/3 · скидка '+(goodwill59()*5)+'%</p><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
+ e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Репутация в городе: '+cityStanding60()+' · '+(cityStanding60()>=0?'Скидка '+cityStanding60()*5:'Наценка '+(-cityStanding60()*5))+'%</p><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
  return ret
 };

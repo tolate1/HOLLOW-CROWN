@@ -243,3 +243,6 @@ Quest availability derives from persistent NPC death; accepted letters survive s
 
 # 0.59 — Earned goodwill
 Completed civilian quests grant 5% purchase discount each (max 15%, rounded up), derived from saved journal without new state. Sale prices unchanged; positive buy/sell spread retained. City market displays goodwill. Build reconstruction matched exact expected HTML; focused assertions added, runtime/visual results pending.
+
+# 0.60 — City reputation after reported offenses
+Only confirmed city reports affect persistent notoriety (1 assault, 2 fatal, capped 6); pending reports and unseen offenses do not immediately count. Existing bounty blocks trade; paying it does not erase reputation. Standing = completed quests minus notoriety, lower bound -3. City equipment buy prices range from -15% to +15%; sales unchanged. Optional validated save field; legacy outstanding bounty maps to one point, old paid fines cannot be reconstructed. Build matched; tests and screenshots pending. No AAA approval.

@@ -4323,6 +4323,7 @@ interact35=function(){
 /* 0.55 — City watch: independent local law, witnessed assaults and persistent residents. */
 const patrol55=[{x:214,y:145},{x:365,y:145}],cityGuardHP55=24;
 function validCityLaw55(l){
+ if(l?.notoriety60!==undefined&&(!Number.isInteger(l.notoriety60)||l.notoriety60<0||l.notoriety60>6))return false;
  if(!record45(l)||l.v!==1||!finite45(l.bounty,0,1e9)||!Number.isInteger(l.assaults)||l.assaults<0||!Number.isInteger(l.fatal)||l.fatal<0||!record45(l.people)||!Array.isArray(l.pending)||l.pending.length>1000)return false;
  const pos=p=>record45(p)&&finite45(p.x,-300,600)&&finite45(p.y,-300,500);
  if(!Object.entries(l.people).every(([id,s])=>townsfolk54.some(p=>p.id===id)&&record45(s)&&finite45(s.hp,0,10)&&finite45(s.fear,0,25)&&(s.corpse===null||pos(s.corpse))))return false;
@@ -4336,6 +4337,7 @@ function initCityLaw55(){
  const w=world35();
  if(!w.law55)w.law55={v:1,bounty:0,assaults:0,fatal:0,pending:[],people:{},guard:{...patrol55[0],hp:cityGuardHP55,max:cityGuardHP55,angle:0,wind44:0,recover44:0,replacement44:0,patrol:1,route:[],last:null,goal:null,wait:0}};
  const l=w.law55;
+ l.notoriety60??=l.bounty>0?1:0;
  for(const p of townsfolk54)l.people[p.id]??={hp:10,fear:0,corpse:null};
  return l
 }
@@ -4350,9 +4352,12 @@ function route55(a,b){
   if(Math.hypot(raw[i].x-raw[j].x,raw[i].y-raw[j].y)>.01)out.push({x:raw[j].x,y:raw[j].y});i=j
  }return out
 }
+function recordNotoriety60(l,fine){
+ l.notoriety60=Math.min(6,(l.notoriety60??(l.bounty>0?1:0))+(fine===100?2:1))
+}
 function reportCity55(l,t,seen,fatal){
  const fine=fatal?100:60;l.assaults++;if(fatal)l.fatal++;
- if(t.kind==='watch'||seen.guard){l.bounty+=fine;l.guard.last={x:hero.x,y:hero.y};l.guard.wait=0}
+ if(t.kind==='watch'||seen.guard){recordNotoriety60(l,fine);l.bounty+=fine;l.guard.last={x:hero.x,y:hero.y};l.guard.wait=0}
  else if(seen.witness)l.pending.push({witness:seen.witness,left:4,fine,x:hero.x,y:hero.y})
 }
 function cityHit55(t,amount){
@@ -4383,7 +4388,7 @@ function tickCityLaw55(dt){
  const l=initCityLaw55();if(!l)return;
  const g=l.guard,step=Math.min(.05,dt),local=cityLocal54();
  for(const s of Object.values(l.people))s.fear=Math.max(0,s.fear-step);
- for(const q of l.pending){q.left=Math.max(0,q.left-step);if(q.left<=1e-6&&l.people[q.witness]?.hp>0){l.bounty+=q.fine;g.last={x:q.x,y:q.y};g.wait=0}}
+ for(const q of l.pending){q.left=Math.max(0,q.left-step);if(q.left<=1e-6&&l.people[q.witness]?.hp>0){recordNotoriety60(l,q.fine);l.bounty+=q.fine;g.last={x:q.x,y:q.y};g.wait=0}}
  l.pending=l.pending.filter(q=>q.left>1e-6);
  if(!g.hp){
   g.replacement44=Math.max(0,g.replacement44-step);
@@ -4578,9 +4583,13 @@ function goodwill59(h=hero){
  const states=world35(h)?.quests58?.states;
  return ['letter','survey','food'].filter(id=>states?.[id]===2).length
 }
+function cityStanding60(h=hero){
+ const l=world35(h)?.law55;
+ return Math.max(-3,goodwill59(h)-(l?.notoriety60??(l?.bounty>0?1:0)))
+}
 function purchasePrice59(id,h=hero){
  const base=goods57[id].buy;
- return Math.max(sellPrice57(id)+1,Math.ceil(base*(100-5*goodwill59(h))/100))
+ return Math.max(sellPrice57(id)+1,Math.ceil(base*(100-5*cityStanding60(h))/100))
 }
 function quote57(id,mode,h=hero){
  const q=goods57[id],s=market57(h);if(!Object.hasOwn(goods57,id)||!q||!s||!['buy','sell'].includes(mode))return {ok:false,reason:'Недоступно',price:0};
@@ -4613,7 +4622,7 @@ inventory19=function(tab='gear'){
  const e=$('#menu .hc19-gearstats'),s=market57();if(!e||!s)return ret;
  const buys=Object.keys(goods57).filter(id=>!owns57(hero,id)).map(id=>row57(id,'buy')).join('');
  const sells=Object.keys(goods57).filter(id=>owns57(hero,id)).map(id=>row57(id,'sell')).join('');
- e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Доверие жителей: '+goodwill59()+'/3 · скидка '+(goodwill59()*5)+'%</p><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
+ e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Репутация в городе: '+cityStanding60()+' · '+(cityStanding60()>=0?'Скидка '+cityStanding60()*5:'Наценка '+(-cityStanding60()*5))+'%</p><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
  return ret
 };
 
