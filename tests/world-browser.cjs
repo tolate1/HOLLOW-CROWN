@@ -68,7 +68,8 @@ async function run(browser,size){
   const battleSave=await page.evaluate(()=>HCAdventure.encode(current));
   await page.locator('#save').click();await page.reload({waitUntil:'load'});await page.locator('#load').click();
   assert.equal(await page.evaluate(()=>HCAdventure.encode(current)),battleSave,'combat save');
-  await page.getByRole('button',{name:'Отступить',exact:true}).click();
+  for(let i=0;i<3;i++){if(await page.evaluate(()=>current.hero.adventure.encounter.distance)>=3)break;await page.getByRole('button',{name:'Отступить',exact:true}).click();}
+  assert.ok(await page.evaluate(()=>current.hero.adventure.encounter.distance)>=3,'safe retreat distance');
   await page.getByRole('button',{name:'Бежать',exact:true}).click();
   assert.equal(await page.evaluate(()=>current.hero.adventure.encounter),null);
   assert.equal(await page.evaluate(()=>current.hero.adventure.escaped),1);

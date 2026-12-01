@@ -1,0 +1,19 @@
+{
+  "assertions": 7599,
+  "naturalStaffs": 6,
+  "naturalDays": 26,
+  "breaks": 6,
+  "shield": 6,
+  "sparLoss": 6,
+  "retreats": 6,
+  "failures": [
+    {
+      "seed": "natural-arms-0",
+      "day": 14,
+      "gold": 0,
+      "health": 100
+    }
+  ],
+  "status": "passed",
+  "runtime": "JavaScript model, no browser"
+}

@@ -21,6 +21,27 @@
     "Equipment commission uses real goods but item supply is abstract; no loot system or enemy inventory",
     "Patrol and crafting fixtures use conserved capital and edited unrest/position/legal status; natural road encounters verified",
     "Model test covers crafting, repair, wear, win, flight and terminal combat/starvation, not all armor/guard edge cases",
-    "Browser scenario added, not yet executed"
-  ]
+    "Browser scenario added, not yet executed",
+    "Natural staff attempt succeeded in 6 of 7 eligible seeds; seed natural-arms-0 had no money after 14 days. Investigate affordability, not a fully passed balance gate.",
+    "Browser withdrawal scenario corrected: two withdrawals from distance 1 needed before flee."
+  ],
+  "edgeTests": {
+    "assertions": 7599,
+    "naturalStaffs": 6,
+    "naturalDays": 26,
+    "breaks": 6,
+    "shield": 6,
+    "sparLoss": 6,
+    "retreats": 6,
+    "failures": [
+      {
+        "seed": "natural-arms-0",
+        "day": 14,
+        "gold": 0,
+        "health": 100
+      }
+    ],
+    "status": "passed",
+    "runtime": "JavaScript model, no browser"
+  }
 }
