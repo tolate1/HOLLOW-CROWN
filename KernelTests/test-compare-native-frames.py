@@ -30,6 +30,11 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.result()['changedPixels'],1)
         self.assertFalse(self.result()['passed'])
         self.assertTrue(self.result(True)['passed'])
+    def test_difference_bounds(self):
+        with Image.open(self.new) as im:
+            im.putpixel((3,4),(30,40,50,255)); im.putpixel((10,12),(30,40,50,255)); im.save(self.new)
+        self.assertEqual(self.result()['differenceBounds'],[3,4,11,13])
+        self.assertFalse(self.result()['passed'])
     def test_motion_brightness_shift_fails(self):
         Image.new('RGB',self.size,(11,21,31)).save(self.new)
         self.assertFalse(self.result(True)['passed'])

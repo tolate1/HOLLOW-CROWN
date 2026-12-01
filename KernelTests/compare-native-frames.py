@@ -20,10 +20,14 @@ def compare_frame(before, after, size, motion=False):
     hist = delta.histogram()
     mean = sum((i%256)*v for i,v in enumerate(hist))/(3*count)
     percent = 100*changed/count
+    bounds = maximum.getbbox()
+    # Diagnostic only: a difference in the bottom status strip is not silently accepted.
+    bottom_only = bool(bounds and bounds[1] >= size[1]-38)
     # Only the historical clock-driven motion frame gets an explicit tolerance.
     passed = (percent <= 1.0 and mean <= .5) if motion else changed == 0
     return {'changedPixels':changed,'changedPixelPercent':percent,
-            'meanAbsoluteChannelDifference':mean,'passed':passed,'motionTolerance':motion},delta
+            'meanAbsoluteChannelDifference':mean,'passed':passed,'motionTolerance':motion,
+            'differenceBounds':list(bounds) if bounds else None,'bottom38Only':bottom_only},delta
 
 def compare(before,after,output,sizes=SIZES):
     output.mkdir(parents=True,exist_ok=True)

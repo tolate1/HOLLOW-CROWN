@@ -4,11 +4,6 @@ on:
     branches: ['stage3/visual-acceptance']
     paths: ['KernelTests/compare-native-frames.py','KernelTests/test-compare-native-frames.py','.github/workflows/stage3-visual-gate.yml']
   workflow_dispatch:
-    inputs:
-      candidate_run:
-        description: Native workflow run with completed native artifact
-        required: true
-        default: '46688839182'
 permissions:
   contents: read
   actions: read
@@ -19,7 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.candidate_run) || '["46687945549","46688839182"]') }}
+        include:
+          - baseline: '46685530946'
+            candidate: '46687945549'
+          - baseline: '46685530946'
+            candidate: '46688839182'
+          - baseline: '46688839182'
+            candidate: '46689746437'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +32,7 @@ jobs:
         with:
           name: Godot-native-QA
           github-token: ${{ github.token }}
-          run-id: 46685530946
+          run-id: ${{ matrix.baseline }}
           path: before
       - uses: actions/download-artifact@v4
         with:
@@ -40,10 +41,10 @@ jobs:
           run-id: ${{ matrix.candidate }}
           path: after
       - name: Compare all 18 native frames
-        run: python KernelTests/compare-native-frames.py before after comparison --baseline-run 46685530946 --candidate-run "${{ matrix.candidate }}"
+        run: python KernelTests/compare-native-frames.py before after comparison --baseline-run "${{ matrix.baseline }}" --candidate-run "${{ matrix.candidate }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: visual-comparison-${{ matrix.candidate }}
+          name: visual-comparison-${{ matrix.baseline }}-${{ matrix.candidate }}
           path: comparison
           if-no-files-found: warn
