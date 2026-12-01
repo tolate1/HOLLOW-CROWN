@@ -1,0 +1,34 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.49",
+    "HOLLOW CROWN · DEVELOPMENT 0.50"
+  ],
+  [
+    "if(role==='watch48')Object.assign(p,{mid:'#707d79',light:'#a4b0a6',shadow:'#414d49',edge:'#c1bfaa'});",
+    "if(role==='watch48')Object.assign(p,{mid:'#707d79',light:'#a4b0a6',shadow:'#414d49',edge:'#c1bfaa'});\n if(role==='sentinel50')Object.assign(p,{mid:'#817759',light:'#b8a475',shadow:'#4d4839',edge:'#d8c497'});\n if(role==='raider50')Object.assign(p,{mid:'#52695c',light:'#93a48b',shadow:'#37473c',edge:'#b0bb9e'});\n if(role==='marshal50')Object.assign(p,{mid:'#96815b',light:'#c3aa76',shadow:'#51483d',edge:'#e0c899'});"
+  ],
+  [
+    "distance=0,phase='idle',progress=0}=opt;",
+    "distance=0,phase='idle',progress=0,strikeShape='cone',fierce=false}=opt;"
+  ],
+  [
+    "const B=role==='scout48'?(side?4:6):role==='bandit48'?(side?6:8):side?5:7;",
+    "const B=role==='scout48'||role==='raider50'?(side?4:6):['bandit48','sentinel50','marshal50'].includes(role)?(side?6:8):side?5:7;\n if(role==='marshal50'){P([[-B,-18],[-B-3,-13],[-B-2,3],[0,5],[B+1,1],[B,-17]],p.ink);P([[-B,-17],[-B-2,-12],[-B-1,2],[0,3],[B,0],[B-1,-16]],fierce?'#835447':'#62433b');R(-B,-13,1,11,'#a47b57')}"
+  ],
+  [
+    "if(!side&&!back)arm(-1,false);\n if(role==='watch48')",
+    "if(role==='marshal50'){P([[-5,-28],[-6,-34],[-2,-31],[0,-36],[2,-31],[6,-34],[5,-28]],p.ink);P([[-4,-28],[-4,-32],[-2,-30],[0,-34],[2,-30],[4,-32],[4,-28]],p.edge);R(-2,-26,4,1,'#3e352b')}\n if(!side&&!back)arm(-1,false);\n if(role==='sentinel50'){const sy=phase==='recover'?-9:-16;P([[-11,sy],[-3,sy],[-2,sy+10],[-7,sy+16],[-11,sy+11]],p.ink);P([[-10,sy+1],[-4,sy+1],[-3,sy+9],[-7,sy+14],[-10,sy+10]],'#817253');R(-8,sy+3,2,8,p.edge);R(-10,sy+5,6,1,p.edge)}\n if(role==='watch48')"
+  ],
+  [
+    "const a=wind?angle-1.2:swing?angle-1.05+q*2.1:dash?angle+Math.PI:dir==='north'?-1.7:dir==='south'?.95:dir==='west'?Math.PI+.55:-.55;\n  const hx=X+Math.round(Math.cos(a)*9),hy=Y-10+Math.round(Math.sin(a)*5);",
+    "const thrust=strikeShape==='line'&&(wind||swing||phase==='recover');\n  const a=thrust?angle:phase==='recover'?angle+.65:wind?angle-1.2:swing?angle-1.05+q*2.1:dash?angle+Math.PI:dir==='north'?-1.7:dir==='south'?.95:dir==='west'?Math.PI+.55:-.55;\n  const reach=thrust?(wind?5-Math.round(q*5):swing?9+Math.round(Math.sin(q*Math.PI*.8)*9):6):9;\n  const hx=X+Math.round(Math.cos(a)*reach),hy=Y-10+Math.round(Math.sin(a)*reach*.55);"
+  ],
+  [
+    "rect(hx-1,hy-1,3,3,p.skin);blade21(hx,hy,a,weapon)",
+    "rect(hx-1,hy-1,3,3,p.skin);if(weapon===5)spear50(hx,hy,a);else blade21(hx,hy,a,weapon)"
+  ],
+  [
+    "text22(b.state,near.eState23==='recover'?'Открыт':near.eState23==='wind'?'Атака':near.elite23==='marshal'&&near.hp<=near.max/2?'Фаза II':near.elite23==='sentinel'?'Защита':near.elite23==='raider'?'Дистанция':'Фаза I');",
+    "text22(b.state,beginning40()?elitePhaseText50(near):near.eState23==='recover'?'Открыт':near.eState23==='wind'?'Атака':near.elite23==='marshal'&&near.hp<=near.max/2?'Фаза II':near.elite23==='sentinel'?'Защита':near.elite23==='raider'?'Дистанция':'Фаза I');"
+  ]
+]
