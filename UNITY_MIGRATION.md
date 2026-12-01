@@ -30,3 +30,6 @@ Offline export uses the actual legacy renderer to create stage textures, directi
 
 ## Native build gate expansion
 Previous compatibility CI 46638626077 passed 572 checks with all 69 mutations covered, exported 4 original backgrounds, 288 sprite frames and 9 sound samples. Native QA workflow now explicitly checks license settings, runs editor tests, builds Linux/Windows, launches actual Linux player and captures full frames at three desktop sizes. Local Windows runner provided. Visual AAA remains N/A until actual native evidence is collected.
+
+## CI recovery after license setup
+Run 46640105405 attempt 2: activation configuration gate passed; managed plugins compiled; editor action failed before launching Unity because automatic game-ci CLI release discovery returned GitHub API 403. Pin the pre-CLI test runner v4.3.2 and builder v4.8.2 for reproducibility. Actual activation and native compilation still unverified. Keep all test, build and capture gates enabled.

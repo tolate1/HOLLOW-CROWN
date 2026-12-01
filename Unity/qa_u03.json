@@ -33,15 +33,17 @@
     }
   },
   "native": {
-    "run": 46639885768,
+    "run": 46640105405,
+    "attempt": 2,
     "status": "blocked",
-    "licenseGate": "failed",
-    "editor": "skipped",
+    "licenseGate": "passed",
+    "editor": "failed_before_launch",
+    "error": "Failed to resolve the latest game-ci CLI release: GitHub API returned 403.",
     "windowsBuild": "skipped",
     "linuxBuild": "skipped",
     "playerCaptures": "not_run",
     "AAA": "N/A",
-    "reason": "Required GitHub Actions Unity activation secrets not configured; no activated local editor in execution environment"
+    "fix": "Pin test-runner v4.3.2 (pre CLI rewrite) and builder v4.8.2; retry pending"
   },
   "limitations": [
     "Native scene and adapter compile not yet verified by Unity Editor",
