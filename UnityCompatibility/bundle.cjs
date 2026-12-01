@@ -1,9 +1,0 @@
-const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const root=path.resolve(__dirname,".."),paths=[...Array.from({length:16},(_,i)=>"world"+(15+i)+".js"),"world32.js"];
-paths.splice(4,0,"district18.js");paths.push("world33.js","UnityCompatibility/menu.js","UnityCompatibility/host.js");
-const core=paths.map(p=>"\n// SOURCE: "+p+"\n"+fs.readFileSync(path.join(root,p),"utf8")).join("\n");
-const source=core+"\n"+require("./battle-source.cjs")(root);
-new Function(source);
-const dest=path.join(root,"Unity/Assets/Resources/WorldKernel.txt");
-fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,source);
-console.log("Bundled "+paths.length+" source modules, sha256 "+crypto.createHash("sha256").update(source).digest("hex"));
