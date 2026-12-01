@@ -1,0 +1,9 @@
+// Per-encounter sandbox for original browser combat. No DOM, real storage, network or audio access.
+let raw=initialJson, message="", stopped=false;
+const dummy={getContext:()=>({}),addEventListener:()=>{},classList:{add(){},remove(){}},style:{},textContent:"",innerHTML:""};
+const document={querySelector:()=>dummy,querySelectorAll:()=>[],addEventListener:()=>{},body:dummy};
+const window={addEventListener(){}},localStorage={getItem:k=>k==="hc.world15.preview"?raw:null,setItem:(k,v)=>{if(k!=="hc.world15.preview")throw Error("Legacy save write forbidden");raw=v;}};
+const location={search:"?encounter="+id},URLSearchParams=class{get(k){return k==="encounter"?id:null;}};
+const innerWidth=1440,innerHeight=900,requestAnimationFrame=()=>{},addEventListener=()=>{};
+let onresize,onkeydown,onkeyup;
+const matchMedia=()=>({matches:false});
