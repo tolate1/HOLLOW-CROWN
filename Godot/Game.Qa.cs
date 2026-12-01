@@ -1,0 +1,51 @@
+using Godot;
+using System;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+public partial class Game : Control
+{
+    async System.Threading.Tasks.Task Capture(string name)
+    {
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);if(qaHeadless)return;
+        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        var path=System.IO.Path.Combine(qaDir,name+".png");
+        var im=GetViewport().GetTexture().GetImage();if(im==null||im.IsEmpty()||im.SavePng(path)!=Error.Ok)throw new Exception("Capture failed: "+name);
+        if(new System.IO.FileInfo(path).Length<5000)throw new Exception("Empty capture");
+    }
+    async void RunQa()
+    {
+        try {
+            System.IO.Directory.CreateDirectory(qaDir);
+            await Capture("01-world");
+            SetMode("district");await Capture("02-district");
+            var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
+            var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
+            world=(JObject)Call("walk",new JArray(new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52}))["world"];
+            Refresh();await Capture("03-arrival");
+            var day=(int)world["day"];world=(JObject)Call("advance",new JArray(1))["world"];if((int)world["day"]!=day+1)throw new Exception("Day");
+            Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
+            // Prepared combat fixture. Uses original combat engine and actual frame input.
+            world["hero"]["legalStatus"]="free";foreach(var c in world["hero"]["knowledge"]["cases"])c["paid"]=true;
+            world["hero"]["vitals"]["health"]=100;
+            world["hero"]["gear"]["items"]=JArray.Parse("[{\"id\":\"sword\",\"condition\":100,\"quality\":2}]");
+            world["hero"]["gear"]["equipped"]=JObject.Parse("{\"weapon\":\"sword\",\"armor\":null,\"shield\":null}");
+            world=(JObject)Call("import",new JArray(world.ToString(Formatting.None)))["world"];
+            world=(JObject)Call("patrol",new JArray("spar"))["world"];
+            Execute("battleStart",new JArray("godot_qa"));await Capture("04-combat");
+            int ticks=0;while(battle!=null&&ticks++<1400)
+            {
+                var h=MapCanvas.P(battle["hero"]);var e=MapCanvas.P(battle["enemy"]);var dxy=e-h;bool hit=dxy.Length()<=22;
+                BattleCommand("battleTick",new JArray(.025,hit?0:Math.Sign(dxy.X),hit||Math.Abs(dxy.Y)<=3?0:Math.Sign(dxy.Y),hit,false));
+                if(ticks==18&&battle!=null)await Capture("05-combat-motion");
+            }
+            if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
+            if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
+            if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
+            await Capture("06-returned");
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            GetTree().Quit(0);
+        }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
+    }
+}
