@@ -15,7 +15,7 @@ public partial class Game : Control
     VBoxContainer actions;
     OptionButton groups;
     LineEdit seed;
-    string mode="map";
+    readonly NavigationState<Vector2> navigation=new();
     readonly CombatInputBuffer combatInput=new();
     bool qa;
     AudioStreamPlayer combatAudio;
@@ -24,8 +24,6 @@ public partial class Game : Control
     double checkpointClock;
     string qaDir;
     bool qaHeadless;
-    readonly Queue<Vector2> route=new();
-    double walkClock;
     public override void _Ready()
     {
         try {
@@ -49,39 +47,38 @@ public partial class Game : Control
     }
     void NewWorld(string value)
     {
-        if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        Call("generateFamilies",new JArray(value));seed.Text=value;mode="map";Refresh();message.Text="Новая хроника";
+        if(!navigation.CanNavigate)throw new InvalidOperationException("Сначала завершите действие");
+        Call("generateFamilies",new JArray(value));seed.Text=value;navigation.TrySetMode(ViewMode.Map);Refresh();message.Text="Новая хроника";
     }
-    void SetMode(string value)
+    void SetMode(ViewMode value)
     {
-        if(battle!=null||route.Count>0)return;mode=value;Refresh();
+        if(navigation.TrySetMode(value))Refresh();
     }
     string SavePath=>qa?System.IO.Path.Combine(qaDir,"qa-save.json"):ProjectSettings.GlobalizePath("user://chronicle.json");
     void Save()
     {
-        if(route.Count>0)throw new InvalidOperationException("Дождитесь окончания пути");
+        if(!navigation.CanSave)throw new InvalidOperationException("Дождитесь окончания пути");
         if(battle!=null)BattleCommand("battleCheckpoint");
         session.Save(SavePath);message.Text="Хроника сохранена";
     }
     void Load()
     {
-        if(battle!=null||route.Count>0)throw new InvalidOperationException("Сначала завершите действие");
-        session.Load(SavePath);mode="map";seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
+        if(!navigation.CanNavigate)throw new InvalidOperationException("Сначала завершите действие");
+        session.Load(SavePath);navigation.TrySetMode(ViewMode.Map);seed.Text=(string)world["seed"];Refresh();message.Text="Хроника загружена";
     }
     void Execute(string method,JArray args)
     {
-        if(battle!=null||route.Count>0)return;
+        if(!navigation.CanNavigate)return;
         var old=(string)world["hero"]["location"];var r=Call(method,args);
         if(method=="battleStart")
         {
-            battle=(JObject)r["result"];mode="battle";checkpointClock=0;combatInput.Reset();canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
+            battle=(JObject)r["result"];navigation.BeginBattle();checkpointClock=0;combatInput.Reset();canvas.HeroMoving=canvas.EnemyMoving=false;RefreshCanvas();RefreshActions();return;
         }
-        if(method=="walk"||method=="enter"||method=="leave")mode="district";
-        if(old!=(string)world["hero"]["location"])mode="map";
+        navigation.OnAction(method,old!=(string)world["hero"]["location"]);
         Refresh();
         if(method=="walk"&&r["result"] is JArray points&&points.Count>0)
         {
-            foreach(var p in points)route.Enqueue(MapCanvas.P(p));canvas.VisualHero=route.Peek();walkClock=0;
+            if(navigation.StartRoute(points.Select(MapCanvas.P),out var first))canvas.VisualHero=first;
         }
         message.Text="Действие выполнено";
     }

@@ -61,4 +61,5 @@ Check(!data["missing"].Any()&&!data["suiteFailures"].Any(),"all mutators have su
 Console.WriteLine(new JObject{["assertions"]=assertions,["cases"]=done,["registeredMutators"]=catalog["commands"].Count(),["covered"]=data["covered"],["missing"]=data["missing"],["suiteFailures"]=data["suiteFailures"],["elapsedSeconds"]=watch.Elapsed.TotalSeconds}.ToString(Formatting.None));
 
 CombatInputTests.Run();
+NavigationTests.Run();
 SessionArchitectureTests.Run(File.ReadAllText("Godot/Content/WorldKernel.txt"));

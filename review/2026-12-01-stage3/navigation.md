@@ -1,0 +1,8 @@
+# Stage 3d — navigation and route playback
+Base 2b657ee71c0312350d886a243150a73dbc983d1a; main e559025a54f472917d5918190bf72114818c3e59. Stage 3b native run 46685530946 and browser/model run 46685531001 completed successfully. Stage 3c run 46686813317 was still in progress at start; do not cancel it or mark it accepted.
+
+Hierarchy unchanged: Chronicle (Control/Game.cs) -> Session (Node/SessionNode.cs), runtime VBoxContainer UI, MapCanvas (Control), AudioStreamPlayer. Button.Pressed -> SetMode/Execute, MapCanvas.TargetClicked -> Execute(walk), _Process -> AdvanceRoute. Existing Session signals unchanged. NavigationState<T> is pure C# owned by Game, not a Godot node.
+
+Changes: typed map/district/battle state; shared guards for commands, saving, clicking, loading and switching views; visual-only route queue separate from kernel; elapsed-time carry at 35ms per waypoint, maximum four steps per render frame, clears visual override at arrival. Old implementation discarded residual time, producing refresh-rate-dependent route speed; new implementation intentionally fixes this. No kernel/game balance/asset changes.
+
+25 deterministic C# assertions added to compatibility executable. Native smoke now drives Execute(walk) and real presentation playback at a synthetic 60Hz, checks mode/save guard, arrival coordinates, world immutability and cleared override. This does not prove physical mouse input, real frame timing or natural play. Same six screenshots per resolution; no new visual score. Local .NET and Godot unavailable. Full native/Windows/visual acceptance pending. Stage 3 remains open.

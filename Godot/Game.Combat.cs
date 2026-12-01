@@ -1,4 +1,5 @@
 using Godot;
+using HollowCrown.Client;
 using System;
 using System.Linq;
 using Newtonsoft.Json;
@@ -23,13 +24,21 @@ public partial class Game : Control
             if((float)battle["dodgeTime"]>(float)before["dodgeTime"])PlayCue(310);
         }
         canvas.QueueRedraw();
-        if((bool?)r["finished"]==true||(bool?)r["paused"]==true){battle=null;mode="district";Refresh();}
+        if((bool?)r["finished"]==true||(bool?)r["paused"]==true){battle=null;navigation.EndBattle();Refresh();}
+    }
+    void AdvanceRoute(double delta)
+    {
+        if(navigation.Advance(delta,out var point))
+        {
+            canvas.VisualHero=navigation.IsWalking?point:(Vector2?)null;
+            canvas.QueueRedraw();
+        }
     }
     public override void _Process(double delta)
     {
         if(canvas==null||qa)return;
         try{
-            if(route.Count>0){walkClock+=delta;if(walkClock>=.035){walkClock=0;canvas.VisualHero=route.Dequeue();if(route.Count==0)canvas.VisualHero=null;canvas.QueueRedraw();}return;}
+            if(navigation.IsWalking){AdvanceRoute(delta);return;}
             if(battle==null)return;
             combatInput.Sample(delta,
                 Input.IsPhysicalKeyPressed(Key.A)||Input.IsPhysicalKeyPressed(Key.Left),

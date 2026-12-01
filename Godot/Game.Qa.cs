@@ -1,4 +1,5 @@
 using Godot;
+using HollowCrown.Client;
 using System;
 using System.Linq;
 using Newtonsoft.Json;
@@ -19,11 +20,23 @@ public partial class Game : Control
         try {
             System.IO.Directory.CreateDirectory(qaDir);
             await Capture("01-world");
-            SetMode("district");await Capture("02-district");
+            SetMode(ViewMode.District);await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
-            Call("walk",new JArray(new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52}));
-            Refresh();await Capture("03-arrival");
+            var destination=new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52};
+            Execute("walk",new JArray(destination));
+            if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
+            SetMode(ViewMode.Map);
+            if(navigation.Mode!=ViewMode.District)throw new Exception("Navigation during route");
+            bool saveBlocked=false;
+            try{Save();}catch(InvalidOperationException){saveBlocked=true;}
+            if(!saveBlocked)throw new Exception("Save during route");
+            var walkingWorld=world.DeepClone();
+            int routeFrames=0;
+            while(navigation.IsWalking&&routeFrames++<10000)AdvanceRoute(1.0/60);
+            if(navigation.IsWalking||canvas.VisualHero!=null||!JToken.DeepEquals(world,walkingWorld))throw new Exception("Route playback invariant");
+            if((int)world["hero"]["scene"]["x"]!=(int)destination["x"]||(int)world["hero"]["scene"]["y"]!=(int)destination["y"])throw new Exception("Route endpoint");
+            await Capture("03-arrival");
             var day=(int)world["day"];Call("advance",new JArray(1));if((int)world["day"]!=day+1)throw new Exception("Day");
             Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
             // Prepared combat fixture. Uses original combat engine and actual frame input.
@@ -45,7 +58,7 @@ public partial class Game : Control
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }
