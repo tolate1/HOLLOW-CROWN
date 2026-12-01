@@ -219,7 +219,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 .hc45-save-status{color:#d2b58b;font:12px/1.5 system-ui;padding:10px;border:1px solid #877458;border-radius:6px}#saveWarn45{position:absolute;left:0;top:calc(100% + 6px);font:11px system-ui;color:#f0bd88;background:#392f27;padding:5px 8px;border-radius:4px;pointer-events:none}#saveWarn45[hidden]{display:none}
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.56</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.57</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -3456,6 +3456,7 @@ function validSlot45(h){
   if(w.weather53!==undefined&&!validWeather53(w.weather53))return false;
   if(w.town54!==undefined&&!validTown54(w.town54))return false;
   if(w.law55!==undefined&&!validCityLaw55(w.law55))return false;
+  if(w.market57!==undefined&&!validMarket57(w.market57))return false;
   if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;
   if(w.inside41!==undefined&&(!record45(w.inside41)||w.road36!==undefined||!roomsFor56(h.stage).some(r=>r.id===w.inside41.id)||!validArea45(w.inside41.outside)))return false;
   if(w.life42!==undefined){
@@ -3587,7 +3588,7 @@ inventory19=function(tab='gear'){
  const ret=invBefore46(tab),e=gear46();
  if(!e||!inventoryOpen19||tab!=='gear')return ret;
  const target=$('#menu .hc19-gearstats');if(!target)return ret;
- const cards=Object.entries(gearSpec46).filter(([id])=>e.owned.includes(id)||shop46).map(([id,s])=>{
+ const cards=Object.entries(gearSpec46).filter(([id])=>e.owned.includes(id)||shop46&&hero.stage!==2).map(([id,s])=>{
   const owned=e.owned.includes(id),on=e[s.slot]===id;
   return '<article class="hc19-weapon hc46-piece"><div class="hc19-emblem">'+gearIcon46(id)+'</div><div><h3>'+s.name+'</h3><p>'+s.desc+' · защита '+s.def+'%</p></div><button class="hc19-secondary" '+(!owned&&hero.gold<s.cost?'disabled':'')+' onclick="'+(owned?'equipGear46':'buyGear46')+'(\''+id+'\')">'+(owned?(on?'Снять':'Надеть'):s.cost+' мон.')+'</button></article>'
  }).join('');
@@ -4541,6 +4542,70 @@ updateHUD=function(){
  const n=refs22.nodes,l=cityLaw55();text22(n.region,r.name);
  if(l?.bounty){text22(n.objective,'Розыск · торговый город');text22(n.count,l.bounty+' мон.');meter22(n.progress,100)}
  else if(l?.pending.length){text22(n.objective,'Кража замечена');text22(n.count,'Свидетель');meter22(n.progress,0)}
+};
+
+/* 0.57 — Market ledger: finite stock, buy/sell spread and verified transactions. */
+const goods57={
+ w0:{name:'Железный меч',weapon:0,buy:24,base:2},
+ w1:{name:'Стальной клинок',weapon:1,buy:58,base:1},
+ w2:{name:'Клинок сумерек',weapon:2,buy:125,base:1},
+ leather:{name:'Кожаный жилет',buy:18,base:2},
+ mail:{name:'Кольчуга',buy:65,base:1},
+ helmet:{name:'Железный шлем',buy:30,base:2},
+ amulet:{name:'Медный амулет',buy:15,base:1}
+};
+const sellPrice57=id=>Math.floor(goods57[id].buy*.5);
+function validMarket57(s){
+ return record45(s)&&s.v===1&&Number.isInteger(s.purse)&&finite45(s.purse,0,250)&&finite45(s.lastMinute,0,1440)&&record45(s.stock)&&Object.keys(s.stock).length===Object.keys(goods57).length&&Object.keys(goods57).every(id=>Number.isInteger(s.stock[id])&&finite45(s.stock[id],0,6))
+}
+function market57(h=hero){return beginning40(h)?world35(h)?.market57:null}
+function initMarket57(){
+ if(!beginning40())return null;
+ const w=world35();
+ w.market57??={v:1,purse:100,lastMinute:w.life42?.minute??480,stock:Object.fromEntries(Object.entries(goods57).map(([id,q])=>[id,q.base]))};return w.market57
+}
+function restock57(){
+ const s=initMarket57();if(!s)return;
+ const t=world35().life42?.minute??480;
+ if(t<s.lastMinute){for(const [id,q] of Object.entries(goods57))s.stock[id]=Math.max(s.stock[id],q.base);s.purse=Math.max(s.purse,100)}
+ s.lastMinute=t
+}
+function cityTrade57(){return beginning40()&&hero.stage===2&&!playing&&inventoryOpen19&&shop46&&nearShop54('armor')}
+function owns57(h,id){const q=goods57[id];return q?.weapon!==undefined?h.bag.includes(q.weapon):h.gear46?.owned.includes(id)}
+function equipped57(h,id){const q=goods57[id];return q?.weapon!==undefined?h.weapon===q.weapon:h.gear46?.[gearSpec46[id]?.slot]===id}
+function quote57(id,mode,h=hero){
+ const q=goods57[id],s=market57(h);if(!q||!s||!['buy','sell'].includes(mode))return {ok:false,reason:'Недоступно',price:0};
+ const buy=mode==='buy',price=buy?q.buy:sellPrice57(id),owned=owns57(h,id);
+ const reason=buy?(owned?'Уже есть':!s.stock[id]?'Нет в наличии':h.gold<price?'Мало монет':'') : !owned?'Нет предмета':equipped57(h,id)?'Сначала снимите':s.stock[id]>=6?'Склад полон':s.purse<price?'Нет денег у кузнеца':'';
+ return {ok:!reason,reason,price}
+}
+function transact57(id,mode){
+ if(!cityTrade57())return false;
+ const q=goods57[id],offer=quote57(id,mode);if(!offer.ok)return false;
+ const next=structuredClone({...hero,foes,drops}),s=market57(next),buy=mode==='buy',price=offer.price;
+ next.gold+=buy?-price:price;s.stock[id]+=buy?-1:1;s.purse=buy?Math.min(250,s.purse+price):s.purse-price;
+ const list=q.weapon!==undefined?next.bag:next.gear46.owned,key=q.weapon!==undefined?q.weapon:id;
+ if(buy)list.push(key);else list.splice(list.indexOf(key),1);
+ const candidate=saves.slice();candidate[slot]=next;
+ if(!writeChronicles45(candidate))return false;
+ hero.gold=next.gold;hero.bag=next.bag;hero.gear46=next.gear46;world35().market57=s;saves=candidate;
+ sound(540);inventory19('gear');return true
+}
+const buyBefore57=buyGear46,invBefore57=inventory19,startBefore57=start,tickTownBefore57=tickTown54;
+buyGear46=function(id){return hero?.stage===2&&beginning40()?transact57(id,'buy'):buyBefore57(id)};
+start=function(i){const ret=startBefore57(i);if(playing&&initMarket57())save();return ret};
+tickTown54=function(dt){const ret=tickTownBefore57(dt);if(playing&&Number.isFinite(dt)&&dt>0)restock57();return ret};
+function row57(id,mode){
+ const q=goods57[id],s=market57(),o=quote57(id,mode),buy=mode==='buy',icon=q.weapon!==undefined?weaponIcon22(q.weapon):gearIcon46(id);
+ return '<article class="hc19-weapon hc57-row"><div class="hc19-emblem">'+icon+'</div><div><h3>'+q.name+'</h3><p>'+(o.reason|| (buy?'В наличии '+s.stock[id]:'Продажа'))+'</p></div><button class="hc19-secondary" '+(o.ok?'':'disabled')+' onclick="transact57(\''+id+'\',\''+mode+'\')">'+(buy?'Купить · ':'Продать · ')+o.price+'</button></article>'
+}
+inventory19=function(tab='gear'){
+ const ret=invBefore57(tab);if(tab!=='gear'||!cityTrade57())return ret;
+ const e=$('#menu .hc19-gearstats'),s=market57();if(!e||!s)return ret;
+ const buys=Object.keys(goods57).filter(id=>!owns57(hero,id)).map(id=>row57(id,'buy')).join('');
+ const sells=Object.keys(goods57).filter(id=>owns57(hero,id)).map(id=>row57(id,'sell')).join('');
+ e.insertAdjacentHTML('afterend','<section class="hc46-equipment hc57-market"><div class="hc46-title"><b>Торговля · Герольд</b><span>Казна '+s.purse+' мон.</span></div><p>Купить</p>'+ (buys||'<p>Все предметы приобретены.</p>')+'<p>Продать</p>'+(sells||'<p>Нет предметов для продажи.</p>')+'</section>');
+ return ret
 };
 
 // All save validators and their constant dependencies must exist before boot.

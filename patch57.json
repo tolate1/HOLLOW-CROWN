@@ -1,0 +1,14 @@
+[
+  [
+    "HOLLOW CROWN · DEVELOPMENT 0.56",
+    "HOLLOW CROWN · DEVELOPMENT 0.57"
+  ],
+  [
+    "if(w.law55!==undefined&&!validCityLaw55(w.law55))return false;",
+    "if(w.law55!==undefined&&!validCityLaw55(w.law55))return false;\n  if(w.market57!==undefined&&!validMarket57(w.market57))return false;"
+  ],
+  [
+    "filter(([id])=>e.owned.includes(id)||shop46)",
+    "filter(([id])=>e.owned.includes(id)||shop46&&hero.stage!==2)"
+  ]
+]
