@@ -327,3 +327,6 @@ Five blade profiles with individual taper, width, crossguard, grip and steel col
 
 # 0.86 — Locomotion
 Distance-driven 16-unit gait, opposing stance/swing phases, individual foot clearance, articulated knee and counter-swing arms. Body bob compensated at planted feet. Existing movement speed and collision unchanged. Added 512 sampled pose invariants and canvas atlas. CI 0.80 and 0.81 passed; new runtime and visual acceptance pending. Side-facing stance drift checked mathematically; front/back projection and actual animation still need video audit.
+
+# 0.87 — Living medieval world pivot
+Canonical design: DESIGN_LIVING_WORLD.md. Seeded chronicle entry, ten origins, six aptitudes, four generated settlement records with hierarchy and stock/treasuries, daily economic accounting, validated persistent state and initial resource differences. Existing physical geography remains fixed; all future systems tracked in the canonical design. Runtime/visual acceptance pending.

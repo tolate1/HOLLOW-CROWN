@@ -220,7 +220,7 @@ body:not(.play):has(#menu.hc19-screen) #shade{background:linear-gradient(90deg,#
 
 .hc46-equipment{margin:10px 0 16px}.hc46-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#d7c5a2;font-size:13px}.hc46-title span{color:#a9b69c;font-size:11px}.hc46-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.hc46-slots div{background:#292d27;border:1px solid #555749;padding:8px 5px;border-radius:5px;min-width:0}.hc46-slots small,.hc46-slots b{display:block}.hc46-slots small{font-size:10px;color:#a6a396}.hc46-slots b{font-size:11px;overflow-wrap:anywhere;margin-top:4px}.hc46-equipment>p{color:#b7af99;font-size:12px}.hc46-piece{margin-top:6px}
 .hc65-dialogue{display:grid;gap:12px}.hc65-line{margin:0;padding:14px 12px;border-left:2px solid #a68c61;background:#292b25;color:#e3d6ba;line-height:1.55}.hc65-actions{display:grid;gap:8px}.hc65-actions .hc19-upgrade{margin:0}.hc65-dialogue>.hc19-secondary{min-height:44px}.hc66-notice{margin:0;padding:10px 12px;border:1px solid #68735a;background:#29352b;color:#d4dec3;font-size:13px;line-height:1.4}
-</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.86</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
+</style><canvas id="world"></canvas><div id="shade"></div><main id="menu"></main><div class="foot">HOLLOW CROWN · DEVELOPMENT 0.87</div><div id="hud"><span id="stats"></span><span id="saveWarn45" hidden role="status"></span><aside id="talk42" hidden role="status"><b></b><p></p></aside><button onclick="leave()">Пауза</button></div><div id="controls"><div class="pad"><button data-key="ArrowUp">↑</button><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div class="actions"><button class="strike" onclick="attack()">⚔ Удар</button><button id="dodge" onclick="dodge()">Уклонение</button><button id="parry32" type="button" onclick="activateParry32()" title="Q · Парирование" aria-label="Парирование"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 6v6c0 4-4 8-9 10-5-2-9-6-9-10V6l9-4Z"/><path d="m8 12 3 3 5-7"/></svg><span>Парир.</span><i class="hc22-charge"></i></button><button onclick="inventory()">Сумка</button></div><button id="interact35" hidden onclick="interact35()">Действие</button></div><script>
 const $=s=>document.querySelector(s),c=$('#world');let g=c.getContext('2d');let W,H,playing=false,slot=0,hero,foes=[],keys={},last=0,clock=0;const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},persistHC=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};let saves=read('hc.saves',[null,null,null]),settings=read('hc.settings',{volume:45,motion:true}),audio;function sound(f=240){if(!settings.volume)return;try{audio??=new AudioContext();let o=audio.createOscillator(),a=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.65,audio.currentTime+.09);a.gain.setValueAtTime(settings.volume/100*.07,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+.13)}catch{}}function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(Math.round(x),Math.round(y)):g.moveTo(Math.round(x),Math.round(y)));g.closePath();g.fill()}function rand(x,y){return ((Math.imul(x+913,374761393)^Math.imul(y+83,668265263))>>>0)%997/997}function tree(x,y){rect(x-2,y-2,13,5,'#405b32');rect(x+3,y-10,3,12,'#705039');rect(x-3,y-18,15,12,'#315b32');rect(x,y-23,10,17,'#477b39');rect(x+2,y-22,5,8,'#65954a');rect(x-5,y-13,6,5,'#386b35');rect(x-1,y-17,5,4,'#59863e');rect(x+7,y-14,4,4,'#396239');rect(x+1,y-8,8,2,'#294c30');rect(x+4,y-22,3,2,'#87a85a')}function house(x,y,w=32,h=25,roof='#a34f2e'){rect(x-4,y+5,w+15,h+5,'#52613c');rect(x,y,w,h,'#d2b58a');rect(x+w,y+4,8,h-4,'#8c7859');rect(x,y+3,w,3,'#785239');rect(x+3,y+5,3,h-5,'#79543a');rect(x+w-6,y+5,3,h-5,'#79543a');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+7,y+8,6,7,'#414b45');rect(x+8,y+9,2,5,'#c8d5a0');poly([[x-5,y+2],[x+w/2,y-21],[x+w+5,y+2]],roof);poly([[x+w/2,y-21],[x+w/2+9,y-17],[x+w+13,y+3],[x+w+5,y+2]],'#713c2c');for(let i=0;i<5;i++){let yy=y-16+i*4,half=(i+1)*w/10;rect(x+w/2-half,yy,half*2,1,'#d68a4b')}for(let yy=y+8;yy<y+h-2;yy+=5)for(let xx=x+2;xx<x+w-2;xx+=8)if(rand(xx,yy)>.65)rect(xx,yy,4,1,'#b49a76');for(let row=0;row<5;row++){let yy=y-15+row*4,half=(row+1)*w/10;for(let xx=Math.ceil(x+w/2-half)+2;xx<x+w/2+half-2;xx+=5){rect(xx+(row%2),yy,1,2,'#71513e');if(rand(xx,yy)>.7)rect(xx+1,yy+1,2,1,'#c99a6e')}}rect(x+w/2-2,y+4,3,h-5,'#86603f');rect(x+w/2-4,y+h-12,8,12,'#433b30');rect(x+w-9,y-15,5,12,'#9b8b72');rect(x+w-10,y-16,7,3,'#c4b49a')}function tower(x,y){rect(x-3,y+12,28,8,'#4d5c3b');rect(x,y-18,20,38,'#b4b5a1');rect(x+15,y-18,5,38,'#818b82');for(let i=0;i<4;i++){rect(x+i*6,y-23,4,7,'#d0cdb5')}rect(x-2,y-18,24,5,'#d0cdb5');rect(x+7,y-9,4,8,'#4b5550');rect(x+7,y+10,6,10,'#454c43');for(let i=0;i<4;i++)rect(x+(i%2)*8,y+i*7,6,1,'#8e968a')}function layout(n){let out=[];let rows=Math.min(4,1+n),cols=Math.min(5,2+n);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let x=48+i*78,y=45+j*82;if(y>110&&y<160)y+=32;if(i===2)continue;let k=(i+j*3+n)%5;out.push({x,y,w:k===3?48:30+k*3,h:24+k*2,r:['#a94e2e','#b16a37','#546c9c','#79463b','#777d55'][k],kind:k})}return out}
 function blocked(x,y){return layout(hero.stage).some(h=>x>h.x-4&&x<h.x+h.w+12&&y>h.y-3&&y<h.y+h.h+5)}
 function moveUnit(u,dx,dy){if(!blocked(u.x+dx,u.y))u.x+=dx;if(!blocked(u.x,u.y+dy))u.y+=dy}
@@ -3664,6 +3664,7 @@ function validSlot45(h){
   if(w.outer77!==undefined&&!validOuter77(w.outer77))return false;
   if(w.law79!==undefined&&!validLaw79(w.law79))return false;
   if(w.watch80!==undefined&&!validWatch80(w.watch80))return false;
+  if(w.society87!==undefined&&!validSociety87(w.society87))return false;
   if(w.road36!==undefined&&!links36.some(r=>r.id===w.road36))return false;
   if(w.inside41!==undefined&&(!record45(w.inside41)||w.road36!==undefined||!roomsFor56(h.stage).some(r=>r.id===w.inside41.id)||!validArea45(w.inside41.outside)))return false;
   if(w.life42!==undefined){
@@ -5475,6 +5476,102 @@ function drawWarning81(x,y,a,wind){
   rect(x-5,y-34,10,2,'#48372d');rect(x-5,y-34,10*(1-wind/.75),2,'#e1ba7c')
  }finally{ctx.restore()}
 }
+
+
+// 0.87 — seeded chronicle and society kernel. The historical map remains a compatibility fixture.
+const origins87=[
+ ['peasant','Крестьянин',5,2,'farmer','Родственник'],
+ ['smith','Ученик кузнеца',9,1,'carpenter','Наставник'],
+ ['orphan','Сирота',0,0,'keeper','Знакомый'],
+ ['merchant','Купеческий сын',24,2,'baker54','Деловой знакомый'],
+ ['exile','Изгнанник',2,1,'porter54','Знакомый'],
+ ['refugee','Беженец',1,1,'keeper','Бывший сосед'],
+ ['noble','Обедневший дворянин',16,0,'scribe54','Знакомый семьи'],
+ ['deserter','Дезертир',3,1,'porter54','Бывший сослуживец'],
+ ['hunter','Лесной охотник',4,3,'farmer','Знакомый'],
+ ['scribe','Ученик писаря',8,1,'scribe54','Наставник']
+];
+const classes87=[
+ ['warrior','Воин','melee'],['hunter','Охотник','survival'],['artisan','Ремесленник','craft'],
+ ['rogue','Разбойник','stealth'],['merchant','Торговец','trade'],['wanderer','Странник','explore']
+];
+const skillIds87=['melee','survival','craft','stealth','trade','explore'];
+const skillNames87={melee:'Владение оружием',survival:'Выживание',craft:'Ремесло',stealth:'Скрытность',trade:'Торговля',explore:'Исследование'};
+const realmNames87=['Вельмарк','Остерхольм','Рейвенвальд','Эшфорд'];
+const settlementNames87=[['Берёзовый брод','Мшистый дол','Серый хутор'],['Каменный рынок','Старые ворота','Воронья пристань'],['Высокий вал','Дубовая крепость','Речной предел'],['Королевский Холм','Белый престол','Чернокамень']];
+const rulerNames87=['Эдрик','Матильда','Рейнард','Адела','Готфрид','Элеонора','Альрик','Изольда'];
+const climates87=['лес','равнина','холмы','болотистый край'];
+function rng87(seed){
+ let x=seed>>>0;
+ return ()=>{x=(x+0x6D2B79F5)>>>0;let v=Math.imul(x^(x>>>15),x|1);v^=v+Math.imul(v^(v>>>7),v|61);return ((v^(v>>>14))>>>0)/4294967296}
+}
+function generateSociety87(seed){
+ if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('invalid world seed');
+ const r=rng87(seed),pick=a=>a[Math.floor(r()*a.length)],int=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const o=pick(origins87),c=pick(classes87),names=rulerNames87.slice(),person=()=>names.splice(Math.floor(r()*names.length),1)[0];
+ const king=person(),regions=[0,1].map((i)=>({id:i,governor:person(),tax:int(5,12),treasury:int(60,160)}));
+ const settlements=settlementNames87.map((a,i)=>({id:i+1,name:pick(a),region:i<2?0:1,mayor:person(),climate:pick(climates87),population:int(12+i*16,24+i*24),grain:int(35+i*15,90+i*25),treasury:int(30+i*20,90+i*40),yield:int(8+i*3,20+i*4),tax:int(4,10)}));
+ const skills=Object.fromEntries(skillIds87.map(id=>[id,id===c[2]?1:0]));
+ return {v:1,seed,origin:o[0],classId:c[0],skills,contact:{id:o[4],relation:o[5]},realm:{name:pick(realmNames87),king,tax:int(4,9),treasury:int(180,400)},regions,settlements,day:0,lastMinute:480}
+}
+function validSociety87(s){
+ if(!record45(s)||s.v!==1||!Number.isInteger(s.seed)||s.seed<0||s.seed>4294967295)return false;
+ const ref=generateSociety87(s.seed),nat=(v,max=1e9)=>Number.isInteger(v)&&v>=0&&v<=max;
+ if(s.origin!==ref.origin||s.classId!==ref.classId||!record45(s.skills)||Object.keys(s.skills).length!==skillIds87.length||!skillIds87.every(id=>nat(s.skills[id],100000))||!record45(s.contact)||s.contact.id!==ref.contact.id||s.contact.relation!==ref.contact.relation)return false;
+ if(!record45(s.realm)||s.realm.name!==ref.realm.name||s.realm.king!==ref.realm.king||s.realm.tax!==ref.realm.tax||!nat(s.realm.treasury))return false;
+ if(!Array.isArray(s.regions)||s.regions.length!==2||!s.regions.every((v,i)=>record45(v)&&v.id===i&&v.governor===ref.regions[i].governor&&v.tax===ref.regions[i].tax&&nat(v.treasury)))return false;
+ return Array.isArray(s.settlements)&&s.settlements.length===4&&s.settlements.every((v,i)=>record45(v)&&['id','name','region','mayor','climate','yield','tax','population'].every(k=>v[k]===ref.settlements[i][k])&&nat(v.grain,10000)&&nat(v.treasury))&&nat(s.day,10000000)&&finite45(s.lastMinute,0,1440)
+}
+function societyDay87(s){
+ const cap=n=>Math.min(1e9,n);
+ for(const town of s.settlements){
+  const reg=s.regions[town.region],food=Math.ceil(town.population/4);
+  town.grain=Math.max(0,Math.min(10000,town.grain+town.yield-food));
+  const revenue=Math.floor(town.population*town.tax/100),regional=Math.floor(revenue*reg.tax/100),royal=Math.floor(regional*s.realm.tax/100);
+  town.treasury=cap(town.treasury+revenue-regional);reg.treasury=cap(reg.treasury+regional-royal);s.realm.treasury=cap(s.realm.treasury+royal)
+ }
+ s.day=Math.min(10000000,s.day+1)
+}
+function startSeeded87(i,seed){
+ if(saveStatus45.locked||!Number.isInteger(i)||i<0||i>=saves.length||saves[i])return false;
+ if(seed===undefined){const a=new Uint32Array(1);crypto.getRandomValues(a);seed=a[0]}
+ if(!Number.isInteger(seed)||seed<0||seed>4294967295)return false;
+ const p=worldPlan35(1);if(!p.cache||!p.east||!p.west||supplies40().length!==2)return false;
+ const society=generateSociety87(seed),o=origins87.find(o=>o[0]===society.origin);
+ const w={v:1,regions:{},cacheTaken:false,beginning40:1,taken40:{},rations40:o[3],society87:society};
+ const next=saves.slice();next[i]={x:35,y:145,hp:100,level:1,gold:o[2],kills:0,stage:1,talent:0,bag:[],weapon:-1,xp:0,foes:bandits40(),world35:w};
+ if(!writeChronicles45(next))return false;saves=next;start(i);return true
+}
+const tickBefore87=battleTick,slotsBefore87=slots,invBefore87=inventory19;
+battleTick=function(dt){
+ const ret=tickBefore87(dt),s=world35()?.society87,l=world35()?.life42;
+ if(playing&&s&&l){if(l.minute<s.lastMinute){societyDay87(s);s.lastMinute=l.minute;save()}else s.lastMinute=l.minute}
+ return ret
+};
+slots=function(){
+ slotsBefore87();if(saveStatus45.locked)return;
+ const rows=[...document.querySelectorAll('.hc19-slot')];
+ rows.forEach((row,i)=>{
+  const s=saves[i]?.world35?.society87,p=row.querySelector('p'),buttons=row.querySelector('.hc19-row');
+  if(s&&p){p.textContent=origins87.find(o=>o[0]===s.origin)[1]+' · '+s.realm.name+' · Seed '+s.seed;return}
+  if(saves[i]||!buttons)return;
+  const btn=document.createElement('button');btn.className='primary';btn.textContent='Новая хроника';btn.onclick=()=>startSeeded87(i);
+  buttons.prepend(btn)
+ })
+};
+inventory19=function(tab='gear'){
+ const ret=invBefore87(tab),s=world35()?.society87;
+ if(!s||!inventoryOpen19||tab!=='gear')return ret;
+ const el=$('#menu .hc19-gearstats');if(!el)return ret;
+ const town=s.settlements[hero.stage-1],o=origins87.find(o=>o[0]===s.origin),c=classes87.find(c=>c[0]===s.classId);
+ if(!town)return ret;
+ const reg=s.regions[town.region];
+ const card=document.createElement('article');card.className='hc19-weapon';
+ const block=document.createElement('div'),title=document.createElement('h3'),desc=document.createElement('p'),detail=document.createElement('p');
+ title.textContent=o[1]+' · '+c[1];desc.textContent=skillNames87[c[2]]+' '+s.skills[c[2]]+' · День '+(s.day+1);
+ detail.textContent=town.name+' · Глава '+town.mayor+' · Наместник '+reg.governor+' · Монарх '+s.realm.king+' · Казна '+town.treasury+' · Зерно '+town.grain;
+ block.append(title,desc,detail);card.append(block);el.after(card);return ret
+};
 
 // All save validators and their constant dependencies must exist before boot.
 bootChronicles45();
