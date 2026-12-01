@@ -1,0 +1,26 @@
+{
+  "assertions": 2357,
+  "seeds": 6,
+  "originSeeds": 48,
+  "armedOrigins": 6,
+  "crafted": 18,
+  "wins": 6,
+  "losses": 6,
+  "escapes": 6,
+  "road": 4,
+  "starved": 6,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "sourceCandidate": "f9819085bc7253077c5425c1de031be765076424",
+  "browserCI": {
+    "status": "configured_not_verified"
+  },
+  "limitations": [
+    "Original real-time combat remains separate; tactical encounters use shared world model",
+    "No actual visual comparison, performance, sound, physical device or motion audit for 0.30a",
+    "Equipment commission uses real goods but item supply is abstract; no loot system or enemy inventory",
+    "Patrol and crafting fixtures use conserved capital and edited unrest/position/legal status; natural road encounters verified",
+    "Model test covers crafting, repair, wear, win, flight and terminal combat/starvation, not all armor/guard edge cases",
+    "Browser scenario added, not yet executed"
+  ]
+}

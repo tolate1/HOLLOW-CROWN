@@ -91,3 +91,6 @@ Reproduced 24,737 new and 16,101 previous model assertions from committed source
 
 ## CI runner correction
 Run 46610076860: model job passed; Chromium job failed before browser launch because Playwright 1.51.1 does not support ubuntu26.04-x64. Pin runners to ubuntu-24.04. New run not yet verified.
+
+# 0.30a — Shared hero state, equipment, tactical encounters and terminal runs
+Version 16 migration. Legacy sword transferred to equipment slot, unarmed origins preserved; staff/sword/mail/shield commissions from existing materials and money; durable condition, repair, equipment slots. Deterministic road encounters, funded patrols and nonlethal sparring, distance/attack/guard/withdraw/flee actions. Shared health, fatigue, skills, gold and world time; combat and starvation can end run irreversibly. 2357 model assertions passed on candidate source, 48 origins, 18 crafted items, six patrol wins and six fatal encounters, six starvation endings, four natural road encounters. New tactical UI and browser smoke scenario. Original real-time battle remains separate, no visual gate passed. Prior 0.29 Chromium CI succeeded on 4 viewports after runner pin, artifact 15477430015. 0.30a browser execution pending.

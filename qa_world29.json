@@ -33,7 +33,7 @@
     "No combat integration"
   ],
   "browserCI": {
-    "status": "failed_install",
+    "status": "passed",
     "workflow": ".github/workflows/world-ci.yml",
     "test": "tests/world-browser.cjs",
     "viewports": [
@@ -56,8 +56,12 @@
     ],
     "run": 46610076860,
     "modelJob": "success",
-    "browserJob": "failure",
+    "browserJob": 142572352060,
     "cause": "Playwright 1.51.1 does not support ubuntu26.04-x64; browser scenarios skipped",
-    "fix": "Pin ubuntu-24.04; retry pending"
+    "fix": "Pin ubuntu-24.04; retry pending",
+    "retryRun": 46627322362,
+    "artifactId": 15477430015,
+    "passedViewports": 4,
+    "visualReview": "Screenshots generated; artistic review not performed"
   }
 }
