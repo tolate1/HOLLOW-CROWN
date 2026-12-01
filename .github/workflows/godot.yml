@@ -27,6 +27,8 @@ jobs:
           key: hc-kernel-nuget-${{ hashFiles('KernelTests/*.csproj') }}
       - name: Test rules and original combat for five save schemas
         run: |
+          set -o pipefail
+          exec > >(tee simulation.log) 2>&1
           node test_world33.js
           node test_world34.js
           node test_world35.js
@@ -36,6 +38,12 @@ jobs:
           node KernelTests/battle-smoke.cjs
           node KernelTests/export.cjs
           dotnet run --project KernelTests/CompatibilityTests.csproj -c Release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Simulation-diagnostic-log
+          path: simulation.log
+          if-no-files-found: warn
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

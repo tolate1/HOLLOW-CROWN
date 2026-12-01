@@ -1,0 +1,33 @@
+{
+  "version": "0.35a",
+  "sourceCommit": "8e5f96036fc4addba50165e8c4f647f3aef1cafd",
+  "localNode": "22.16.0",
+  "checks": {
+    "delegation": 696,
+    "crown": 1380
+  },
+  "delegation": {
+    "appointments": 6,
+    "policies": 6,
+    "dismissals": 2,
+    "refusals": 2,
+    "expiries": 2
+  },
+  "crown": {
+    "scenarios": 4,
+    "governorAppointments": 4,
+    "royalMint": true,
+    "previousMint": true,
+    "abdication": true,
+    "deposition": true
+  },
+  "failuresFixed": [
+    "Test fixture drained royal treasury before local funding; redistribute existing treasury balances.",
+    "One fixture used insufficient pre-mint ore; 100 initial ore for former king, 20 later."
+  ],
+  "limitations": [
+    "Prepared candidate and economy fixtures, not natural playthrough",
+    "Native and regression CI not confirmed for 0.35a: prior jobs returned failure and log retrieval returned 404.",
+    "No visual AAA claim."
+  ]
+}
