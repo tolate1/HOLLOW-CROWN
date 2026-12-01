@@ -444,7 +444,7 @@ start=function(i){watchRoutes80.clear();return startBefore80(i)};
 battleTick=function(dt){const ret=tickBefore80(dt);tickWatch80(dt);return ret};
 addResidents42=function(objects){
  addBefore80(objects);if(!localWatch80())return;const g=watch80();
- if(g?.hp>0)objects.push([g.y,()=>drawPerson47(g.x,g.y,{role:'watch48',body:'mail',head:'helmet',weapon:0,angle:g.angle,moving:!!watchRoutes80.get(hero.stage)?.points.length,distance:g.x+g.y})])
+ if(g?.hp>0)objects.push([g.y,()=>drawPerson47(g.x,g.y,{role:'watch48',body:'mail',head:'helmet',weapon:0,angle:g.angle,moving:!!watchRoutes80.get(hero.stage)?.points.length,distance:g.x+g.y,phase:watchCombat81.get(hero.stage)?.wind>0?'wind':'idle',progress:1-(watchCombat81.get(hero.stage)?.wind||0)/.75})])
 };
 action35=function(){
  const old=actionBefore80();if(!localWatch80())return old;
@@ -467,3 +467,50 @@ swing=function(){
  const l=law79(hero.stage,hero,true);l.bounty=Math.min(1e9,l.bounty+(g.hp?40:100));
  fx.push(materialEvent51({x:g.x,y:g.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)},'metal'));save()
 };
+
+// 0.81 — telegraphed outer watch attacks. Transient combat phase never survives reload.
+const watchCombat81=new Map();
+function phaseWatch81(t){
+ const g=watch80(t);let s=watchCombat81.get(t);
+ if(!s||s.g!==g){s={g,wind:0,recover:0,angle:0};watchCombat81.set(t,s)}return s
+}
+function tickCombat81(dt){
+ if(!localWatch80()||!Number.isFinite(dt)||dt<=0){watchCombat81.clear();return false}
+ const t=hero.stage,g=watch80(t,true);if(!g||g.hp<=0||!law79(t)?.bounty){watchCombat81.delete(t);return false}
+ const s=phaseWatch81(t),step=Math.min(.05,dt),dist=Math.hypot(hero.x-g.x,hero.y-g.y);
+ s.recover=Math.max(0,s.recover-step);
+ if(s.wind>0){
+  s.wind=Math.max(0,s.wind-step);
+  if(s.wind<=1e-6){
+   s.wind=0;s.recover=1.2;
+   fx.push({x:g.x,y:g.y,t:.2,kind:'guardArc48',a:s.angle});
+   if(dist<=24&&segment77(g,hero,t)&&Math.cos(Math.atan2(hero.y-g.y,hero.x-g.x)-s.angle)>.5&&dodgeTime<=0&&!parryImpact32(g)){
+    hero.hp=Math.max(0,hero.hp-hurtAmount46(9));fx.push(materialEvent51({x:hero.x,y:hero.y,t:.3,kind:'hurt',angle:s.angle},heroMaterial51()))
+   }
+  }return true
+ }
+ if(dist<=20&&segment77(g,hero,t)){
+  if(s.recover<=0){s.angle=g.angle=Math.atan2(hero.y-g.y,hero.x-g.x);s.wind=.75;watchRoutes80.delete(t)}
+  return true
+ }
+ return false
+}
+const tickWatchBefore81=tickWatch80,startBefore81=start,artBefore81=combatArt;
+start=function(i){watchCombat81.clear();return startBefore81(i)};
+tickWatch80=function(dt){if(!tickCombat81(dt))return tickWatchBefore81(dt)};
+combatArt=function(){
+ artBefore81();if(!localWatch80())return;const g=watch80(),s=watchCombat81.get(hero.stage);
+ if(!g||g.hp<=0||!s||s.g!==g||s.wind<=0)return;
+ const x=g.x,y=g.y,a=s.angle;
+ // World-space telegraph, same palette as city guard attacks.
+ drawWarning81(x,y,a,s.wind)
+};
+function drawWarning81(x,y,a,wind){
+ const ctx=g; // canvas context; shadowing guard variables avoided here
+ ctx.save();try{
+  ctx.translate(Math.round(W/2-hero.x),Math.round(H/2-hero.y));
+  ctx.fillStyle='rgba(151,57,38,.22)';ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,24,a-Math.PI/3,a+Math.PI/3);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#b46146';ctx.lineWidth=1;ctx.stroke();
+  rect(x-5,y-34,10,2,'#48372d');rect(x-5,y-34,10*(1-wind/.75),2,'#e1ba7c')
+ }finally{ctx.restore()}
+}

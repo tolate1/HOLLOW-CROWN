@@ -309,3 +309,6 @@ Independent tier 3/4 fines, four-second delayed reports from surviving witnesses
 
 # 0.80 — Outer watch
 Added one persistent guard per outer jurisdiction, collision-checked patrol/pursuit, guard fine payment, immediate bounty for guard assaults and delayed replacement away from player. Existing resident payment retained. Guards do not yet attack or perform arrests; no cross-region pursuit. Added browser patrol/collision/payment/reload checks. Runtime and visual acceptance pending.
+
+# 0.81 — Watch combat
+Outer guards use 0.75 s locked directional windup, 9 base damage, 1.2 s recovery, existing armor/dodge/parry and collision checks. Transient phases reset on reload and cancellation. Added browser telegraph/hit/dodge/cancellation tests. Parry integration not separately exercised, visual and runtime acceptance pending.
