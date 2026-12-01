@@ -186,12 +186,16 @@ namespace HollowCrown.Unity
             if(!districtMode||route.Count==0)return;
             clock+=Time.unscaledDeltaTime;if(clock<.035f)return;clock=0;Step(route.Dequeue());
         }
+        private void EconomyAction(Action fn,bool rebuild=false)
+        {
+            try{fn();display=world.Copy();if(rebuild){selected=(string)display["hero"]["location"];BuildMap();}status="Готово";}catch(Exception e){status=e.Message;}
+        }
         private void OnGUI()
         {
             float width=PanelWidth;
             GUILayout.BeginArea(new Rect(Screen.width-width,0,width,Screen.height),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("HOLLOW CROWN / U0.1");
+            GUILayout.Label("HOLLOW CROWN / U0.2");
             GUILayout.Label("Технический Unity-прототип");
             if(world!=null)
             {
@@ -219,11 +223,27 @@ namespace HollowCrown.Unity
                         if(GUILayout.Button((string)s["name"]+" · "+(string)s["type"]))selected=(string)s["id"];
                     if(selected!=null){var s=WorldSnapshot.Town(display,selected);GUILayout.Label((string)s["name"]+" · население "+(int)s["population"]+" · казна "+(long)s["treasury"]);}
                 }
-                if(world.Version==17)
+                if(world.Version==2)
+                {
+                    GUILayout.Label("Нативная экономика v2 (без новых механик 0.32)");
+                    GUILayout.BeginHorizontal();
+                    if(GUILayout.Button("День +1"))EconomyAction(()=>world.Advance(1));
+                    if(GUILayout.Button("Неделя +7"))EconomyAction(()=>world.Advance(7));
+                    GUILayout.EndHorizontal();
+                    foreach(var j in WorldEconomy.Offers(display))
+                    {
+                        GUI.enabled=j.Reason=="";
+                        if(GUILayout.Button(j.Name+" · "+j.Wage+(j.Reason==""?"":" · "+j.Reason)))EconomyAction(()=>world.Work(j.Id));
+                        GUI.enabled=true;
+                    }
+                    GUILayout.Label("Соседние поселения");
+                    foreach(var id in WorldEconomy.Neighbors(display))if(GUILayout.Button("В путь: "+(string)WorldSnapshot.Town(display,id)["name"]))EconomyAction(()=>world.Travel(id),true);
+                }
+                if(world.Version==17||world.Version==2)
                 {
                     GUILayout.Label("Торговля в текущем поселении");
                     var town=WorldSnapshot.Local(display);
-                    for(int i=0;i<WorldSnapshot.Goods.Length;i++)
+                    for(int i=0;i<(world.Version==2?4:WorldSnapshot.Goods.Length);i++)
                     {
                         string g=WorldSnapshot.Goods[i];GUILayout.Label(WorldSnapshot.Names[i]+" · "+(long)display["hero"]["cargo"][g]+" / рынок "+(long)town["stocks"][g]);
                         GUILayout.BeginHorizontal();
@@ -233,10 +253,10 @@ namespace HollowCrown.Unity
                     }
                 }
             }
-            GUILayout.Label("Создать карту v1 (только просмотр)");
+            GUILayout.Label("Новый процедурный мир · нативная экономика v2");
             seed=GUILayout.TextField(seed,80);
             if(GUILayout.Button("Новый seed"))
-                try{SetWorld(WorldSnapshot.NewSeed(seed));status="Сгенерировано нативным C# ядром.";}catch(Exception e){status=e.Message;}
+                try{SetWorld(WorldSnapshot.NewEconomy(seed));status="Сгенерировано нативным C# ядром. Доступны время, работа, торговля и дороги.";}catch(Exception e){status=e.Message;}
             if(GUILayout.Button("Демонстрационный мир 0.32"))LoadDemo();
             GUILayout.Label("Импорт / отдельный файл Unity");
             importPath=GUILayout.TextField(importPath);

@@ -12,3 +12,6 @@ No AAA grade before actual captures. Minimum 8/10 per component, target 9–10. 
 - Native C# parity CI run 46634745845: 432 passed, 71 seed generators, 8 lossless v17 snapshots, 74 trade cases, 8 layouts and routes.
 - Added native Unity scene with reference demo, SpriteRenderer map/district, step navigation, trade, distinct file export/import, seeded geography preview. PlayMode smoke test configured; Unity runtime NOT verified.
 - URP 17.3.0 dependency only; no configured render asset or lighting. Next: U0.2 daily economy port with explicit version/feature gates, then full v17 parity. Do not equate imported data with migrated gameplay.
+
+## U0.2a candidate — native base economy
+Ported v2 daily grain/ore/bread/tools simulation, weather/seasons, road trade, tax and church/royal relief, five job offers and paid work, direct-road travel. Native v2 world creation and controls. Explicitly forbid applying old v2 tick to v17 imports. Expanded parity CI: 17 seeds, days 1/7/30/120, work and travel. Result pending; advanced v3–v17 simulation not yet migrated.

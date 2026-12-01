@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -16,11 +17,22 @@ namespace HollowCrown.Core
         public JObject Copy() => (JObject)data.DeepClone();
         public string Encode() => data.ToString(Formatting.None);
         private WorldSnapshot(JObject source){Validate(source);data=(JObject)source.DeepClone();}
-        public static WorldSnapshot Decode(string json)=>new WorldSnapshot(JObject.Parse(json));
+        public static WorldSnapshot Decode(string json)
+        {
+            using(var reader=new JsonTextReader(new StringReader(json)){DateParseHandling=DateParseHandling.None,MaxDepth=128})
+            {
+                var w=JObject.Load(reader,new JsonLoadSettings{DuplicatePropertyNameHandling=DuplicatePropertyNameHandling.Error});
+                if(reader.Read())throw new InvalidOperationException("Trailing JSON content");return new WorldSnapshot(w);
+            }
+        }
         public static WorldSnapshot NewSeed(string seed)=>new WorldSnapshot(WorldGenerator.Generate(seed));
+        public static WorldSnapshot NewEconomy(string seed)=>new WorldSnapshot(WorldEconomy.Generate(seed));
+        public void Advance(int days=1)=>data=WorldEconomy.Advance(data,days);
+        public void Work(string id)=>data=WorldEconomy.Work(data,id);
+        public void Travel(string id)=>data=WorldEconomy.Travel(data,id);
         public static IEnumerable<JObject> Objects(JToken token)
         { if(!(token is JArray a)||a.Any(x=>!(x is JObject)))throw new InvalidOperationException("Invalid array");return a.Cast<JObject>(); }
-        private static long Number(JToken t)
+        internal static long Number(JToken t)
         { if(t==null||t.Type!=JTokenType.Integer)throw new InvalidOperationException("Invalid integer");long n=(long)t;if(n<0||n>9007199254740991L)throw new InvalidOperationException("Invalid quantity");return n; }
         private static bool Null(JToken t)=>t==null||t.Type==JTokenType.Null;
         private static string Id(JToken t){if(t?.Type!=JTokenType.String||string.IsNullOrEmpty((string)t))throw new InvalidOperationException("Invalid ID");return (string)t;}
@@ -29,7 +41,7 @@ namespace HollowCrown.Core
         public static JObject Local(JObject w)=>Town(w,(string)w["hero"]["location"]);
         public static void Validate(JObject w)
         {
-            Need(w!=null,"Missing world");long version=Number(w["version"]);Need(version==1||version==17,"Only seed preview v1 or legacy v17 supported");
+            Need(w!=null,"Missing world");long version=Number(w["version"]);Need(version==1||version==2||version==17,"Only native v1/v2 or legacy v17 supported");
             Id(w["seed"]);Number(w["day"]);
             var ids=new HashSet<string>();
             foreach(var list in new[]{"kingdoms","provinces","settlements","people","roads","institutions"})
@@ -49,6 +61,7 @@ namespace HollowCrown.Core
             var visited=new HashSet<string>();var q=new Queue<string>();q.Enqueue(towns.Keys.First());while(q.Count>0){string id=q.Dequeue();if(!visited.Add(id))continue;foreach(var n in graph[id])q.Enqueue(n);}Need(visited.Count==towns.Count,"Disconnected world");
             var h=(JObject)w["hero"];Need((string)h["id"]=="hero"&&!ids.Contains("hero")&&towns.ContainsKey(Id(h["location"]))&&towns.ContainsKey(Id(h["birthplace"]))&&people.ContainsKey(Id(h["contact"])),"Hero");Number(h["gold"]);Need(h["inventory"] is JArray&&h["skills"] is JObject,"Hero inventory");foreach(var s in ((JObject)h["skills"]).Properties())Number(s.Value);
             if(version==1)return;
+            if(version==2){WorldEconomy.ValidateEconomy(w);return;}
             // Financial/resource invariants include warehouses, transit goods and currency issuance.
             long money=Number(h["gold"]);foreach(string list in new[]{"kingdoms","provinces","settlements","institutions"})foreach(var o in Objects(w[list]))money=checked(money+Number(o["treasury"]));
             foreach(var s in towns.Values)money=checked(money+Number(s["household"]));
@@ -76,13 +89,14 @@ namespace HollowCrown.Core
         }
         private void ActionAllowed()
         {
+            if(Version==2)return;
             Need(Version==17,"Seed preview is read only; import a v17 world");
             var h=data["hero"];
             Need((bool?)h["alive"]==true&&Null(h["adventure"]["encounter"])&&Null(h["shift"])&&Null(data["justice"]["custody"]),"Unavailable during battle, shift, custody or after death");
         }
         public void Trade(string good,int quantity,bool buy)
         {
-            ActionAllowed();Need(quantity>=1&&quantity<=20&&Goods.Contains(good),"Invalid trade");
+            ActionAllowed();Need(quantity>=1&&quantity<=20&&(Version==2?WorldEconomy.Goods:Goods).Contains(good),"Invalid trade");
             var n=Copy();var h=(JObject)n["hero"];var s=Local(n);
             int unit=Price(s,good);if(!buy)unit=Math.Max(1,(int)Math.Floor(unit*.65));long cost=(long)unit*quantity;
             var stocks=(JObject)s["stocks"];var cargo=(JObject)h["cargo"];

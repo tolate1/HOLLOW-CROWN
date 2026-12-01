@@ -38,4 +38,21 @@ foreach(var row in fixtures["steps"])
  foreach(var p in row["route"])Check(native.Step(new GridPoint((int)p["x"],(int)p["y"])),"step");
  Equal(native.Copy(),row["expected"],"movement parity");
 }
+foreach(var row in fixtures["economies"])
+{
+ var start=WorldEconomy.Generate((string)row["seed"]);Equal(start,row["initial"],"v2 seed");
+ Equal(new JArray(WorldEconomy.Offers(start).Select(j=>j.ToJson())),row["jobs"],"job offers");
+ foreach(var d in row["daily"])Equal(WorldEconomy.Advance(start,(int)d["days"]),d["expected"],"daily economy");
+ var longRun=start;for(int i=0;i<4;i++)longRun=WorldEconomy.Advance(longRun,30);
+ Equal(longRun,row["long"],"120 day economy");
+ foreach(var j in row["works"])
+ {
+   var native=WorldEconomy.Work(start,(string)j["id"]);Equal(native,j["expected"],"work");
+   Reject(()=>WorldEconomy.Work(native,(string)j["id"]),"double salary");
+ }
+ Equal(WorldEconomy.Travel(start,(string)row["next"]),row["travel"],"travel");
+ var s=WorldSnapshot.NewEconomy((string)row["seed"]);s.Advance(7);Equal(s.Copy(),WorldEconomy.Advance(start,7),"snapshot advance");
+ Reject(()=>WorldEconomy.Advance(start,0),"invalid days");
+}
+Reject(()=>WorldEconomy.Advance((JObject)snapshots[0],1),"must never apply old economy to v17");
 Console.WriteLine($"Passed {assertions} native C# parity and invariant checks.");
