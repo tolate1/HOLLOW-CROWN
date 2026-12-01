@@ -12,7 +12,7 @@ function createKnowledge(B){
  if(w?.version!==7)fail("Неподдерживаемая версия хроники");B.validate({...w,version:6});
  const a=w.hero.knowledge;if(!a||!ok(a.focus)||a.focus>12||!Array.isArray(a.permits)||!Array.isArray(a.cases)||!ok(a.nextCase)||!ok(a.faithStanding)||!ok(a.lastRite+1)||a.lastRite>w.day||!a.progress||!Object.keys(studies).every(k=>ok(a.progress[k])&&a.progress[k]<=studies[k].steps))fail("Неверные данные знаний");
  const ids=new Set(w.kingdoms.map(k=>k.id)),seen=new Set();for(const id of a.permits){if(!ids.has(id)||seen.has(id))fail("Неверное разрешение");seen.add(id);}
- const cases=new Set();for(const c of a.cases){if(!ids.has(c.kingdom)||!ok(c.id)||c.id>=a.nextCase||cases.has(c.id)||!ok(c.fine)||c.fine<1||!ok(c.day)||c.day>w.day||!["unlicensed_magic","prior_warrant"].includes(c.reason)||typeof c.paid!=="boolean")fail("Неверное дело");cases.add(c.id);}
+ const cases=new Set();for(const c of a.cases){if(!ids.has(c.kingdom)||!ok(c.id)||c.id>=a.nextCase||cases.has(c.id)||!ok(c.fine)||c.fine<1||!ok(c.day)||c.day>w.day||!["unlicensed_magic","prior_warrant","illegal_trade"].includes(c.reason)||typeof c.paid!=="boolean")fail("Неверное дело");cases.add(c.id);}
  if((a.cases.some(c=>!c.paid)?"wanted":"free")!==w.hero.legalStatus)fail("Несогласованный статус розыска");
  for(const s of w.settlements){if(!s.knowledge||!ok(s.knowledge.wardUntil)||!ok(s.knowledge.rites)||!ok(s.knowledge.research)||!inst(w,s,"court"))fail("Нет суда");if((s.type!=="деревня")!==!!inst(w,s,"academy"))fail("Неверная академия");}return true;
  }

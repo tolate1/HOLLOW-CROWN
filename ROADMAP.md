@@ -70,3 +70,6 @@ Version 10 migration. Bilateral relations for all kingdoms, monthly deterministi
 
 ## 0.24 verification supplement
 Executed all 13 committed model suites from 0.15 through 0.24 on current source in two batches: 39798 assertions passed. No browser, legacy combat, physical device, performance or visual validation. No game code changes.
+
+# 0.25 — Justice and underground economy (experimental)
+Version 11 migration. Abstract local underground trading with limited funds and real goods, trust contacts, evidence/witness records, hearing and legal defense, fines through existing case ledger, optional custody and release, court clerk and law assistant shifts, jail building. 199 assertions, 480 aggregate days; diplomacy regression repeated. No browser/visual/device/combat test. No physical jail or arrest AI. Full next-stage plan: MASTER_ROADMAP.md. P0 physical integration now blocks feature-only release progression.

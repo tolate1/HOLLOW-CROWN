@@ -1,0 +1,29 @@
+{
+  "assertions": 199,
+  "seeds": 8,
+  "simulatedDays": 480,
+  "trials": 8,
+  "convictions": 8,
+  "acquittals": 8,
+  "served": 8,
+  "legalShifts": 8,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regression": {
+    "assertions": 153,
+    "seeds": 8,
+    "simulatedDays": 480,
+    "tariffs": 252,
+    "requests": 8,
+    "status": "passed",
+    "runtime": "JavaScript model, no browser"
+  },
+  "limitations": [
+    "No browser, visual, performance or combat validation",
+    "Underground trade is fictional abstract shared stock, not physical contraband or separate inventory",
+    "Evidence and witnesses are rule-based; no NPC testimony scenes",
+    "Custody blocks ordinary actions, but food/rest and world time remain; no prison interior",
+    "Pending trial requires voluntary attendance; no arrest AI",
+    "Prepared funds, evidence and legal experience in tests"
+  ]
+}
