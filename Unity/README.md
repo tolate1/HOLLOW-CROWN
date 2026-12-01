@@ -9,3 +9,6 @@ Editor pin: **6000.3.0f1 / Unity 6.3 LTS**. Not asserted to be the newest patch.
 6. Unity editor test: open Test Runner → PlayMode → DemoLoadsAndWalks. Actual Unity execution is unverified. A manually dispatchable GameCI workflow requires a valid Unity license setup; do not commit license files or credentials.
 
 Not migrated: advanced daily simulation v3–v17, political/military/social behavior, interiors, active professions, combat, full inventory, all other actions. The original implementation remains on main. Native scene is a diagnostic prototype, not final art. No Unity player build, visual review, audio or device test yet.
+
+## U0.3 compatibility prototype
+Before opening Unity run `python UnityCompatibility/prepare.py` (Node.js 22, .NET SDK 8, Python 3). Alternatively use the CI `Unity-prepared-project` artifact when available. Unity calls the original v17 ruleset through the managed ChronicleSession; no browser or Node runtime is required in the running player. Existing native C# v1/v2 modules remain as migration targets. Context menus expose world systems and a technical JSON command panel. Original real-time Canvas renderer and all presentation assets are not ported. Editor, IL2CPP, gameplay usability and visual checks pending.

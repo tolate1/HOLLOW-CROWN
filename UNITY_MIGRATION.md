@@ -18,3 +18,6 @@ Ported v2 daily grain/ore/bread/tools simulation, weather/seasons, road trade, t
 
 ## Current gate
 Main 0.32 CI 46633774264 succeeded. Unity branch C# core parity passed; actual editor compilation, PlayMode test, standalone player and visual/auditory/performance QA remain blocked by missing verified Unity runtime/license. U0.2b: v3 wood/stone, contracts, guilds, land/building, enterprises; preserve deterministic event order and finite ledgers. U0.2c: civic buildings and currency, then full logistics and society migration in dependency order. Native 0.33 state powers follow the parity gate.
+
+## U0.3 compatibility path
+Preserve original 0.32 rules as embedded managed interpreter while C# translation continues. Registered v17 mutators and query interface; action menu and native scene adapter, import/generate/export. Tactical encounters usable through command UI code; original Canvas real-time scene remains in browser. No full C# migration or editor verification claim. CI validates embedded .NET rules against original Node results.

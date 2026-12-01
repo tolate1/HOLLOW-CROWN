@@ -1,6 +1,6 @@
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const root=path.resolve(__dirname,".."),paths=[...Array.from({length:16},(_,i)=>"world"+(15+i)+".js"),"world32.js"];
-paths.splice(4,0,"district18.js");paths.push("UnityCompatibility/host.js");
+paths.splice(4,0,"district18.js");paths.push("UnityCompatibility/menu.js","UnityCompatibility/host.js");
 const source=paths.map(p=>"\n// SOURCE: "+p+"\n"+fs.readFileSync(path.join(root,p),"utf8")).join("\n");
 new Function(source);
 const dest=path.join(root,"Unity/Assets/Resources/WorldKernel.txt");

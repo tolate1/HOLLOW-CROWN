@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HollowCrown.Core;
+using HollowCrown.Compatibility;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -12,6 +14,13 @@ namespace HollowCrown.Unity
     public sealed class WorldView : MonoBehaviour
     {
         private WorldSnapshot world;
+        private ChronicleSession session;
+        private JObject commandMenu;
+        private string menuGroup="Время и быт";
+        private string commandName="",commandArgs="[]";
+        private JArray commandNames;
+        private bool technical;
+        private bool Full=>session!=null&&display!=null&&(int)display["version"]==17;
         private JObject display;
         private Camera view;
         private GameObject layer, actor;
@@ -24,11 +33,11 @@ namespace HollowCrown.Unity
         private Vector2 scroll;
         private float clock;
         private const float Unit=.045f;
-        public int LoadedVersion=>world?.Version??0;
+        public int LoadedVersion=>(int?)display?["version"]??0;
         public bool IsDistrict=>districtMode;
         public bool IsMoving=>route.Count>0;
         public string Status=>status;
-        public JObject Snapshot=>world?.Copy();
+        public JObject Snapshot=>display==null?null:(JObject)display.DeepClone();
 
         private static Color32 C(byte r,byte g,byte b)=>new Color32(r,g,b,255);
         private void Awake()
@@ -50,27 +59,27 @@ namespace HollowCrown.Unity
             {
                 var demo=Resources.Load<TextAsset>("DemoWorld");
                 if(demo==null)throw new InvalidOperationException("DemoWorld.json not found");
-                SetWorld(WorldSnapshot.Decode(demo.text));status="Загружен мир 0.32. День не меняется: суточный цикл ещё не перенесён.";
+                if(!Import(demo.text))throw new InvalidOperationException(status);
             }
             catch(Exception e){status=e.Message;Debug.LogError(e);}
         }
         public bool Import(string json)
         {
-            try{var next=WorldSnapshot.Decode(json);SetWorld(next);status="Мир импортирован";return true;}
+            try{var raw=JObject.Parse(json);if((int)raw["version"]==17){EnsureSession();var r=JObject.Parse(session.Import(json));Accept(r,true);status="Мир 0.32 импортирован";}else SetWorld(WorldSnapshot.Decode(json));return true;}
             catch(Exception e){status=e.Message;return false;}
         }
         private void SetWorld(WorldSnapshot next)
         {
-            world=next;display=world.Copy();selected=(string)display["hero"]["location"];seed=(string)display["seed"];districtMode=false;BuildMap();
+            world=next;display=world.Copy();commandMenu=null;selected=(string)display["hero"]["location"];seed=(string)display["seed"];districtMode=false;BuildMap();
         }
         public bool TryTrade(string good,bool buy)
         {
-            try{world.Trade(good,1,buy);display=world.Copy();status=buy?"Куплено":"Продано";return true;}
+            try{if(Full)return Run("trade",new JArray(good,1,buy?"buy":"sell"));world.Trade(good,1,buy);display=world.Copy();status=buy?"Куплено":"Продано";return true;}
             catch(Exception e){status=e.Message;return false;}
         }
         public bool OpenDistrict()
         {
-            if(world==null||world.Version!=17){status="Нужен импорт версии 17";return false;}
+            if(!Full){status="Нужен импорт версии 17";return false;}
             selected=(string)display["hero"]["location"];districtMode=true;BuildDistrict();return true;
         }
         private void NewLayer()
@@ -127,11 +136,11 @@ namespace HollowCrown.Unity
         private Vector2 Position(GridPoint p)=>new Vector2(p.X*Unit,-p.Y*Unit);
         private GridPoint HeroPoint()
         {
-            var p=display["hero"]["scene"];return new GridPoint((int)p["x"],(int)p["y"]);
+            var p=display["hero"]["room"]?.Type==JTokenType.Object?display["hero"]["room"]:display["hero"]["scene"];return new GridPoint((int)p["x"],(int)p["y"]);
         }
         private void BuildDistrict()
         {
-            NewLayer();district=District.FromWorld(display,(string)display["hero"]["location"]);
+            NewLayer();if(Full&&display["hero"]["room"]?.Type==JTokenType.Object){BuildInterior();return;}district=District.FromWorld(display,(string)display["hero"]["location"]);
             float width=District.Width*Unit,height=district.Height*Unit;
             Block("Ground",width/2,-height/2,width,height,C(77,88,60),-5);
             for(int i=0;i<district.Height/70;i++)
@@ -161,6 +170,7 @@ namespace HollowCrown.Unity
                 Vector2 entrance=Position(b.Entrance);
                 Block("Entrance",entrance.x,entrance.y,.16f,.12f,b.Owner=="hero"?C(229,192,114):C(177,165,125),4);
             }
+            if(Full){var residents=Query("residentPositions") as JArray;if(residents!=null)foreach(var r in residents){var p=Position(new GridPoint((int)r["x"],(int)r["y"]));Block((string)r["name"],p.x,p.y,.16f,.22f,C(131,146,112),6);}}
             var h=Position(HeroPoint());
             actor=new GameObject("Persistent hero");actor.transform.SetParent(layer.transform,false);actor.transform.localPosition=h;
             Block("Shadow",.035f,-.11f,.30f,.13f,C(38,42,30),7,0,actor.transform);
@@ -172,11 +182,13 @@ namespace HollowCrown.Unity
         {
             if(!districtMode||district==null)return false;
             var b=district.Buildings.FirstOrDefault(x=>x.Id==id);if(b==null)return false;
+            if(Full)return Run("walk",new JArray(new JObject{["x"]=b.Entrance.X,["y"]=b.Entrance.Y}));
             var path=district.Route(HeroPoint(),b.Entrance);if(path==null){status="Нет маршрута";return false;}
             route=new Queue<GridPoint>(path);return true;
         }
         private bool Step(GridPoint p)
         {
+            if(Full)return Run(display["hero"]["room"]?.Type==JTokenType.Object?"recordInteriorStep":"recordStep",new JArray(new JObject{["x"]=p.X,["y"]=p.Y}));
             if(!world.Step(p)){route.Clear();status="Перемещение недоступно";return false;}
             display["hero"]["scene"]["x"]=p.X;display["hero"]["scene"]["y"]=p.Y;
             if(actor!=null)actor.transform.localPosition=Position(p);return true;
@@ -190,14 +202,82 @@ namespace HollowCrown.Unity
         {
             try{fn();display=world.Copy();if(rebuild){selected=(string)display["hero"]["location"];BuildMap();}status="Готово";}catch(Exception e){status=e.Message;}
         }
+        private void EnsureSession()
+        {
+            if(session!=null)return;
+            var asset=Resources.Load<TextAsset>("WorldKernel");if(asset==null)throw new InvalidOperationException("Run UnityCompatibility/prepare.py before opening Unity");
+            session=new ChronicleSession(asset.text);
+            var cat=JObject.Parse(session.Command("catalog"));commandNames=(JArray)cat["result"]["commands"];
+        }
+        private JToken Query(string method,JArray args=null)
+        {
+            var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));
+            if((bool?)r["ok"]!=true){status=(string)r["error"];return null;}return r["result"];
+        }
+        private void RefreshMenu()
+        {
+            commandMenu=Query("menu") as JObject;
+            var groups=commandMenu?["groups"] as JObject;
+            if(groups!=null&&groups[menuGroup]==null)menuGroup=groups.Properties().FirstOrDefault()?.Name??"";
+        }
+        private void Accept(JObject r,bool reset=false)
+        {
+            if((bool?)r["ok"]!=true)throw new InvalidOperationException((string)r["error"]);
+            var previous=(string)display?["hero"]?["location"];
+            display=(JObject)r["world"];world=null;
+            if(reset||previous!=(string)display["hero"]["location"]){selected=(string)display["hero"]["location"];seed=(string)display["seed"];districtMode=false;BuildMap();}
+            else if(districtMode)BuildDistrict();else BuildMap();
+            RefreshMenu();
+        }
+        public bool Run(string method,JArray args=null)
+        {
+            try{if(!Full)return false;var r=JObject.Parse(session.Command(method,(args??new JArray()).ToString(Formatting.None)));Accept(r);status="Готово";return true;}
+            catch(Exception e){status=e.Message;return false;}
+        }
+        private void BuildInterior()
+        {
+            var layout=Query("layout",new JArray((string)display["hero"]["room"]["building"])) as JObject;if(layout==null)return;
+            float width=(int)layout["width"]*Unit,height=(int)layout["height"]*Unit;
+            Block("Interior floor",width/2,-height/2,width,height,C(105,91,67),0);
+            foreach(var station in (JArray)layout["stations"])
+            {
+                var p=Position(new GridPoint((int)station["x"]+(int)station["w"]/2,(int)station["y"]+(int)station["h"]/2));
+                Block((string)station["label"],p.x,p.y,(int)station["w"]*Unit,(int)station["h"]*Unit,C(134,111,79),2);
+            }
+            var h=Position(HeroPoint());actor=Block("Hero",h.x,h.y,.24f,.32f,C(220,192,132),8);Fit(width,height,new Vector2(width/2,-height/2));
+        }
+        private void FullControls()
+        {
+            GUILayout.Label((string)display["hero"]["name"]+" · "+(string)display["hero"]["origin"]);
+            GUILayout.Label("Монеты: "+(long)display["hero"]["gold"]);
+            if(commandMenu==null){GUILayout.Label("Меню недоступно: "+status);return;}
+            foreach(var item in (JArray)commandMenu["summary"])GUILayout.Label((string)item);
+            GUILayout.BeginHorizontal();if(GUILayout.Button("Карта"))BuildMap();if(GUILayout.Button("Район"))OpenDistrict();GUILayout.EndHorizontal();
+            var groups=(JObject)commandMenu["groups"];foreach(var g in groups.Properties())if(GUILayout.Button((g.Name==menuGroup?"● ":"")+g.Name))menuGroup=g.Name;
+            if(groups[menuGroup] is JArray list)foreach(var a in list)
+            {
+                string reason=(string)a["reason"];GUI.enabled=string.IsNullOrEmpty(reason);
+                if(GUILayout.Button((string)a["label"]+(reason==""?"":" · "+reason))){GUI.enabled=true;Run((string)a["method"],(JArray)a["args"]);break;}
+                GUI.enabled=true;
+            }
+            technical=GUILayout.Toggle(technical,"Технический доступ ко всем командам");
+            if(technical)
+            {
+                GUILayout.Label(string.Join(", ",commandNames.Select(x=>(string)x)));
+                commandName=GUILayout.TextField(commandName);commandArgs=GUILayout.TextField(commandArgs);
+                if(GUILayout.Button("Выполнить JSON-команду"))
+                    try{Run(commandName,JArray.Parse(commandArgs));}catch(Exception e){status=e.Message;}
+            }
+        }
         private void OnGUI()
         {
             float width=PanelWidth;
             GUILayout.BeginArea(new Rect(Screen.width-width,0,width,Screen.height),GUI.skin.box);
             scroll=GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("HOLLOW CROWN / U0.2");
+            GUILayout.Label("HOLLOW CROWN / U0.3");
             GUILayout.Label("Технический Unity-прототип");
-            if(world!=null)
+            if(Full)FullControls();
+            else if(world!=null)
             {
                 GUILayout.Label("Seed: "+(string)display["seed"]+" · схема "+world.Version);
                 GUILayout.Label((string)display["hero"]["name"]+" · "+(string)display["hero"]["origin"]);
@@ -253,21 +333,21 @@ namespace HollowCrown.Unity
                     }
                 }
             }
-            GUILayout.Label("Новый процедурный мир · нативная экономика v2");
+            GUILayout.Label("Новый мир 0.32 · все правила симуляции");
             seed=GUILayout.TextField(seed,80);
             if(GUILayout.Button("Новый seed"))
-                try{SetWorld(WorldSnapshot.NewEconomy(seed));status="Сгенерировано нативным C# ядром. Доступны время, работа, торговля и дороги.";}catch(Exception e){status=e.Message;}
+                try{EnsureSession();Accept(JObject.Parse(session.Generate(seed)),true);status="Сгенерирован полный мир 0.32.";}catch(Exception e){status=e.Message;}
             if(GUILayout.Button("Демонстрационный мир 0.32"))LoadDemo();
             GUILayout.Label("Импорт / отдельный файл Unity");
             importPath=GUILayout.TextField(importPath);
             if(GUILayout.Button("Импорт JSON"))
                 try{Import(File.ReadAllText(importPath));}catch(Exception e){status=e.Message;}
-            if(world!=null&&GUILayout.Button("Экспорт в unity-preview.json"))
+            if(display!=null&&GUILayout.Button("Экспорт в unity-preview.json"))
                 try
                 {
                     string path=Path.Combine(Application.persistentDataPath,"unity-preview.json");
                     Directory.CreateDirectory(Application.persistentDataPath);
-                    string temp=path+".tmp";File.WriteAllText(temp,world.Encode());
+                    string temp=path+".tmp";File.WriteAllText(temp,Full?display.ToString(Formatting.None):world.Encode());
                     if(File.Exists(path))File.Replace(temp,path,path+".bak");else File.Move(temp,path);
                     status="Сохранено: "+path;
                 }

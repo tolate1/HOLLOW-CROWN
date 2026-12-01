@@ -30,7 +30,8 @@ function hcCommand(method,json){
   if(HC_COMMANDS.includes(method)){
    const n=E[method](w,...args);E.validate(n);hcState=n;return JSON.stringify({ok:true,world:hcState});
   }
-  if(HC_QUERIES.includes(method))result=E[method](w,...args);
+  if(method==="menu")result=menu(w,E);
+  else if(HC_QUERIES.includes(method))result=E[method](w,...args);
   else if(method==="metadata")result={goods:E.goods,names:E.names,buildings:E.buildings,catalog:E.catalog,ranks:E.ranks,qualities:E.qualities};
   else if(method==="prices"){const s=w.settlements.find(s=>s.id===w.hero.location);result=Object.fromEntries(E.goods.map(g=>[g,E.price(s,g)]));}
   else if(method==="residentPositions"){const d=E.district(w,w.hero.location);result=E.schedule(w,d);}

@@ -9,6 +9,14 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Prepare managed plugins
+        run: python3 UnityCompatibility/prepare.py
       - name: Run Unity PlayMode and EditMode tests
         uses: game-ci/unity-test-runner@v4
         env:
