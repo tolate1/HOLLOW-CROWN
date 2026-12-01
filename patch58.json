@@ -1,7 +1,7 @@
 [
   [
     "HOLLOW CROWN · DEVELOPMENT 0.57",
-    "HOLLOW CROWN · DEVELOPMENT 0.85"
+    "HOLLOW CROWN · DEVELOPMENT 0.86"
   ],
   [
     "if(w.market57!==undefined&&!validMarket57(w.market57))return false;",

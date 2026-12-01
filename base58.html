@@ -3828,10 +3828,22 @@ function dir47(a){
  const x=Math.cos(a),y=Math.sin(a);
  return Math.abs(x)>=Math.abs(y)?(x>=0?'east':'west'):(y>=0?'south':'north')
 }
+// 0.86 — distance-phased stance/swing cycle, no clock-driven foot sliding.
+function gaitPose86(distance,moving,direction){
+ const side=direction==='east'||direction==='west',sign=direction==='north'?-1:1;
+ const cycle=16,phase=moving?((distance%cycle)+cycle)%cycle/cycle:0;
+ const legs=[-1,1].map((i,j)=>{
+  const t=(phase+j*.5)%1,stance=t<.5;
+  const travel=moving?(stance?4-t*16:-4+8*((t-.5)*2)**2*(3-2*((t-.5)*2))):0;
+  const lift=moving&&!stance?Math.round(Math.sin((t-.5)*2*Math.PI)*3):0;
+  return {i,x:side?Math.round(travel):0,y:side?0:Math.round(travel*sign*.65),lift,depth:side?j:Math.round(travel*sign),stance}
+ });
+ return {legs,arm:moving?Math.round(Math.sin(phase*Math.PI*2)*3):0,bob:moving?Math.round(Math.abs(Math.sin(phase*Math.PI*2))):0}
+}
 function stride47(distance,moving,direction){
  const phase=moving&&motion21()?((distance%24)+24)%24/24:0;
  const k=moving&&motion21()?Math.round(Math.sin(phase*Math.PI*2)*3):0;
- const lift=moving&&motion21()?Math.round(Math.abs(Math.sin(phase*Math.PI*2))):0;
+ const lift=gaitPose86(distance,moving&&motion21(),direction).bob;
  return {k,lift,phase,side:direction==='east'||direction==='west'}
 }
 const cloth47={ink:'#302b24',shadow:'#4a4333',mid:'#71684f',light:'#95886a',edge:'#b7a17a',skin:'#c6a580',skinShade:'#9b7d5d',boot:'#41392d',metal:'#798680',metalEdge:'#b9c4b3'};
@@ -3955,14 +3967,17 @@ function drawPerson47(x,y,opt){
  const P=(pts,col)=>poly(pts.map(([a,b])=>[X+dx((side?flip:1)*a),Y+dy(b)]),col);
  const line=(a,b,c,d,col,n=1)=>pixelLine08(X+dx((side?flip:1)*a),Y+dy(b),X+dx((side?flip:1)*c),Y+dy(d),col,n);
  g.save();g.globalAlpha*=.32;poly([[x-9,y+3],[x+7,y+2],[x+12,y+6],[x-5,y+7]],'#1f251d');g.restore();
- // Two separately articulated legs. Foot travel is tied to world distance, never wall-clock time.
- for(const i of [-1,1]){
-  const k=walk.k*i,hip=side?i*2:i*3,foot=side?hip+k:hip,fy=side?3:3+k;
-  line(hip,-7,hip+(side?Math.round(k/2):0),-2,p.ink,4);
-  line(hip+(side?Math.round(k/2):0),-2,foot,fy,p.shadow,3);
+ // 0.86 — planted stance feet and independent swing-foot clearance.
+ const gait=gaitPose86(distance,moving&&phase==='idle'&&motion21(),dir);
+ const legs=gait.legs.slice().sort((a,b)=>a.depth-b.depth);
+ for(const leg of legs){
+  const hip=side?leg.i*2:leg.i*3,foot=hip+leg.x,fy=3+leg.y+walk.lift-leg.lift;
+  const knee=hip+Math.round(leg.x*.55),ky=-2+Math.round((fy-3)*.35);
+  line(hip,-7,knee,ky,p.ink,4);
+  line(knee,ky,foot,fy,p.shadow,3);
   R(foot-2,fy,5,3,p.ink);R(foot-1,fy,4,1,p.boot)
  }
- const armSwing=walk.k;
+ const armSwing=gait.arm;
  const arm=(s,near)=>{
   const shoulder=side?(near?4:-3):s*6,elbow=side?shoulder+(near?-armSwing:armSwing):shoulder+s,
         handX=side?elbow+(near?-Math.round(armSwing/2):Math.round(armSwing/2)):elbow,

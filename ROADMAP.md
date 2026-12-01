@@ -324,3 +324,6 @@ Reworked mail weave, leather panels/seams and helmet faceting at native pixel sc
 
 # 0.85 — Weapon art
 Five blade profiles with individual taper, width, crossguard, grip and steel colors; spear socket and shaft detail. Existing nominal lengths and combat definitions preserved. Added 30 deterministic raster cases and weapon atlas capture. Runtime and visual acceptance pending.
+
+# 0.86 — Locomotion
+Distance-driven 16-unit gait, opposing stance/swing phases, individual foot clearance, articulated knee and counter-swing arms. Body bob compensated at planted feet. Existing movement speed and collision unchanged. Added 512 sampled pose invariants and canvas atlas. CI 0.80 and 0.81 passed; new runtime and visual acceptance pending. Side-facing stance drift checked mathematically; front/back projection and actual animation still need video audit.
