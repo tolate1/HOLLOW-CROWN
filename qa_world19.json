@@ -1,0 +1,41 @@
+{
+  "assertions": 398,
+  "seeds": 12,
+  "simulatedDays": 1440,
+  "initialResidents": 4169,
+  "births": 89,
+  "deaths": 906,
+  "strikersAtEnd": 954,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regressions": [
+    {
+      "assertions": 3599,
+      "status": "passed"
+    },
+    {
+      "assertions": 7910,
+      "status": "passed"
+    },
+    {
+      "assertions": 4437,
+      "status": "passed"
+    },
+    {
+      "assertions": 4598,
+      "status": "passed"
+    },
+    {
+      "assertions": 15762,
+      "status": "passed"
+    }
+  ],
+  "limitations": [
+    "No browser, screenshots, motion, device or actual storage checks",
+    "Named population is a representative subset; aggregate population and production remain authoritative",
+    "Household purses are attributed portions of existing household funds; food consumption and labor output not duplicated",
+    "NPC job/home positions are logical, not physical actors yet",
+    "Birth and death affect named residents, not total population; no migration or individual property title",
+    "Political petitions are rule-based, no ruler succession"
+  ]
+}
