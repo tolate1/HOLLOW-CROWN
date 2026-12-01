@@ -59,7 +59,7 @@ public partial class Game : Control
         foreach(var c in actions.GetChildren()){actions.RemoveChild(c);c.QueueFree();}
         if(battle!=null)
         {
-            ButtonOn(actions,"Удар · Space",()=>attack=true);ButtonOn(actions,"Уклонение · Shift",()=>dodge=true);
+            ButtonOn(actions,"Удар · Space",combatInput.QueueAttack);ButtonOn(actions,"Уклонение · Shift",combatInput.QueueDodge);
             ButtonOn(actions,"Отступить",()=>BattleCommand("battleRetreat"));ButtonOn(actions,"Сохранить бой",()=>BattleCommand("battleCheckpoint"));return;
         }
         if(groups.Selected<0||groups.ItemCount==0)return;
