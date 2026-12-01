@@ -26,7 +26,9 @@ public static class SessionArchitectureTests
             Check(JToken.DeepEquals(initial,session.ReadWorld()),"response isolated");
             var view=session.ReadWorld();view["hero"]["gold"]=999998;
             Check(JToken.DeepEquals(initial,session.ReadWorld()),"view isolated");
-            session.Execute("menu");Check(session.Revision==1,"query not a revision");
+            var menu=new MenuPresentation();menu.Replace((JObject)session.Execute("menu")["result"]);
+            Check(session.Revision==1,"query not a revision");
+            Check(menu.Groups.Count>0&&menu.Selected.Actions.Count>0,"real kernel menu projection");
             Reject(()=>session.Execute("eval",new JArray("1+1")),"unknown command");
             Reject(()=>session.Execute("walk",new JArray(new JObject{["x"]=-1,["y"]=-1})),"invalid movement");
             Check(session.Revision==1&&JToken.DeepEquals(initial,session.ReadWorld()),"rejected actions leave snapshot");

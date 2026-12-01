@@ -20,6 +20,15 @@ public partial class Game : Control
         try {
             System.IO.Directory.CreateDirectory(qaDir);
             await Capture("01-world");
+            if(menu.Groups.Count<2||groups.ItemCount!=menu.Groups.Count)throw new Exception("Menu projection");
+            int initialGroup=menu.SelectedIndex;
+            int alternate=(initialGroup+1)%menu.Groups.Count;
+            groups.Select(alternate);groups.EmitSignal(OptionButton.SignalName.ItemSelected,(long)alternate);
+            if(menu.SelectedIndex!=alternate||actions.GetChildCount()!=menu.Selected.Actions.Count)throw new Exception("Menu selection signal");
+            string chosen=menu.Selected.Name;
+            Refresh();
+            if(menu.Selected.Name!=chosen||groups.Selected!=menu.SelectedIndex)throw new Exception("Menu selection persistence");
+            groups.Select(initialGroup);groups.EmitSignal(OptionButton.SignalName.ItemSelected,(long)initialGroup);
             SetMode(ViewMode.District);await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
@@ -58,7 +67,7 @@ public partial class Game : Control
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["menuProjectionVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

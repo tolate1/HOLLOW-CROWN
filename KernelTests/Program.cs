@@ -62,4 +62,5 @@ Console.WriteLine(new JObject{["assertions"]=assertions,["cases"]=done,["registe
 
 CombatInputTests.Run();
 NavigationTests.Run();
+MenuPresentationTests.Run();
 SessionArchitectureTests.Run(File.ReadAllText("Godot/Content/WorldKernel.txt"));

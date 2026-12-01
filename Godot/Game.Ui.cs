@@ -22,7 +22,7 @@ public partial class Game : Control
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
         var panel=new VBoxContainer{CustomMinimumSize=new Vector2(330,0)};row.AddChild(panel);
         info=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};panel.AddChild(info);
-        groups=new OptionButton();panel.AddChild(groups);groups.ItemSelected+=_=>RefreshActions();
+        groups=new OptionButton();panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
         actions=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};scroll.AddChild(actions);
         message=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new Vector2(0,38)};root.AddChild(message);
@@ -34,12 +34,10 @@ public partial class Game : Control
     }
     void Refresh()
     {
-        var old=groups.ItemCount>0&&groups.Selected>=0?groups.GetItemText(groups.Selected):"";
-        menu=(JObject)Call("menu")["result"];
-        info.Text=string.Join("\n",menu["summary"].Select(x=>(string)x))+"\nМонеты: "+world["hero"]["gold"];
-        groups.Clear();foreach(var p in ((JObject)menu["groups"]).Properties())groups.AddItem(p.Name);
-        for(int i=0;i<groups.ItemCount;i++)if(groups.GetItemText(i)==old)groups.Select(i);
-        if(groups.Selected<0&&groups.ItemCount>0)groups.Select(0);
+        menu.Replace((JObject)Call("menu")["result"]);
+        info.Text=menu.Summary+"\nМонеты: "+world["hero"]["gold"];
+        groups.Clear();foreach(var group in menu.Groups)groups.AddItem(group.Name);
+        if(menu.SelectedIndex>=0)groups.Select(menu.SelectedIndex);
         RefreshActions();RefreshCanvas();
     }
     void RefreshCanvas()
@@ -57,18 +55,22 @@ public partial class Game : Control
     }
     void RefreshActions()
     {
+        long panel=++actionPanelRevision;
         foreach(var c in actions.GetChildren()){actions.RemoveChild(c);c.QueueFree();}
         if(battle!=null)
         {
-            ButtonOn(actions,"Удар · Space",combatInput.QueueAttack);ButtonOn(actions,"Уклонение · Shift",combatInput.QueueDodge);
-            ButtonOn(actions,"Отступить",()=>BattleCommand("battleRetreat"));ButtonOn(actions,"Сохранить бой",()=>BattleCommand("battleCheckpoint"));return;
+            void CurrentBattle(Action action){if(panel==actionPanelRevision&&battle!=null)action();}
+            ButtonOn(actions,"Удар · Space",()=>CurrentBattle(combatInput.QueueAttack));ButtonOn(actions,"Уклонение · Shift",()=>CurrentBattle(combatInput.QueueDodge));
+            ButtonOn(actions,"Отступить",()=>CurrentBattle(()=>BattleCommand("battleRetreat")));ButtonOn(actions,"Сохранить бой",()=>CurrentBattle(()=>BattleCommand("battleCheckpoint")));return;
         }
-        if(groups.Selected<0||groups.ItemCount==0)return;
-        var list=menu["groups"][groups.GetItemText(groups.Selected)] as JArray;if(list==null)return;
-        foreach(var a in list)
+        if(menu.Selected==null)return;
+        long revision=menu.Revision;
+        foreach(var action in menu.Selected.Actions)
         {
-            var method=(string)a["method"];var args=(JArray)a["args"];var reason=(string)a["reason"];
-            var b=ButtonOn(actions,(string)a["label"],()=>Execute(method,args),!string.IsNullOrEmpty(reason));b.TooltipText=reason??"";
+            var b=ButtonOn(actions,action.Label,()=>{
+                if(panel==actionPanelRevision&&navigation.CanNavigate&&menu.IsCurrent(revision,action))
+                    Execute(action.Method,action.CopyArguments());
+            },!action.Enabled);b.TooltipText=action.Reason;
         }
     }
 }

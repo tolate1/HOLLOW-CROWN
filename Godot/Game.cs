@@ -9,7 +9,9 @@ using Newtonsoft.Json.Linq;
 public partial class Game : Control
 {
     SessionNode session;
-    JObject world, menu, battle;
+    JObject world, battle;
+    readonly MenuPresentation menu=new();
+    long actionPanelRevision;
     MapCanvas canvas;
     Label info, message, section;
     VBoxContainer actions;
