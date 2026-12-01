@@ -1,0 +1,28 @@
+{
+  "assertions": 244,
+  "seeds": 8,
+  "simulatedDays": 480,
+  "batches": 24,
+  "loans": 8,
+  "meals": 8,
+  "status": "passed",
+  "runtime": "JavaScript model, no browser",
+  "regression": {
+    "assertions": 414,
+    "seeds": 8,
+    "simulatedDays": 480,
+    "casts": 16,
+    "permits": 8,
+    "cases": 8,
+    "status": "passed",
+    "runtime": "JavaScript model, no browser"
+  },
+  "limitations": [
+    "No browser, screenshots, devices or combat integration",
+    "Health floor 1 until unified death/run lifecycle; daily rest is not a time-of-day simulation",
+    "Business workers still participate in aggregate background employment; no physical shift animation",
+    "Automatic production sells directly to local market, no separate warehouse or caravans",
+    "Loan default blocks new borrowing but has no collateral or seizure",
+    "Test uses prepared money, completed property, reputation and skilled worker"
+  ]
+}
