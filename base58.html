@@ -2397,6 +2397,46 @@ function mark31(ctx,m,t){
   else{r(-3,-1,6,2,p.edge);r(-1,-3,2,6,p.accent)}
  }
 }
+// 0.71 — authored street thresholds link facades to the pedestrian network.
+// Flat material only: no new obstacles, interactables or navigation changes.
+const thresholdCache71=new Map();
+function thresholdPlan71(t){
+ const p=cityPlan(t),out=[];
+ for(const h of p.houses){
+  if(h.precinct17||h.connector18||h.suburb12||!['inn','cottage','townhouse','guild','granary'].includes(h.variant))continue;
+  const x=Math.round(h.x+h.w*.5),y=Math.ceil(h.y+h.h)+10;
+  for(let len=12;len>=4;len-=2){
+   const end=y+len;
+   if(out.some(a=>Math.abs(a.x-x)<18&&Math.abs(a.y-y)<18))break;
+   if(streetPlan31(t).marks.some(a=>Math.abs(a.x-x)<16&&a.y>=y-12&&a.y<=end+12))continue;
+   if(roadPlan25(t).some(a=>Math.abs(a.x-x)<15&&a.y>=y-15&&a.y<=end+15))continue;
+   if(![[-5,0],[5,0],[-5,len],[5,len],[0,Math.floor(len/2)]].every(([dx,dy])=>!solidAt(x+dx,y+dy,t,0)))continue;
+   if(roadDistance10(x,end,t)>10)continue;
+   out.push({x,y,len,role:h.variant});break
+  }
+ }
+ return out
+}
+function thresholdLayer71(t){
+ if(thresholdCache71.has(t))return thresholdCache71.get(t);
+ const canvas=document.createElement('canvas');canvas.width=480;canvas.height=330;
+ const a=canvas.getContext('2d'),p=climate20[t],plan=thresholdPlan71(t);
+ const rgb=v=>'rgb('+v.join(',')+')';
+ for(const {x,y,len,role} of plan){
+  const formal=role==='guild'||role==='townhouse',width=formal?11:9;
+  for(let j=0;j<len;j++){
+   const fade=Math.min(1,(len-j)/4);
+   a.globalAlpha=.72*fade;
+   for(let i=0;i<width;i++){
+    const xx=x-Math.floor(width/2)+i,yy=y+j,n=pixelNoise(xx,yy,710);
+    const seam=j%4===0||(i+(Math.floor(j/4)%2)*3)%6===0;
+    a.fillStyle=rgb(seam?p.stone[0]:mix20(p.stone[1],p.stone[2],n*.5));
+    a.fillRect(xx,yy,1,1)
+   }
+  }
+ }
+ a.globalAlpha=1;thresholdCache71.set(t,canvas);return canvas
+}
 function streetLayer31(t){
  if(streetLayers31.has(t))return streetLayers31.get(t);
  const c=document.createElement('canvas');c.width=480;c.height=330;
@@ -2421,7 +2461,7 @@ function wallSign31(s,t){
  }finally{g.restore()}
 }
 const roadsBefore31=roads,detailsBefore31=cityDetails;
-roads=function(n,ox,oy){roadsBefore31(n,ox,oy);if(n>=2)g.drawImage(streetLayer31(Math.min(4,n)),0,0)};
+roads=function(n,ox,oy){roadsBefore31(n,ox,oy);if(n>=2){const t=Math.min(4,n);g.drawImage(thresholdLayer71(t),0,0);g.drawImage(streetLayer31(t),0,0)}};
 cityDetails=function(n,objects){
  detailsBefore31(n,objects);if(n<2)return;const t=Math.min(4,n);
  for(const s of streetPlan31(t).signs)objects.push([s.depth+.01,()=>wallSign31(s,t)]);

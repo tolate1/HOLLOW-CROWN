@@ -35,7 +35,7 @@ jobs:
         run: |
           set -o pipefail
           failed=0
-          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py semantic17.py review18.py semantic18.py campaign18.py progression19.py review20.py review21.py review22.py review23.py review24.py review25.py review26.py review27.py review28.py review29.py review30.py review31.py review32.py review33.py review34.py review35.py review36.py review37.py review38.py review39.py review40.py review41.py review42.py review43.py review44.py review45.py review46.py review47.py review48.py review49.py review50.py review51.py review52.py review53.py review54.py review55.py review56.py review57.py review58.py quest_death581.py goodwill59.py standing60.py review60.py restitution61.py personal62.py reconciliation63.py donation64.py dialogue65.py review66.py review67.py review68.py review69.py review70.py; do
+          for test in test.py test_city.py test_actors.py test_feel.py test_living.py test_landmarks.py test_density.py test_arch13.py test_ensembles14.py compare.py test_urban15.py review16.py live16.py semantic17.py review18.py semantic18.py campaign18.py progression19.py review20.py review21.py review22.py review23.py review24.py review25.py review26.py review27.py review28.py review29.py review30.py review31.py review32.py review33.py review34.py review35.py review36.py review37.py review38.py review39.py review40.py review41.py review42.py review43.py review44.py review45.py review46.py review47.py review48.py review49.py review50.py review51.py review52.py review53.py review54.py review55.py review56.py review57.py review58.py quest_death581.py goodwill59.py standing60.py review60.py restitution61.py personal62.py reconciliation63.py donation64.py dialogue65.py review66.py review67.py review68.py review69.py review70.py review71.py; do
             if python -u "$test" 2>&1 | tee "ci_logs/${test}.log"; then
               echo "PASS $test" | tee -a ci_logs/suite-summary.txt
             else
@@ -114,6 +114,7 @@ jobs:
             review68/
             review69/
             review70/
+            review71/
             index.html
             qa18/
             runtime_evidence16/
