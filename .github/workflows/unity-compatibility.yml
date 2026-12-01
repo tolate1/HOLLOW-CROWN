@@ -23,6 +23,12 @@ jobs:
         run: node UnityCompatibilityTests/export.cjs
       - name: Run embedded .NET world against browser reference
         run: dotnet run --project UnityCompatibilityTests/CompatibilityTests.csproj -c Release
+      - name: Install Chromium asset exporter
+        run: |
+          npm install --prefix .unity-art-tools --no-save playwright@1.51.1
+          npx --prefix .unity-art-tools playwright install --with-deps chromium
+      - name: Extract original pixel art and sound samples
+        run: node UnityCompatibility/export-art.cjs
       - uses: actions/upload-artifact@v4
         if: success()
         with:

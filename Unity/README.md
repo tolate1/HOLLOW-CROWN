@@ -15,3 +15,6 @@ Before opening Unity run `python UnityCompatibility/prepare.py` (Node.js 22, .NE
 
 ### Real-time battle compatibility
 The original Canvas combat logic is now loaded in an isolated managed runtime without actual DOM or browser storage; Unity provides scene/input and invokes the original checkpoint transaction. Original scenery/actor art and audio extraction are a separate step. Native Unity compile and actual gameplay are not yet verified.
+
+### Reusing original assets
+The compatibility CI also exports four original stage backgrounds, a 288-frame directional character atlas (six hero weapon variants and three enemy types), and nine original procedural sound samples. These generated resources are packed into the prepared-project artifact. Local optional export: `npm install --prefix .unity-art-tools --no-save playwright@1.51.1`, `npx --prefix .unity-art-tools playwright install chromium`, `node UnityCompatibility/export-art.cjs`. Static backgrounds do not preserve per-building dynamic occlusion; frame interpolation, particles, GUI, and final Unity art still need visual review.

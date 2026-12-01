@@ -24,3 +24,6 @@ Preserve original 0.32 rules as embedded managed interpreter while C# translatio
 
 ### Original real-time bridge
 Original movement, attack timing, collision layout, AI and funded outcomes are reused via a per-encounter managed sandbox. Native Unity input/renderer adapter and checkpoint smoke test added. This is not a full native C# combat rewrite or visual acceptance.
+
+### Art preservation gate
+Offline export uses the actual legacy renderer to create stage textures, directional/pose sprite atlas and original sound samples; no fabricated art or replacement mockup. Native sprite and audio adapters consume generated assets. Offline exporter and actual editor tests are separate gates; neither establishes AAA quality.
