@@ -246,3 +246,6 @@ Completed civilian quests grant 5% purchase discount each (max 15%, rounded up),
 
 # 0.60 — City reputation after reported offenses
 Only confirmed city reports affect persistent notoriety (1 assault, 2 fatal, capped 6); pending reports and unseen offenses do not immediately count. Existing bounty blocks trade; paying it does not erase reputation. Standing = completed quests minus notoriety, lower bound -3. City equipment buy prices range from -15% to +15%; sales unchanged. Optional validated save field; legacy outstanding bounty maps to one point, old paid fines cannot be reconstructed. Build matched; tests and screenshots pending. No AAA approval.
+
+# 0.61 — Restitution
+At the city scribe, pay 40 gold per point of notoriety after clearing bounty and pending reports. Verified candidate save before mutation; no negative notoriety, no remote access or combat interaction. Journal shows reason for blocked action. Build reconstruction matched. Focused regression added; runtime/visual confirmation pending. Balance provisional.

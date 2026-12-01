@@ -52,6 +52,31 @@ const questStartBefore58=start,questTickBefore58=battleTick,questInvBefore58=inv
 start=function(i){holdSurvey58=0;questOpen58=false;const ret=questStartBefore58(i);if(playing&&initJournal58())save();return ret};
 resume=function(){holdSurvey58=0;questOpen58=false;return questResumeBefore58()};
 battleTick=function(dt){const ret=questTickBefore58(dt);if(Number.isFinite(dt)&&dt>0)surveyTick58(dt);return ret};
+// 0.61 — restitution via the city scribe; transactional and never clears criminal bounty.
+const restitutionCost61=40;
+function restitutionReason61(){
+ const l=cityLaw55();
+ if(!l||hero.stage!==2||playing||!inventoryOpen19||!questOpen58)return 'Откройте журнал у Эдмунда';
+ if(l.bounty||l.pending.length)return 'Сначала урегулируйте розыск';
+ if(!(l.notoriety60>0))return 'Долгов перед жителями нет';
+ if(!nearQuestNpc58('scribe54'))return 'Подойдите к Эдмунду';
+ if(hero.gold<restitutionCost61)return 'Недостаточно монет';
+ return ''
+}
+function restitute61(){
+ if(restitutionReason61())return false;
+ const l=cityLaw55(),next=structuredClone({...hero,foes,drops});
+ next.gold-=restitutionCost61;next.world35.law55.notoriety60--;
+ const candidate=saves.slice();candidate[slot]=next;
+ if(!writeChronicles45(candidate))return false;
+ hero.gold=next.gold;l.notoriety60=next.world35.law55.notoriety60;saves=candidate;
+ sound(330);inventory19('quests58');return true
+}
+function restitutionCard61(){
+ const l=cityLaw55();if(hero.stage!==2||!l||!(l.notoriety60>0))return '';
+ const reason=restitutionReason61();
+ return '<article class="hc19-upgrade hc61-restitution"><div class="hc46-title"><b>Возмещение ущерба</b><span>Дурная слава: '+l.notoriety60+'</span></div><p>Взнос в городской фонд через Эдмунда уменьшает дурную славу на один пункт. Не заменяет штраф.</p><p>'+ (reason||'Доверие можно восстановить')+'</p><button class="hc19-purchase" '+(reason?'disabled':'')+' onclick="restitute61()">Внести '+restitutionCost61+' мон.</button></article>'
+}
 function questCard58(id){
  const spec=quests58[id],q=journal58(),state=q.states[id],ready=questReady58(id),accept=state===0,allowed=accept?nearQuestNpc58(spec.from):ready&&nearQuestNpc58(spec.to);
  const blocked=questBlock581(id);
@@ -65,7 +90,8 @@ inventory19=function(tab='gear'){
  const ret=questInvBefore58(tab==='quests58'?'gear':tab);
  if(!inventoryOpen19||!journal58())return ret;
  if(tab==='quests58'){
-  panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
+  questOpen58=true;
+  panel('Поручения жителей','<p class="hc19-intro">Получайте и сдавайте задания рядом с жителями. Награда выдаётся один раз.</p>'+Object.keys(quests58).map(questCard58).join('')+restitutionCard61()+'<button class="hc19-secondary" onclick="inventory19(\'gear\')">Снаряжение</button><button class="primary hc19-return" onclick="resume()">Вернуться в бой</button>');
   inventoryOpen19=true;questOpen58=true;const back=$('#menu .back');if(back)back.onclick=()=>inventory19('gear')
  }else if(tab==='gear'){
   const el=$('#menu .hc19-gearstats');if(el)el.insertAdjacentHTML('afterend','<button class="hc19-secondary" onclick="inventory19(\'quests58\')">Поручения жителей · '+Object.keys(quests58).filter(id=>journal58().states[id]===1&&!questBlock581(id)).length+'</button>')
