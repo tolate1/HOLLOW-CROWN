@@ -386,3 +386,84 @@ interact35=function(){
  if(action35()?.kind==='fine79')return pay79();
  return interactBefore79()
 };
+
+
+// 0.80 — outer watch, collision-aware patrol and nonlethal enforcement interaction.
+const patrolPlans80=new Map(),watchRoutes80=new Map();
+function patrol80(t){
+ if(patrolPlans80.has(t))return patrolPlans80.get(t);
+ const a=findPoint35(t,214,145,3),b=findPoint35(t,214,350,3);
+ const p=a&&b&&pathTo(a.x,a.y,b.x,b.y,t).length?[a,b]:[];
+ patrolPlans80.set(t,p);return p
+}
+function validWatch80(m){
+ return record45(m)&&Object.entries(m).every(([t,g])=>['3','4'].includes(t)&&record45(g)&&finite45(g.x,-300,600)&&finite45(g.y,-300,500)&&finite45(g.angle,-Math.PI,Math.PI)&&finite45(g.hp,0,18)&&[0,1].includes(g.patrol)&&finite45(g.replacement,0,30))
+}
+function watch80(t=hero.stage,create=false){
+ const w=world35();if(!w||![3,4].includes(t))return null;
+ const p=patrol80(t);if(!p.length)return null;
+ if(!create)return w.watch80?.[t]||null;
+ return (w.watch80??={})[t]??={...p[0],angle:Math.PI/2,hp:18,patrol:1,replacement:0}
+}
+function localWatch80(){
+ return playing&&beginning40()&&[3,4].includes(hero.stage)&&!road36()&&!room41()
+}
+function route80(g,target,t){
+ if(segment77(g,target,t))return [{x:target.x,y:target.y}];
+ const raw=[g,...pathTo(g.x,g.y,target.x,target.y,t),target],out=[];let i=0;
+ while(i<raw.length-1){
+  let j=raw.length-1;while(j>i&&!segment77(raw[i],raw[j],t))j--;
+  if(j===i)return [];
+  if(Math.hypot(raw[i].x-raw[j].x,raw[i].y-raw[j].y)>.01)out.push({x:raw[j].x,y:raw[j].y});i=j
+ }return out
+}
+function tickWatch80(dt){
+ if(!localWatch80()||!Number.isFinite(dt)||dt<=0)return;
+ const t=hero.stage,g=watch80(t,true),p=patrol80(t),step=Math.min(.05,dt);
+ if(!g)return;
+ if(g.hp<=0){
+  g.replacement=Math.max(0,g.replacement-step);
+  if(g.replacement===0&&Math.hypot(hero.x-p[0].x,hero.y-p[0].y)>85){Object.assign(g,{...p[0],hp:18,patrol:1});watchRoutes80.delete(t);save()}return
+ }
+ const l=law79(t),seen=!!l?.bounty&&Math.hypot(hero.x-g.x,hero.y-g.y)<=105&&segment77(g,hero,t);
+ const target=seen?hero:p[g.patrol],d=Math.hypot(target.x-g.x,target.y-g.y);
+ if(seen&&d<13){watchRoutes80.delete(t);return}
+ if(!seen&&d<3){g.patrol=1-g.patrol;watchRoutes80.delete(t);return}
+ let r=watchRoutes80.get(t);
+ if(!r||r.g!==g||r.seen!==seen||Math.hypot(r.x-target.x,r.y-target.y)>8){
+  r={g,seen,x:target.x,y:target.y,points:route80(g,target,t)};watchRoutes80.set(t,r)
+ }
+ const v=r.points[0];if(!v)return;
+ const dx=v.x-g.x,dy=v.y-g.y,n=Math.hypot(dx,dy),s=Math.min(n,step*(seen?30:18));
+ if(n<.001){r.points.shift();return}
+ const a={x:g.x+dx/n*s,y:g.y+dy/n*s};
+ if(segment77(g,a,t)){g.x=a.x;g.y=a.y;g.angle=Math.atan2(dy,dx);if(s>=n-.001)r.points.shift()}else watchRoutes80.delete(t)
+}
+const tickBefore80=battleTick,addBefore80=addResidents42,actionBefore80=action35,interactBefore80=interact35,swingBefore80=swing,startBefore80=start;
+start=function(i){watchRoutes80.clear();return startBefore80(i)};
+battleTick=function(dt){const ret=tickBefore80(dt);tickWatch80(dt);return ret};
+addResidents42=function(objects){
+ addBefore80(objects);if(!localWatch80())return;const g=watch80();
+ if(g?.hp>0)objects.push([g.y,()=>drawPerson47(g.x,g.y,{role:'watch48',body:'mail',head:'helmet',weapon:0,angle:g.angle,moving:!!watchRoutes80.get(hero.stage)?.points.length,distance:g.x+g.y})])
+};
+action35=function(){
+ const old=actionBefore80();if(!localWatch80())return old;
+ const g=watch80(),l=law79();
+ if(g?.hp>0&&Math.hypot(hero.x-g.x,hero.y-g.y)<=17&&clearLine(hero.x,hero.y,g.x,g.y)&&(!old||old.kind==='talk77'||old.kind==='fine79'))
+  return l?.bounty&&!l.pending.length?{kind:'fine79',p:g,label:'Стражник · штраф '+l.bounty+' мон.'}:{kind:'watchTalk80',p:g,label:'Поговорить · Стражник'};
+ return old
+};
+interact35=function(){
+ if(action35()?.kind!=='watchTalk80')return interactBefore80();
+ if(!safeInteraction41())return false;
+ talk42={place:place37(),left:7,name:'Стражник',job:'Дозор',message:wanted79()?'Дождитесь решения по сообщению.':'На тракте будьте осторожны.'};sound(330);return true
+};
+swing=function(){
+ const before=foes.map(f=>f.hp);swingBefore80();
+ if(!localWatch80()||hero.weapon===-1&&foes.some((f,i)=>f.hp<before[i]))return;
+ const g=watch80();if(!g||g.hp<=0||!hitGeometry49(hero.x,hero.y,attackFacing,g.x,g.y,weapon49()))return;
+ g.hp=Math.max(0,g.hp-Math.max(1,(hero.weapon===-1?1:items[hero.weapon].power)+(hero.talent||0)));
+ if(!g.hp){g.replacement=30;watchRoutes80.delete(hero.stage)}
+ const l=law79(hero.stage,hero,true);l.bounty=Math.min(1e9,l.bounty+(g.hp?40:100));
+ fx.push(materialEvent51({x:g.x,y:g.y,t:.38,kind:'hit',angle:attackFacing,weapon:Math.max(0,hero.weapon)},'metal'));save()
+};
