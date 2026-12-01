@@ -1,0 +1,55 @@
+{
+  "assertions": 4598,
+  "seeds": 32,
+  "simulatedDays": 3840,
+  "issuedCoins": 47,
+  "cleaningShifts": 32,
+  "publicUpgrades": 483,
+  "highGrievanceSettlements": 360,
+  "status": "passed",
+  "runtime": "JavaScript model and SVG markup, no browser",
+  "regressions": [
+    {
+      "assertions": 3599,
+      "seeds": 512,
+      "uniqueWorlds": 512,
+      "origins": 9,
+      "status": "passed",
+      "runtime": "JavaScript engine, no browser"
+    },
+    {
+      "assertions": 7910,
+      "seeds": 64,
+      "weeks": 1536,
+      "simulatedDays": 10752,
+      "shortageObservations": 484,
+      "jobs": [
+        "bake",
+        "smith",
+        "guard",
+        "haul",
+        "farm"
+      ],
+      "status": "passed",
+      "runtime": "JavaScript engine, no browser"
+    },
+    {
+      "assertions": 4437,
+      "seeds": 48,
+      "weeks": 768,
+      "simulatedDays": 5376,
+      "orders": 39,
+      "completed": 39,
+      "enterprises": 48,
+      "status": "passed",
+      "runtime": "JavaScript model, no browser"
+    }
+  ],
+  "limitations": [
+    "No real browser screenshots, input tests or device performance",
+    "District schematic, not connected to legacy combat navigation",
+    "Public upgrades use deterministic rules; grievances aggregate, no individual citizens or faction revolt",
+    "Money issue is abstract ore-backed minting, not a fully modeled metal or inflation system",
+    "Private upgrade test uses prepared fixtures; no browser reload tested"
+  ]
+}
