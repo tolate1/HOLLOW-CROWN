@@ -1,0 +1,49 @@
+name: Stage 3 decoded-pixel regression
+on:
+  push:
+    branches: ['stage3/visual-acceptance']
+    paths: ['KernelTests/compare-native-frames.py','KernelTests/test-compare-native-frames.py','.github/workflows/stage3-visual-gate.yml']
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Native workflow run with completed native artifact
+        required: true
+        default: '46688839182'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.candidate_run) || '["46687945549","46688839182"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python KernelTests/test-compare-native-frames.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: Godot-native-QA
+          github-token: ${{ github.token }}
+          run-id: 46685530946
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: Godot-native-QA
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.candidate }}
+          path: after
+      - name: Compare all 18 native frames
+        run: python KernelTests/compare-native-frames.py before after comparison --baseline-run 46685530946 --candidate-run "${{ matrix.candidate }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-comparison-${{ matrix.candidate }}
+          path: comparison
+          if-no-files-found: warn
