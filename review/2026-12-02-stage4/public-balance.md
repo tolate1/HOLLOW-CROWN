@@ -1,0 +1,2 @@
+# Regional, municipal office and military balance
+Extracted 48 existing runtime parameters across three modules. Default values unchanged. Budget availability and transfer amounts share the same source; rank and mandate save invariants remain structural. Added resource rejection/freeze/parity and seed roundtrip tests to world CI. Existing world32–38 regression suites remain mandatory. Baseline 842ca59: economy passed, native and browser/model still running at inspection; no cancellation. Candidate CI pending. No new visual evidence, demographic extraction not included.
