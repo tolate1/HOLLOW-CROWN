@@ -56,7 +56,7 @@ function createPolitics(B){
 function residentPositions(w,d,E,N){
  const homes=new Map(w.households.map(h=>[h.id,h])),byId=new Map(d.buildings.map(b=>[b.id,b])),church=d.buildings.find(b=>b.type==="church"),people=E.settlementResidents(w,d.settlement),out=[],occupied=new Set();
  const offsets=[];for(let ring=0;ring<=5;ring++)for(let dy=-ring;dy<=ring;dy++)for(let dx=-ring;dx<=ring;dx++)if(Math.max(Math.abs(dx),Math.abs(dy))===ring)offsets.push([dx*6,dy*6]);
- for(const p of people){const h=homes.get(p.household),home=byId.get(d.settlement+":plot:"+h.home),work=byId.get(E.worksite(w,p)),site=p.location==="church"?church:p.location==="work"?work:p.location==="street"?d.buildings.find(b=>b.type==="hall"||b.type==="elder"):home;const a=site?N.entrance(site):N.start;let pos=null;
+ for(const p of people){const h=homes.get(p.household),home=byId.get(d.settlement+":home:"+h.home)||byId.get(d.settlement+":plot:"+h.home),work=byId.get(E.worksite(w,p)),site=p.location==="church"?church:p.location==="work"?work:p.location==="street"?d.buildings.find(b=>b.type==="hall"||b.type==="elder"):home;const a=site?N.entrance(site):N.start;let pos=null;
  for(const [dx,dy] of offsets){const x=a.x+dx,y=a.y+dy,key=x+","+y;if(N.passable(d,x,y)&&!occupied.has(key)&&out.every(p=>Math.max(Math.abs(p.x-x),Math.abs(p.y-y))>=6)){pos={x,y};occupied.add(key);break;}}
  if(!pos){for(let y=4;y<d.height-4&&!pos;y+=2)for(let x=4;x<d.width-4&&!pos;x+=2){const key=x+","+y;if(N.passable(d,x,y)&&!occupied.has(key)){pos={x,y};occupied.add(key);}}}
  if(pos)out.push({id:p.id,name:p.name,job:p.job,location:p.location,site:site?.id||null,...pos});

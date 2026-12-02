@@ -2,7 +2,7 @@
 function createScene(B,N){
  const clone=x=>JSON.parse(JSON.stringify(x)),fail=m=>{throw Error(m);};
  function spawn(w){return {settlement:w.hero.location,x:N.start.x,y:N.start.y};}
- function validate(w){if(w?.version!==12)fail("Неподдерживаемая версия хроники");B.validate({...w,version:11});if(w.districtLayout!==undefined&&![3,4].includes(w.districtLayout))fail("Неизвестная версия планировки");const p=w.hero.scene;if(!p||p.settlement!==w.hero.location||!N.passable(B.district(w,p.settlement),p.x,p.y))fail("Недопустимая позиция героя");return true;}
+ function validate(w){if(w?.version!==12)fail("Неподдерживаемая версия хроники");B.validate({...w,version:11});if(w.districtLayout!==undefined&&![3,4,5].includes(w.districtLayout))fail("Неизвестная версия планировки");const p=w.hero.scene;if(!p||p.settlement!==w.hero.location||!N.passable(B.district(w,p.settlement),p.x,p.y))fail("Недопустимая позиция героя");return true;}
  function migrate(old){if(old.version===12){validate(old);return clone(old);}const w=B.decode(JSON.stringify(old));w.version=12;w.hero.scene=spawn(w);validate(w);return w;}
  function generate(seed){return migrate(B.generate(seed));}
  function encode(w){validate(w);return JSON.stringify(w);}

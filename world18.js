@@ -115,13 +115,13 @@ function createCivic(B){
  }
  const height=spine.at(-1).y+28;
  streets.push({kind:'main',points:[{x:spine[0].x,y:0},...spine,{x:spine.at(-1).x,y:height}]});
- return {...d,layoutVersion:4,layoutKind:kind,width,height,cols:Math.max(...pattern),buildings,streets,plaza};
+ return {...d,layoutVersion:d.layoutVersion===5?5:4,layoutKind:kind,width,height,cols:Math.max(...pattern),buildings,streets,plaza};
  }
  function layoutDistrict(d){
  // Stable lot anchors remain compatible with every saved scene and existing entrance.
  // Collision footprints are strict subsets of the old rectangles, independent of mutable kind/level.
  const hash=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h;};
- if(d.layoutVersion===4)return compactDistrict(d,hash);
+ if(d.layoutVersion===4||d.layoutVersion===5)return compactDistrict(d,hash);
  if(d.layoutVersion===3)return macroDistrict(d,hash);
  const buildings=d.buildings.map(b=>{
  const n=hash(b.id), landmark=/:civic:(castle|church|hall)$/.test(b.id);

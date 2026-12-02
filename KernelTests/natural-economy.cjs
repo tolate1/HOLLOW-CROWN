@@ -11,7 +11,7 @@ function status(w){
  return {day:w.day,phase:w.phase,gold:h.gold,hunger:h.vitals.hunger,fatigue:h.vitals.fatigue,health:h.vitals.health,alive:h.alive,wood:h.cargo.wood,weapon:h.gear.equipped.weapon,shift:h.shift?.job??null,location:h.location,legal:h.legalStatus};
 }
 function run(seed){
- let w=E.generate(seed);if(['3','4'].includes(process.env.HC_LAYOUT)){w.districtLayout=Number(process.env.HC_LAYOUT);E.validate(w);}
+ let w=E.generate(seed);if(['3','4','5'].includes(process.env.HC_LAYOUT)){w.districtLayout=Number(process.env.HC_LAYOUT);E.validate(w);}
  const start=status(w),trace=[],blocked={},spend={foodAndRest:0,materials:0,craft:0},income={work:0},steps={route:0,commands:0},firstArmedDay=start.weapon?0:null;
  let armedDay=firstArmedDay,shifts=0,reason=null,legalDays=0;const jobsDone={};
  const origin=w.hero.originId;

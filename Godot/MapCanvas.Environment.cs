@@ -118,6 +118,7 @@ public partial class MapCanvas
         // Approach is stable; the visible footprint may be smaller and staggered.
         float entryBottom=y+h;
         // Entrance apron is painted once by GroundWear, preserving its material detail.
+        if(stage==3&&type=="residence"){DrawResidence(b);return;}
         if(stage==3&&type=="market"){DrawMarket(b);return;}
         if(stage==3&&type=="sanitation"){DrawServiceYard(b);return;}
         if(type=="farm")

@@ -16,7 +16,7 @@ public partial class MapCanvas
         if(b.Type=="elder")return 3;
         if(b.Type=="jail"||b.Type=="mint"||b.Type=="court")return 8+level*2;
         if(b.Type=="guild"||b.Type=="inn"||b.Type=="library"||b.Type=="academy")return 8+level*2;
-        if(b.Type=="house")return 2+level*3;
+        if(b.Type=="house"||b.Type=="residence")return 2+level*3;
         return 2;
     }
     void DrawTerrainPatches(float w,float h)

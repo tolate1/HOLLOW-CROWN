@@ -5,6 +5,34 @@ using HollowCrown.Client;
 // Detail stays on the authoritative building lot; overhangs are visual only.
 public partial class MapCanvas
 {
+    void DrawResidence(BuildingFrame b)
+    {
+        float x=b.Position.X,y=b.Position.Y,w=b.Width,h=b.Height,c=b.Entrance.X,baseY=y+h-2;
+        float rise=BuildingRise(b),top=y-rise;
+        bool rural=district.SettlementType=="деревня",tall=b.Level>=2,lit=district.Phase>=2;
+        int variant=Grain((int)x,(int)y,65)%3;
+        float e=y+h*(tall?.29f:.49f);
+        string roof=variant==0?"916345":variant==1?"726c50":"596761",dark=variant==0?"604331":variant==1?"4f4d38":"3c4c45",light=variant==0?"b89269":variant==1?"aaa075":"83958a";
+        float wallH=baseY-e;
+        Tile(x+2,e,w-4,wallH,"bba381");Tile(x+w-6,e,4,wallH,"8a7559");
+        if(tall)MaterialStone(x+2,baseY-14,w-4,14,"a29a83","777a6d","c1b79f");
+        else Tile(x+2,baseY-4,w-4,4,"81715a");
+        float frameBottom=tall?baseY-14:baseY-4;
+        for(float xx=x+3;xx<x+w-3;xx+=10){Tile(xx,e,1.5f,frameBottom-e,"65503b");Tile(xx+.3f,e,.5f,frameBottom-e,"a58a61");}
+        Tile(x+2,e+1,w-4,1.5f,"64513e");
+        if(tall){Tile(x+2,e+12,w-4,1.5f,"6e5540");Window(x+7,e+3,false,lit);Window(x+w-13,e+3,false,lit);}
+        if(!tall||baseY-e>26){Window(x+7,baseY-13,tall,lit);Window(x+w-13,baseY-13,tall,lit);}
+        MaterialRoof(x,top,w,e-top,roof,dark,light);
+        if(variant==1&&!rural)
+        {
+            float mid=x+w*.36f;Shape("b4a07d",new Vector2(mid-8,e),new Vector2(mid,top+2),new Vector2(mid+8,e));
+            Stroke(mid-8,e,mid,top+2,"66503d",1.3f);Stroke(mid,top+2,mid+8,e,"66503d",1.3f);
+            Window(mid-2,e-9,false,lit);
+        }
+        else {float ch=x+w-12;MaterialStone(ch,top+1,5,11,"96907b","67695c","b6ae97");Tile(ch-1,top,7,2,"c0b49a");}
+        Tile(c-6,baseY-14,12,14,"72644d");PlankDoor(c,baseY,8,12);Tile(c-7,baseY,14,2,"b8ad91");
+        // A shared entry is deliberate: this dwelling belongs to the modeled families, not the player.
+    }
     void MaterialRoof(float x,float y,float w,float h,string face,string shade,string edge)
     {
         if(w<12||h<5)return;

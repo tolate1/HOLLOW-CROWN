@@ -34,6 +34,10 @@ jobs:
             horizon: 30
             sustain: '1'
             layout: '4'
+          - policy: adaptive
+            horizon: 30
+            sustain: '1'
+            layout: '5'
     name: natural (${{ matrix.policy }}, ${{ matrix.horizon }} days, layout ${{ matrix.layout }})
     steps:
       - uses: actions/checkout@v4

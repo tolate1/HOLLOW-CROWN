@@ -39,7 +39,7 @@ public partial class Game : Control
             SetMode(ViewMode.District);if(canvas.DisplayMode!=ViewMode.District)throw new Exception("District render mode");await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
-            if((int)d["layoutVersion"]!=4)throw new Exception("New chronicle did not select layout 4");
+            if((int)d["layoutVersion"]!=5)throw new Exception("New chronicle did not select layout 5");
             var destination=(JObject)hall["entrance"].DeepClone();
             // Invoke the same canvas pointer handler as an in-game click on the hall footprint.
             var hallFootprint=hall["footprint"]??hall;
@@ -97,7 +97,7 @@ public partial class Game : Control
             }
             if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
-            if((int?)world["districtLayout"]!=4)throw new Exception("Layout version lost in battle");
+            if((int?)world["districtLayout"]!=5)throw new Exception("Layout version lost in battle");
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");
@@ -107,13 +107,22 @@ public partial class Game : Control
             {
                 NewWorld(sample.Seed);
                 var town=world["settlements"].First(t=>(string)t["id"]==(string)world["hero"]["location"]);
-                if((string)town["type"]!=sample.Type||(int?)world["districtLayout"]!=4)throw new Exception("Visual settlement fixture changed: "+sample.Seed);
+                if((string)town["type"]!=sample.Type||(int?)world["districtLayout"]!=5)throw new Exception("Visual settlement fixture changed: "+sample.Seed);
                 SetMode(ViewMode.District);await Capture(sample.Frame);
-                if(sample.Type=="столица"){Execute("nextPhase",new JArray());Execute("nextPhase",new JArray());if((int)world["phase"]!=2)throw new Exception("Dusk phase");await Capture("10-dusk");Execute("nextPhase",new JArray());if((int)world["phase"]!=3)throw new Exception("Night phase");await Capture("11-night");}
+                if(sample.Type=="столица"){
+                    var residential=(JObject)Call("district",new JArray((string)world["hero"]["location"]))["result"];
+                    var privateHome=residential["buildings"].First(b=>(string)b["type"]=="residence");
+                    if((string)privateHome["owner"]!="residents"||(int)privateHome["householdCount"]<1)throw new Exception("Residential projection");
+                    var homeTarget=(JObject)privateHome["entrance"].DeepClone();
+                    Execute("walk",new JArray(homeTarget));int homeFrames=0;
+                    while(navigation.IsWalking&&homeFrames++<10000)AdvanceRoute(1.0/60);
+                    if(navigation.IsWalking||(int)world["hero"]["scene"]["x"]!=(int)homeTarget["x"]||(int)world["hero"]["scene"]["y"]!=(int)homeTarget["y"])throw new Exception("Residential route");
+                    canvas.SetDistrictDetail(true);await Capture("13-residential");canvas.SetDistrictDetail(false);
+                    Execute("nextPhase",new JArray());Execute("nextPhase",new JArray());if((int)world["phase"]!=2)throw new Exception("Dusk phase");await Capture("10-dusk");Execute("nextPhase",new JArray());if((int)world["phase"]!=3)throw new Exception("Night phase");await Capture("11-night");}
             }
             if(!qaHeadless&&!(phaseLuma.Count==3&&phaseLuma["09-capital"]>phaseLuma["10-dusk"]&&phaseLuma["11-night"]<phaseLuma["09-capital"]*.85&&phaseLuma["11-night"]<phaseLuma["10-dusk"]))throw new Exception("Lighting contrast regression");
             Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["detailCameraVerified"]=true,["closePointerVerified"]=true,["needsValueVerified"]=true,["compactStatusVerified"]=true,["terrainCacheVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["detailCameraVerified"]=true,["residentialRouteVerified"]=true,["closePointerVerified"]=true,["needsValueVerified"]=true,["compactStatusVerified"]=true,["terrainCacheVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }
