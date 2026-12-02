@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const E=require('../world38.js'),N=require('../district18.js');
 const seeds=Array.from({length:12},(_,i)=>'natural-economy-v1-'+String(i+1).padStart(2,'0'));
-const horizon=10, results=[],adaptive=process.env.HC_ECONOMY_POLICY==='adaptive';
+const horizon=Number(process.env.HC_ECONOMY_HORIZON||10), sustain=process.env.HC_ECONOMY_SUSTAIN==='1', results=[],adaptive=process.env.HC_ECONOMY_POLICY==='adaptive';
+assert(Number.isInteger(horizon)&&horizon>=1&&horizon<=180,'valid benchmark horizon');
 let assertions=0;
 function check(v,label){assert.ok(v,label);assertions++;}
 function status(w){
@@ -99,14 +100,14 @@ function run(seed){
   else act('surrender',c.id);
  }
  validate();
- for(let i=0;i<horizon&&w.hero.alive&&!w.hero.gear.equipped.weapon;i++){
+ for(let i=0;i<horizon&&w.hero.alive&&(sustain||!w.hero.gear.equipped.weapon);i++){
   if(w.hero.adventure.encounter||(!adaptive&&w.justice.custody)){reason='encounter or custody';break;}
   if(adaptive&&w.justice.custody){legalDays++;if(!act('advance',1)){reason='custody advance rejected';break;}continue;}
   if(adaptive&&w.hero.legalStatus==='wanted'){recoverLaw();if(w.justice.custody){legalDays++;if(!act('advance',1)){reason='custody advance rejected';break;}continue;}}
   if(w.hero.vitals.fatigue>=25&&w.hero.vitals.lastRest!==w.day){
    const gold=w.hero.gold;act('rest','street');spend.foodAndRest+=Math.max(0,gold-w.hero.gold);
   }
-  if(tryStaff()){armedDay=w.day;break;}
+  if(!w.hero.gear.equipped.weapon&&tryStaff()){if(armedDay===null)armedDay=w.day;if(!sustain)break;}
   work();
   const gold=w.hero.gold;
   if(!act('advance',1)){reason='advance rejected';break;}
@@ -116,13 +117,14 @@ function run(seed){
  const end=status(w);
  if(armedDay===null&&end.weapon)armedDay=end.day;
  const outcome=firstArmedDay!==null?'already-armed':armedDay!==null?'armed':!end.alive?'dead':reason?'blocked':'not-armed-within-horizon';
- return {seed,origin,start,end,outcome,armedDay,shifts,jobsDone,legalDays,steps,income,spend,blocked,reason,trace};
+ const survivalOutcome=!end.alive?'dead':reason?'blocked':'alive';
+ return {seed,origin,start,end,outcome,survivalOutcome,armedDay,shifts,jobsDone,legalDays,steps,income,spend,blocked,reason,trace};
 }
 for(const seed of seeds){const result=run(seed);results.push(result);console.log(JSON.stringify({...result,trace:undefined}));}
 const counts={};for(const r of results)counts[r.outcome]=(counts[r.outcome]||0)+1;
 const eligible=results.filter(r=>r.outcome!=='already-armed');
 const armed=eligible.filter(r=>r.outcome==='armed');
-const report={schema:23,policy:adaptive?'highest wage available active shifts, legal settlement or custody, free rest, lawful staff; no direct state edits':'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
+const report={schema:23,policy:adaptive?'highest wage available active shifts, legal settlement or custody, free rest, lawful staff; no direct state edits':'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,sustain,survival:results.reduce((a,r)=>(a[r.survivalOutcome]=(a[r.survivalOutcome]||0)+1,a),{}),seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
 const dest=process.argv[2]||'balance-qa/natural-economy.json';
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,results:undefined}));
