@@ -1,0 +1,25 @@
+name: Natural economy benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['KernelTests/natural-economy.cjs','data/balance.json','balance.generated.js','world*.js','.github/workflows/natural-economy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  natural:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node KernelTools/generate-balance.cjs --check
+      - run: node KernelTests/natural-economy.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: natural-economy
+          path: balance-qa/
+          if-no-files-found: warn
