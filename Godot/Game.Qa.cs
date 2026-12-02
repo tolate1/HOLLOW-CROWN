@@ -112,7 +112,7 @@ public partial class Game : Control
             canvas.ToggleDistrictOverview();
             Call("import",new JArray(motionBaseline.ToString(Formatting.None)));Refresh();
             var interiorBaseline=world.DeepClone();
-            var testedRooms=new JArray();var roomSizes=new JArray();int roomWorkers=0,partitionedRooms=0,roomWorking=0;bool roomLightingVerified=false,roomInteractionVerified=false;
+            var testedRooms=new JArray();var roomSizes=new JArray();int roomWorkers=0,partitionedRooms=0,roomWorking=0,roomFixtures=0;bool roomLightingVerified=false,roomInteractionVerified=false;
             void WalkAndFinish(JObject target){
                 Execute("walk",new JArray(target));
                 int frames=0;while(navigation.IsWalking&&frames++<10000)AdvanceRoute(1.0/60);
@@ -128,8 +128,9 @@ public partial class Game : Control
                 if((string)world["hero"]["room"]["building"]!=id)throw new Exception("Enter room");
                 var layout=(JObject)Call("layout",new JArray(id))["result"];
                 var frame=RenderProjection.District(world,layout,null);
-                if((int?)world["roomLayout"]!=2||frame.Width==200&&frame.Height==144)throw new Exception("New room geometry missing");
+                if((int?)world["roomLayout"]!=3||frame.Width==200&&frame.Height==144)throw new Exception("New room geometry missing");
                 roomSizes.Add($"{frame.Width}x{frame.Height}");
+                if(frame.Fixtures.Count<1)throw new Exception("Missing room furniture");roomFixtures+=frame.Fixtures.Count;
                 if(frame.Walls.Count>0){if(frame.Walls.Count!=2)throw new Exception("Partition geometry");partitionedRooms++;}
                 var station=frame.Stations[0];
                 if(InteriorArt.Resolve(frame,new Vector2(station.Position.X+2,station.Position.Y+2))!=new Vector2(station.Approach.X,station.Approach.Y))throw new Exception("Station hit geometry");
@@ -199,7 +200,7 @@ public partial class Game : Control
                 await Capture("08-light-"+phase);
             }
             Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["residentInteractionVerified"]=true,["interiorArtAssets"]=canvas.InteriorArtCount,["testedRooms"]=testedRooms,["roomSizes"]=roomSizes,["partitionedRooms"]=partitionedRooms,["roomWorkers"]=roomWorkers,["roomWorking"]=roomWorking,["roomInteractionVerified"]=roomInteractionVerified,["interiorArtRevision"]=InteriorArt.Revision,["roomLightingVerified"]=roomLightingVerified,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["residentInteractionVerified"]=true,["interiorArtAssets"]=canvas.InteriorArtCount,["testedRooms"]=testedRooms,["roomSizes"]=roomSizes,["partitionedRooms"]=partitionedRooms,["roomFixtures"]=roomFixtures,["roomWorkers"]=roomWorkers,["roomWorking"]=roomWorking,["roomInteractionVerified"]=roomInteractionVerified,["interiorArtRevision"]=InteriorArt.Revision,["roomLightingVerified"]=roomLightingVerified,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

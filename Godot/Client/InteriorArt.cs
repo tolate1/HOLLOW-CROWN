@@ -6,7 +6,7 @@ namespace HollowCrown.Client
 {
     public sealed class InteriorArt
     {
-        public const string Revision="interior-art-05";
+        public const string Revision="interior-art-06";
         readonly Dictionary<string,Texture2D> textures=new();
         public int Count=>textures.Count;
         public InteriorArt(){
@@ -64,6 +64,11 @@ namespace HollowCrown.Client
                 // Small contact shadow inside the station footprint, not an extra collider.
                 canvas.DrawRect(new Rect2(r.Position+new Vector2(zoom,zoom*2),r.Size-new Vector2(zoom,zoom*2)),new Color(.11f,.12f,.09f,.32f));
                 canvas.DrawTextureRect(textures[key],r,false);
+            }
+            foreach(var item in frame.Fixtures??Array.Empty<RoomFixture>()){
+                var r=R(item.Position.X,item.Position.Y,item.Width,item.Height);
+                canvas.DrawRect(r,new Color(.12f,.13f,.10f,.22f));
+                canvas.DrawTextureRect(textures.TryGetValue(item.Kind,out var texture)?texture:textures["table"],r,false);
             }
             foreach(var wall in frame.Walls??Array.Empty<RoomWall>()){
                 var x=wall.Position.X;var y=wall.Position.Y;

@@ -35,12 +35,15 @@ function createInteriors(B,N){
   const wall=(start,end,i)=>axis==="h"?{id:"wall:"+i,kind:"partition",x:start,y:pos,w:end-start,h:4}:{id:"wall:"+i,kind:"partition",x:pos,y:start,w:4,h:end-start};
   return [wall(0,gapStart,0),wall(gapEnd,limit,1)];
  }
+ // Approved furniture footprints; no dynamic search in the movement hot path.
+ const furnishings={"church":[["bench",90,80,40,14],["bench",90,112,40,14],["chest",14,18,18,14]],"library":[["shelf",112,16,44,22],["shelf",12,84,38,20],["table",72,88,26,16]],"market":[["crate",14,20,24,18],["crate",150,22,22,18],["counter",132,84,42,18]],"guild":[["rack",12,20,28,20],["bench",118,20,30,12],["table",18,82,32,18]],"hall":[["bench",12,20,34,14],["bench",132,20,34,14],["bench",120,80,36,14]],"house":[["chest",12,72,22,14],["rack",82,12,24,12]],"inn":[["bed",14,74,34,20],["table",112,68,34,18]],"forge":[["crate",16,18,24,16],["rack",100,80,24,18]],"bakery":[["crate",18,74,26,18],["table",92,14,32,18]],"castle":[["bench",18,26,42,16],["bench",146,26,42,16],["chest",148,92,28,18],["table",26,132,42,20]],"treasury":[["chest",14,70,26,18],["shelf",98,16,28,18]],"elder":[["chest",16,72,24,16]],"mint":[["crate",18,16,26,16],["table",100,72,32,18]],"sanitation":[["crate",18,70,26,16],["rack",92,16,24,14]],"court":[["bench",12,22,30,14],["bench",132,22,30,14],["bench",118,84,38,14]],"academy":[["shelf",12,78,42,20],["table",116,80,38,22]],"credit":[["shelf",94,12,30,18],["chest",18,74,22,14]],"warehouse":[["crate",14,90,36,24],["crate",122,16,42,24],["rack",140,112,34,16]],"jail":[["bench",16,84,34,16],["rack",106,20,24,18]],"farm":[["crate",14,70,26,18],["rack",98,14,32,18]]};
  function planRoom(b,revision){
  const level=b.level||1,defs=furniture[b.type];if(!defs)fail("Неизвестный тип помещения");
- let width=200,height=144,stations,walls=[],entry={...spawn};
- if(revision===1||revision===2){
+ let width=200,height=144,stations,walls=[],fixtures=[],entry={...spawn};
+ if(revision===1||revision===2||revision===3){
  const [w,h,slots]=plans[b.type];width=w;height=h;
- if(revision===2)walls=roomWalls(b.type,width,height);
+ if(revision>=2)walls=roomWalls(b.type,width,height);
+ if(revision===3)fixtures=furnishings[b.type].map(([kind,x,y,w,h],i)=>({id:'fixture:'+i,kind,x,y,w,h}));
  stations=defs.map(([kind,label,role],i)=>{const [x,y,w,h]=slots[i];return {id:"station:"+i,kind,label,role,x,y,w,h,approach:{x:x+Math.floor(w/4)*2,y:y+h+8}};});
  if(level>=2){const y=height+4;stations.push({id:"station:2",kind:"table",label:"Дополнительное оборудование",role:"inspect",x:14,y,w:34,h:20,approach:{x:30,y:y+28}});height+=48;}
  entry={x:Math.floor(width/4)*2,y:height-12};
@@ -48,7 +51,7 @@ function createInteriors(B,N){
  stations=defs.map(([kind,label,role],i)=>({id:"station:"+i,kind,label,role,x:18+i*112,y:24,w:52,h:26,approach:{x:44+i*112,y:58}}));
  if(level>=2)stations.push({id:"station:2",kind:"table",label:"Дополнительное оборудование",role:"inspect",x:74,y:82,w:52,h:24,approach:{x:100,y:114}});
  }
- return {id:b.id,type:b.type,label:b.label,level,width,height,stations,buildings:revision===2?[...stations,...walls]:stations,...(revision===2?{walls}:{}),spawn:{...entry},exit:{...entry}};
+ return {id:b.id,type:b.type,label:b.label,level,width,height,stations,buildings:revision>=2?[...stations,...walls,...fixtures]:stations,...(revision>=2?{walls}:{}),...(revision===3?{fixtures}:{}),spawn:{...entry},exit:{...entry}};
  }
  function layout(w,id){const b=building(w,id);if(!allowed(b))fail("В здание нельзя войти");return planRoom(b,w.roomLayout);}
  const near=(a,b,r=6)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=r;
@@ -94,6 +97,7 @@ function interiorSVG(d,p){
  a+='</g>';
  for(const wall of d.walls||[])a+='<rect x="'+wall.x+'" y="'+wall.y+'" width="'+wall.w+'" height="'+wall.h+'" fill="#8d8069" stroke="#40392e" stroke-width=".8"/>';
  a+='<rect x="'+(d.exit.x-8)+'" y="'+(d.height-6)+'" width="16" height="6" fill="#ad946a"/>';
+ for(const s of d.fixtures||[]){const c=s.kind==='shelf'||s.kind==='rack'?'#66503b':s.kind==='bed'?'#a69b83':'#8c704e';a+='<g transform="translate('+s.x+' '+s.y+')"><rect width="'+s.w+'" height="'+s.h+'" rx="1" fill="'+c+'" stroke="#40392e"/><path d="M2 3H'+(s.w-2)+'M2 '+(s.h-3)+'H'+(s.w-2)+'" stroke="#b49a72" stroke-width="1"/>';if(s.kind==='shelf'||s.kind==='rack'){for(let x=3;x<s.w-3;x+=4)a+='<rect x="'+x+'" y="4" width="2" height="'+(s.h-8)+'" fill="#9a8a6c"/>';}a+='</g>';}
  for(const s of d.stations){a+='<g data-station="'+esc(s.id)+'" transform="translate('+s.x+' '+s.y+')" role="button" tabindex="0" aria-label="'+esc(s.label)+'"><title>'+esc(s.label)+'</title><rect x="0" y="0" width="'+s.w+'" height="'+s.h+'" rx="2" fill="#241f19" opacity=".6"/><g transform="scale('+(s.w/52)+' '+(s.h/26)+')">';
  const k=s.kind;
  if(k==="bed")a+='<rect width="52" height="26" rx="2" fill="#74563d" stroke="#332c24"/><rect x="3" y="3" width="46" height="20" fill="#a69b83"/><rect x="5" y="5" width="11" height="16" fill="#d8cbb1"/><rect x="18" y="3" width="31" height="20" fill="#64705b"/><path d="M23 3V23M43 3V23" stroke="#a1a48a"/>';

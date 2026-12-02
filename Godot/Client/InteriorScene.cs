@@ -32,6 +32,7 @@ namespace HollowCrown.Client
             bool Free(RenderPoint p)=>p.X>=8&&p.Y>=16&&p.X<=frame.Width-8&&p.Y<=frame.Height-8&&
                 frame.Stations.All(s=>!(p.X>=s.Position.X-4&&p.X<=s.Position.X+s.Width+4&&p.Y>=s.Position.Y-4&&p.Y<=s.Position.Y+s.Height+4)&&Math.Abs(p.X-s.Approach.X)+Math.Abs(p.Y-s.Approach.Y)>12)&&
                 (frame.Walls??Array.Empty<RoomWall>()).All(s=>!(p.X>=s.Position.X-4&&p.X<=s.Position.X+s.Width+4&&p.Y>=s.Position.Y-4&&p.Y<=s.Position.Y+s.Height+4))&&
+                (frame.Fixtures??Array.Empty<RoomFixture>()).All(s=>!(p.X>=s.Position.X-4&&p.X<=s.Position.X+s.Width+4&&p.Y>=s.Position.Y-4&&p.Y<=s.Position.Y+s.Height+4))&&
                 Math.Abs(p.X-frame.Exit.X)+Math.Abs(p.Y-frame.Exit.Y)>16&&result.All(r=>Math.Abs(p.X-r.Stand.X)+Math.Abs(p.Y-r.Stand.Y)>16);
             foreach(var s in frame.Stations){
                 if(candidates.Count==0||result.Count>=2)break;

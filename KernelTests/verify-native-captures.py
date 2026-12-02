@@ -35,6 +35,7 @@ def verify(folder, width, height, schema):
         required += tuple('12-room-'+r for r in rooms)
         if 'roomSizes' in report and len(set(report['roomSizes']))<3: errors.append('room geometry diversity')
         if 'partitionedRooms' in report and report['partitionedRooms']<3: errors.append('partitioned rooms missing')
+        if 'roomFixtures' in report and report['roomFixtures']<len(rooms): errors.append('room furniture missing')
     if report.get('roomLightingVerified'):
         if report.get('roomWorkers',0)<1: errors.append('market workers missing')
         required += ('13-room-market-day','13-room-market-night')
