@@ -39,6 +39,7 @@ jobs:
           node KernelTests/office-smoke.cjs
           node KernelTests/menu-market.cjs
           node KernelTests/menu-residents.cjs
+          node KernelTests/room-layout.cjs
           node KernelTests/audit-family-bundle.cjs
           node KernelTests/battle-smoke.cjs
           node KernelTests/export.cjs

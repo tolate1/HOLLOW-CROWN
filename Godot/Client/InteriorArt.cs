@@ -6,7 +6,7 @@ namespace HollowCrown.Client
 {
     public sealed class InteriorArt
     {
-        public const string Revision="interior-art-02";
+        public const string Revision="interior-art-03";
         readonly Dictionary<string,Texture2D> textures=new();
         public int Count=>textures.Count;
         public InteriorArt(){
@@ -49,8 +49,8 @@ namespace HollowCrown.Client
             }
             if(frame.RoomType is "church" or "castle" or "hall")canvas.DrawTextureRect(textures["banner"],R(frame.Width/2-8,1,16,12),false);
             if(frame.RoomType is "inn" or "house" or "library"){
-                Fill(frame.Width/2-16,68,32,28,"65523e");Fill(frame.Width/2-14,70,28,24,"8e7456");
-                for(int i=0;i<5;i++)Fill(frame.Width/2-12,72+i*4,24,1,"b09a73");
+                float y=Math.Max(54,frame.Height-48);Fill(frame.Width/2-16,y,32,24,"65523e");Fill(frame.Width/2-14,y+2,28,20,"8e7456");
+                for(int i=0;i<4;i++)Fill(frame.Width/2-12,y+4+i*4,24,1,"b09a73");
             }
             if(frame.RoomType is "forge" or "bakery")for(int i=0;i<6;i++)Fill(12+i*4,65+(i%3)*3,2,1,"463e32");
             foreach(var s in frame.Stations){

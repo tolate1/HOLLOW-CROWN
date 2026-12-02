@@ -26,7 +26,23 @@ function createInteriors(B,N){
  const spawn={x:100,y:132},exitPoint={x:100,y:132};
  function building(w,id){return B.district(w,w.hero.location).buildings.find(b=>b.id===id);}
  function allowed(b){return !!b&&b.stage===3&&!!furniture[b.type]&&(b.owner==="public"||b.owner==="hero");}
- function layout(w,id){const b=building(w,id);if(!allowed(b))fail("В здание нельзя войти");const level=b.level||1,defs=furniture[b.type],stations=defs.map(([kind,label,role],i)=>({id:"station:"+i,kind,label,role,x:18+i*112,y:24,w:52,h:26,approach:{x:44+i*112,y:58}}));if(level>=2)stations.push({id:"station:2",kind:"table",label:"Дополнительное оборудование",role:"inspect",x:74,y:82,w:52,h:24,approach:{x:100,y:114}});return {id:b.id,type:b.type,label:b.label,level,width:200,height:144,stations,buildings:stations,spawn:{...spawn},exit:{...exitPoint}};}
+ // Independent layout revision preserves existing room saves.
+ const plans={"house":[124,100,[[12,20,32,20],[78,34,28,18]]],"inn":[168,116,[[14,20,36,22],[104,26,44,20]]],"church":[152,180,[[54,20,44,24],[24,80,40,18]]],"library":[172,128,[[12,20,44,24],[106,62,38,22]]],"forge":[140,116,[[18,42,32,20],[94,20,30,24]]],"bakery":[146,112,[[18,20,36,26],[86,42,40,20]]],"market":[192,138,[[62,22,68,24],[18,72,40,24]]],"guild":[168,128,[[56,24,44,22],[114,66,34,22]]],"hall":[180,148,[[66,24,48,24],[18,76,38,22]]],"elder":[128,108,[[14,24,36,20],[78,38,32,20]]],"castle":[204,188,[[80,20,44,26],[26,84,48,24]]],"treasury":[144,112,[[20,24,44,24],[94,48,28,20]]],"mint":[156,122,[[20,44,38,24],[102,20,32,24]]],"sanitation":[136,104,[[14,20,38,22],[82,40,32,20]]],"court":[176,146,[[60,22,56,24],[24,76,48,20]]],"academy":[180,140,[[20,34,48,24],[118,22,42,26]]],"credit":[144,108,[[20,24,46,22],[98,40,28,20]]],"warehouse":[192,144,[[18,30,52,30],[128,60,44,28]]],"jail":[144,130,[[18,26,42,20],[98,62,30,24]]],"farm":[146,108,[[16,24,38,24],[90,44,36,20]]]};
+ function planRoom(b,revision){
+ const level=b.level||1,defs=furniture[b.type];if(!defs)fail("Неизвестный тип помещения");
+ let width=200,height=144,stations,entry={...spawn};
+ if(revision===1){
+ const [w,h,slots]=plans[b.type];width=w;height=h;
+ stations=defs.map(([kind,label,role],i)=>{const [x,y,w,h]=slots[i];return {id:"station:"+i,kind,label,role,x,y,w,h,approach:{x:x+Math.floor(w/4)*2,y:y+h+8}};});
+ if(level>=2){const y=height+4;stations.push({id:"station:2",kind:"table",label:"Дополнительное оборудование",role:"inspect",x:14,y,w:34,h:20,approach:{x:30,y:y+28}});height+=48;}
+ entry={x:Math.floor(width/4)*2,y:height-12};
+ }else{
+ stations=defs.map(([kind,label,role],i)=>({id:"station:"+i,kind,label,role,x:18+i*112,y:24,w:52,h:26,approach:{x:44+i*112,y:58}}));
+ if(level>=2)stations.push({id:"station:2",kind:"table",label:"Дополнительное оборудование",role:"inspect",x:74,y:82,w:52,h:24,approach:{x:100,y:114}});
+ }
+ return {id:b.id,type:b.type,label:b.label,level,width,height,stations,buildings:stations,spawn:{...entry},exit:{...entry}};
+ }
+ function layout(w,id){const b=building(w,id);if(!allowed(b))fail("В здание нельзя войти");return planRoom(b,w.roomLayout);}
  const near=(a,b,r=6)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=r;
  function validate(w){if(w?.version!==13)fail("Неподдерживаемая версия хроники");B.validate({...w,version:12});const r=w.hero.room;if(r!==null){if(!r||w.justice.custody||typeof r.building!=="string"||!allowed(building(w,r.building)))fail("Недопустимый интерьер");const d=layout(w,r.building);if(!N.passable(d,r.x,r.y)||!near(w.hero.scene,N.entrance(building(w,r.building))))fail("Недопустимая позиция в помещении");}return true;}
  function migrate(old){if(old.version===13){validate(old);return clone(old);}const w=B.decode(JSON.stringify(old));w.version=13;w.hero.room=null;validate(w);return w;}
@@ -34,8 +50,8 @@ function createInteriors(B,N){
  function encode(w){validate(w);return JSON.stringify(w);}
  function decode(s){return migrate(JSON.parse(s));}
  function baseAction(w,k,args){validate(w);if(k==="travel"&&w.hero.room)fail("Сначала выйдите из здания");const n=B[k]({...w,version:12},...args);n.version=13;if(n.justice.custody||n.hero.location!==w.hero.location)n.hero.room=null;validate(n);return n;}
- function enter(w,id){validate(w);const b=building(w,id);if(w.hero.room||w.justice.custody||!allowed(b)||!near(w.hero.scene,N.entrance(b)))fail("Подойдите к входу доступного здания");const n=clone(w);n.hero.room={building:id,...spawn};validate(n);return n;}
- function leave(w){validate(w);if(!w.hero.room||!near(w.hero.room,exitPoint))fail("Подойдите к выходу");const n=clone(w);n.hero.room=null;validate(n);return n;}
+ function enter(w,id){validate(w);const b=building(w,id);if(w.hero.room||w.justice.custody||!allowed(b)||!near(w.hero.scene,N.entrance(b)))fail("Подойдите к входу доступного здания");const n=clone(w);n.hero.room={building:id,...layout(w,id).spawn};validate(n);return n;}
+ function leave(w){validate(w);if(!w.hero.room||!near(w.hero.room,layout(w,w.hero.room.building).exit))fail("Подойдите к выходу");const n=clone(w);n.hero.room=null;validate(n);return n;}
  function recordStep(w,p){if(w.hero.room)return false;return B.recordStep(w,p);}
  function recordInteriorStep(w,p){const a=w.hero.room;if(!a||w.justice.custody||!p||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)!==2||!N.passable(layout(w,a.building),p.x,p.y))return false;w.hero.room={building:a.building,x:p.x,y:p.y};return true;}
  function available(w){if(!w.hero.room)return [];return layout(w,w.hero.room.building).stations.filter(s=>near(w.hero.room,s.approach));}
@@ -58,16 +74,17 @@ function createInteriors(B,N){
  return a;}
  function use(w,station,id){validate(w);if(!available(w).some(s=>s.id===station))fail("Подойдите к рабочему месту");const a=actions(w,station).find(a=>a.id===id);if(!a)fail("Действие недоступно здесь");return baseAction(w,a.method,a.args);}
  function describe(w,station){const r=w.hero.room;if(!r)return "";const s=layout(w,r.building).stations.find(s=>s.id===station),town=w.settlements.find(s=>s.id===w.hero.location);if(!s)return "";if(s.role==="budget"){const k=w.kingdoms.find(k=>k.id===w.provinces.find(p=>p.id===town.province).kingdom);return "Городская казна: "+town.treasury+" · королевская: "+k.treasury;}return s.label;}
- const api={...B,version:13,generate,encode,decode,validate,layout,allowed,enter,leave,recordStep,recordInteriorStep,available,actions,use,describe};
+ const api={...B,version:13,generate,encode,decode,validate,layout,planRoom,allowed,enter,leave,recordStep,recordInteriorStep,available,actions,use,describe};
  for(const k of ["advance","travel","trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel","upgrade","operate","work","talk","gift","petition","study","joinBloc","leaveBloc","campaign","nominate","propose","read","research","permit","settle","rite","cast","eat","autoMeal","rest","borrow","repay","hire","fire","store","expand","collect","dispatch","request","contact","shadowTrade","hearing","surrender"])api[k]=(w,...args)=>baseAction(w,k,args);
  return Object.freeze(api);
 }
 function interiorSVG(d,p){
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stone=["treasury","castle","mint","court","jail","church","academy"].includes(d.type),floor=stone?"#55554c":"#66503b",wall=stone?"#78786c":"#785941";
- let a='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 144" role="group" aria-label="'+esc(d.label)+'" tabindex="0"><defs><pattern id="roomfloor" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="'+floor+'"/><path d="M0 0H20M0 10H20M10 0V10" stroke="#262c24" stroke-opacity=".35" stroke-width=".6"/></pattern><radialGradient id="roomlight"><stop stop-color="#f8c679" stop-opacity=".24"/><stop offset="1" stop-color="#f8c679" stop-opacity="0"/></radialGradient></defs><rect width="200" height="144" fill="#222820"/><rect x="4" y="4" width="192" height="136" fill="url(#roomfloor)"/><path d="M4 140V4H196V140H112V136H88V140Z" fill="none" stroke="'+wall+'" stroke-width="8"/><path d="M10 10H190" stroke="#a79572" stroke-opacity=".65"/><rect x="86" y="133" width="28" height="11" fill="#ad946a"/><path d="M90 140H110" stroke="#3a3025" stroke-width="2"/><circle cx="100" cy="30" r="95" fill="url(#roomlight)" pointer-events="none"/>';
+ let a='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+d.width+' '+d.height+'" role="group" aria-label="'+esc(d.label)+'" tabindex="0"><defs><pattern id="roomfloor" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="'+floor+'"/><path d="M0 0H20M0 10H20M10 0V10" stroke="#262c24" stroke-opacity=".35" stroke-width=".6"/></pattern><radialGradient id="roomlight"><stop stop-color="#f8c679" stop-opacity=".24"/><stop offset="1" stop-color="#f8c679" stop-opacity="0"/></radialGradient></defs><g transform="scale('+(d.width/200)+' '+(d.height/144)+')"><rect width="200" height="144" fill="#222820"/><rect x="4" y="4" width="192" height="136" fill="url(#roomfloor)"/><path d="M4 140V4H196V140H112V136H88V140Z" fill="none" stroke="'+wall+'" stroke-width="8"/><path d="M10 10H190" stroke="#a79572" stroke-opacity=".65"/><rect x="86" y="133" width="28" height="11" fill="#ad946a"/><path d="M90 140H110" stroke="#3a3025" stroke-width="2"/><circle cx="100" cy="30" r="95" fill="url(#roomlight)" pointer-events="none"/>';
  if(d.level>=2)a+='<path d="M65 70H135V126H65Z" fill="#78624c" stroke="#ad946a" stroke-dasharray="2 2" opacity=".6"/>';
- for(const s of d.stations){a+='<g data-station="'+esc(s.id)+'" transform="translate('+s.x+' '+s.y+')" role="button" tabindex="0" aria-label="'+esc(s.label)+'"><title>'+esc(s.label)+'</title><rect x="2" y="3" width="'+s.w+'" height="'+s.h+'" rx="2" fill="#241f19" opacity=".6"/>';
+ a+='</g>';
+ for(const s of d.stations){a+='<g data-station="'+esc(s.id)+'" transform="translate('+s.x+' '+s.y+')" role="button" tabindex="0" aria-label="'+esc(s.label)+'"><title>'+esc(s.label)+'</title><rect x="0" y="0" width="'+s.w+'" height="'+s.h+'" rx="2" fill="#241f19" opacity=".6"/><g transform="scale('+(s.w/52)+' '+(s.h/26)+')">';
  const k=s.kind;
  if(k==="bed")a+='<rect width="52" height="26" rx="2" fill="#74563d" stroke="#332c24"/><rect x="3" y="3" width="46" height="20" fill="#a69b83"/><rect x="5" y="5" width="11" height="16" fill="#d8cbb1"/><rect x="18" y="3" width="31" height="20" fill="#64705b"/><path d="M23 3V23M43 3V23" stroke="#a1a48a"/>';
  else if(k==="shelf"||k==="rack") {a+='<rect width="52" height="26" fill="#57402b" stroke="#29271e"/><path d="M2 12H50M2 24H50" stroke="#aa8b60" stroke-width="2"/>';for(let i=0;i<8;i++)a+='<rect x="'+(4+i*6)+'" y="'+(3+i%2)+'" width="4" height="8" fill="'+["#a08756","#65715c","#85554b"][i%3]+'"/>';}
@@ -76,7 +93,7 @@ function interiorSVG(d,p){
  else if(k==="chest"||k==="crate")a+='<rect width="52" height="26" rx="2" fill="#896c43" stroke="#392c20"/><path d="M3 4H49M5 22H47M10 1V25M42 1V25" stroke="#4f4230" stroke-width="3"/><rect x="23" y="9" width="6" height="8" fill="#c6a05d"/>';
  else if(k==="altar"||k==="throne")a+='<rect x="1" y="2" width="50" height="23" fill="#87816f" stroke="#403d33"/><path d="M8 5H44V21H8Z" fill="#8b5248"/><path d="M26 6V20M20 11H32" stroke="#c2aa68" stroke-width="2"/>';
  else a+='<rect width="52" height="26" rx="2" fill="#90704a" stroke="#3b2e23"/><path d="M3 5H49M3 21H49" stroke="#b89969"/><rect x="9" y="7" width="15" height="12" fill="#c5b795"/><path d="M11 10H21M11 13H21M11 16H18" stroke="#82745c" stroke-width=".8"/><rect x="34" y="8" width="9" height="8" fill="#555e4d"/>';
- a+='</g><circle cx="'+s.approach.x+'" cy="'+s.approach.y+'" r="2" fill="#bda778" opacity=".6"/>';}
+ a+='</g></g><circle cx="'+s.approach.x+'" cy="'+s.approach.y+'" r="2" fill="#bda778" opacity=".6"/>';}
  return a+'<g id="room-hero" transform="translate('+p.x+' '+p.y+')" pointer-events="none"><ellipse cy="3" rx="4" ry="2" fill="#222820"/><rect x="-2.5" y="-5" width="5" height="7" fill="#c8b47d" stroke="#42392b" stroke-width=".7"/><rect x="-2" y="-9" width="4" height="4" fill="#c29b77"/></g></svg>';
 }
 function mountInterior(host,w,api,N,act){
