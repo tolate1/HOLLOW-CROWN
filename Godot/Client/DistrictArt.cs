@@ -9,7 +9,7 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-11";
+        public const string Revision="district-art-12";
         static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","stall_food","stall_cloth","stall_goods","stall_closed","plaza"};
         public DistrictArt()
         {
@@ -95,11 +95,21 @@ namespace HollowCrown.Client
             if(actor==4)return;
             // Equipped gear follows the existing projection; these are cosmetic carried silhouettes.
             float sign=dir==1?-1:1;
-            var hand=feet+new Vector2(sign*5,-7)*scale;
-            var tip=hand+new Vector2(sign*3,actor==3?-13:-8)*scale;
-            canvas.DrawLine(hand+new Vector2(-sign,2)*scale,tip,new Color(actor==3?"927450":"a9b0a7"),Math.Max(1,scale*(actor==3?1.4f:1.1f)));
-            if(actor==5)canvas.DrawLine(tip-new Vector2(2,0)*scale,tip+new Vector2(3,0)*scale,new Color("a0a9a0"),Math.Max(1,scale*2));
-            else if(actor!=3)canvas.DrawLine(hand-new Vector2(2,0)*scale,hand+new Vector2(2,0)*scale,new Color("9b8054"),Math.Max(1,scale));
+            var hand=feet+new Vector2(sign*(dir<2?2:4),-6)*scale;
+            float length=actor switch {0=>7,1=>10,2=>4,3=>14,5=>8,_=>6};
+            var tip=hand+new Vector2(sign*length*.25f,-length)*scale;
+            var grip=hand+new Vector2(-sign,2)*scale;
+            if(actor is 3 or 5){
+                canvas.DrawLine(grip,tip,new Color("8c6b47"),Math.Max(1,scale*1.35f));
+                if(actor==5){
+                    var e=tip+new Vector2(sign*3.5f,1.5f)*scale;
+                    canvas.DrawColoredPolygon(new[]{tip+new Vector2(0,-1.5f)*scale,e+new Vector2(0,-1.5f)*scale,e+new Vector2(0,1.5f)*scale,tip+new Vector2(0,2.0f)*scale},new Color("a0a9a0"));
+                }
+            }else{
+                canvas.DrawLine(grip,hand,new Color("5e4d38"),Math.Max(1,scale*1.5f));
+                canvas.DrawLine(hand,tip,new Color(actor==0?"898d81":"b0b9ad"),Math.Max(1,scale));
+                canvas.DrawLine(hand-new Vector2(1.7f,0)*scale,hand+new Vector2(1.7f,0)*scale,new Color("9b8054"),Math.Max(1,scale));
+            }
         }
         void Tile(CanvasItem canvas,string key,Rect2 area,float zoom)
         {

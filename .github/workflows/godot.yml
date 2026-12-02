@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: godot-native-v5-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
@@ -118,6 +119,16 @@ jobs:
               test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$out/work-motion.webm")" = 24
             fi
           done
+      - uses: actions/download-artifact@v4
+        if: github.ref == 'refs/heads/stage5/art-foundation'
+        with:
+          name: Godot-native-QA
+          run-id: 46814275569
+          github-token: ${{ github.token }}
+          path: baseline-character
+      - name: Compare character revision against protected map and combat frames
+        if: github.ref == 'refs/heads/stage5/art-foundation'
+        run: python3 KernelTests/compare-character-frames.py baseline-character godot-qa
       - uses: actions/upload-artifact@v4
         if: always()
         with:

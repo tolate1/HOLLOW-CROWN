@@ -151,7 +151,7 @@ public partial class Game : Control
                     await Capture("13-room-market-day");
                     roomWorking=canvas.RoomWorkingCount;
                     if(roomWorking<1)throw new Exception("Market work poses missing");
-                    var workFrames=canvas.RoomWorkFrames();canvas.AdvanceDistrictAnimation(.26);
+                    var workFrames=canvas.RoomWorkFrames();canvas.AdvanceDistrictAnimation(.55);
                     if(workFrames.SequenceEqual(canvas.RoomWorkFrames()))throw new Exception("Work frame unchanged");
                     if(!qaHeadless&&GetWindow().Size.X==1280){
                         System.IO.Directory.CreateDirectory(System.IO.Path.Combine(qaDir,"work-motion"));

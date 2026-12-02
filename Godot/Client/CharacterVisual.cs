@@ -15,6 +15,7 @@ namespace HollowCrown.Client
         }
         public static float Height(string job)=>job=="child"?16:job=="retired"?20:23;
         public static int WalkFrame(double time)=>!double.IsFinite(time)?0:1+(int)(Math.Max(0,time)%1.0*8);
-        public static int WorkFrame(RoomOccupant o,double time)=>o.Work=="idle"||!double.IsFinite(time)?0:9+(int)((Math.Max(0,time)+(Hash(o.Resident.Id)%97)/97.0)%1.0*4);
+        public static double WorkPeriod(string work)=>work switch {"hammer"=>.8,"count"=>1.2,"sort"=>1.4,"bake"=>1.6,"read"=>2.0,_=>1.0};
+        public static int WorkFrame(RoomOccupant o,double time)=>o.Work=="idle"||!double.IsFinite(time)?0:9+(int)((Math.Max(0,time)/WorkPeriod(o.Work)+(Hash(o.Resident.Id)%97)/97.0)%1.0*4);
     }
 }

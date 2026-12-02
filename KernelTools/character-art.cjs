@@ -14,12 +14,16 @@ function generateCharacters(){
  };
  const out={};const outline="#37362e";
  for(const [role,palette] of Object.entries(roles)){
-  const [mid,light,shade,style,tool]=palette;
-  const cells=[];
+  const [mid,light,shade,style,baseTool]=palette;
+  const tool=role==="wood"||role==="mason"?"basket":baseTool;
+  const cells=[];const poseSignatures=new Set();
   for(let dir=0;dir<4;dir++)for(let frame=0;frame<13;frame++){
-   let shapes=[];const R=(x,y,w,h,c)=>shapes.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#${c}"/>`);
-   const P=(points,c,stroke=false)=>shapes.push(`<polygon points="${points.map(p=>p.join(",")).join(" ")}" fill="#${c}"${stroke?` stroke="${outline}" stroke-width="1" stroke-linejoin="round"`:""}/>`);
-   const L=(points,c,w)=>shapes.push(`<polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
+   let shapes=[];
+   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+   const point=(p,pad=1)=>[clamp(p[0],pad,40-pad),clamp(p[1],pad,56-pad)];
+   const R=(x,y,w,h,c)=>{const a=point([x,y]),b=point([x+w,y+h]);if(b[0]>a[0]&&b[1]>a[1])shapes.push(`<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" fill="#${c}"/>`);};
+   const P=(points,c,stroke=false)=>shapes.push(`<polygon points="${points.map(p=>point(p).join(",")).join(" ")}" fill="#${c}"${stroke?` stroke="${outline}" stroke-width="1" stroke-linejoin="round"`:""}/>`);
+   const L=(points,c,w)=>shapes.push(`<polyline points="${points.map(p=>point(p,w/2+1).join(",")).join(" ")}" fill="none" stroke="#${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
    const side=dir<2,back=dir===2,walk=frame>=1&&frame<=8,work=frame>=9;
    const a=walk?(frame-1)*Math.PI/4:0;
    const stride=walk?Math.round(Math.sin(a)*5):0, lift=walk?Math.round(Math.cos(a)*2):0;
@@ -80,11 +84,17 @@ function generateCharacters(){
    if(style==="helmet"){P([[13,headY+7],[13,headY+1],[16,headY-3],[24,headY-3],[27,headY+1],[27,headY+7],[24,headY+4],[16,headY+4]],"8d968d",true);L([[16,headY],[24,headY]],"c1c6b8",1);R(19,headY+3,2,5,"a6ada2");}
    if(style==="hat"){R(25,hips-8,5,6,"9b825a");R(26,hips-7,3,1,"d0b886");}
    if(dir===1)shapes.push("</g>");
+   if(walk||work){
+    const signature=dir+":"+(walk?"walk":"work")+":"+shapes.join("");
+    if(poseSignatures.has(signature))throw Error("Duplicate pose "+role+" "+dir+" "+frame);
+    poseSignatures.add(signature);
+   }
    cells.push(`<g transform="translate(${frame*40} ${dir*56})">${shapes.join("")}</g>`);
   }
+  if(cells.length!==52||poseSignatures.size!==48)throw Error("Incomplete cells "+role);
   out[role]=`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="224" viewBox="0 0 520 224" shape-rendering="geometricPrecision">\n${cells.join("\n")}\n</svg>\n`;
  }
  return out;
 }
 const sheets=generateCharacters();for(const [name,svg] of Object.entries(sheets)){const file=path.join(__dirname,'../Godot/Art/District/char_'+name+'.svg');if(process.argv.includes('--check')){if(fs.readFileSync(file,'utf8')!==svg)throw Error('Stale '+name);}else fs.writeFileSync(file,svg);}
-console.log('18 character sheets, 936 direction/pose cells');
+console.log('18 character sheets, 936 direction/pose cells; 864 distinct within-role direction/animation poses');
