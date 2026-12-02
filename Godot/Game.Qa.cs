@@ -36,12 +36,6 @@ public partial class Game : Control
             if(menu.Selected.Name!=chosen||groups.Selected!=menu.SelectedIndex)throw new Exception("Menu selection persistence");
             groups.Select(initialGroup);groups.EmitSignal(OptionButton.SignalName.ItemSelected,(long)initialGroup);
             SetMode(ViewMode.District);if(canvas.DisplayMode!=ViewMode.District)throw new Exception("District render mode");await Capture("02-district");
-            var animationWorld=world.DeepClone();
-            int movingResidents=canvas.MovingResidents;
-            if(movingResidents<1)throw new Exception("No scheduled resident movement");
-            canvas.AdvanceDistrictAnimation(1.25);
-            await Capture("09-town-motion");
-            if(!JToken.DeepEquals(world,animationWorld))throw new Exception("Visual residents mutated world");
             canvas.ToggleDistrictOverview();if(!canvas.DistrictOverview)throw new Exception("Overview toggle");
             await Capture("07-district-overview");canvas.ToggleDistrictOverview();if(canvas.DistrictOverview)throw new Exception("Follow toggle");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
@@ -67,6 +61,17 @@ public partial class Game : Control
             if(message.Text!="Действие выполнено")throw new Exception("Arrival action feedback missing");
             await Capture("03-arrival");
             var day=(int)world["day"];Call("advance",new JArray(1));if((int)world["day"]!=day+1)throw new Exception("Day");
+            // The generated day-zero population is at home. Advance actual simulation first.
+            Refresh();
+            int movingResidents=canvas.MovingResidents;
+            if(movingResidents<1)throw new Exception("No scheduled resident movement on working day");
+            var animationWorld=world.DeepClone();
+            canvas.ToggleDistrictOverview();
+            await Capture("09-town-motion-start");
+            canvas.AdvanceDistrictAnimation(1.25);
+            await Capture("09-town-motion");
+            if(!JToken.DeepEquals(world,animationWorld))throw new Exception("Visual residents mutated world");
+            canvas.ToggleDistrictOverview();
             Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
             // Prepared combat fixture. Uses original combat engine and actual frame input.
             var fixture=(JObject)world.DeepClone();
