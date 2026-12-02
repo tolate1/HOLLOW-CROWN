@@ -19,6 +19,7 @@ jobs:
         run: |
           set -e
           node KernelTests/district-layout.cjs
+          node KernelTests/district-macro.cjs
           node KernelTests/public-balance.cjs
           for suite in test_world*.js test_district18.js test_careers19.js test_edges22.js; do
             echo "=== $suite ==="

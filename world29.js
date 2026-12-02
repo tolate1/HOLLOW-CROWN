@@ -18,7 +18,7 @@ function createActiveWork(B,N,config){
  function atSite(w,id){const j=jobs[id],s=site(w,id);if(!s)return false;if(j.inside)return w.hero.room?.building===s.id&&B.available(w).some(s=>s.id==="station:0");return !w.hero.room&&near(w.hero.scene,N.entrance(s));}
  function targets(w,id){const j=jobs[id],s=site(w,id);if(!j||!s)return [];if(j.inside){const d=B.layout(w,s.id);return j.tasks.map((label,i)=>({label,room:s.id,...d.stations[i===1?1:0].approach}));}
  const d=B.district(w,w.hero.location),a=N.entrance(s),rows=Math.ceil(d.buildings.length/4),points=[];
- for(let row=0;row<rows;row++)for(const x of [18,96,174,252,304]){const p={x,y:64+70*row};if(N.passable(d,p.x,p.y)&&!near(a,p,14))points.push(p);}
+ if(d.layoutVersion===3){const seen=new Set();for(const road of d.streets){for(let i=1;i<road.points.length;i++){const p=road.points[i-1],q=road.points[i],len=Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y));for(let j=8;j<=len;j+=16){const x=2*Math.round((p.x+(q.x-p.x)*j/len)/2),y=2*Math.round((p.y+(q.y-p.y)*j/len)/2),key=x+','+y;if(!seen.has(key)&&N.passable(d,x,y)&&!near(a,{x,y},14)){seen.add(key);points.push({x,y});}}}}}else for(let row=0;row<rows;row++)for(const x of [18,96,174,252,304]){const p={x,y:64+70*row};if(N.passable(d,p.x,p.y)&&!near(a,p,14))points.push(p);}
  points.sort((p,q)=>Math.abs(p.x-a.x)+Math.abs(p.y-a.y)-Math.abs(q.x-a.x)-Math.abs(q.y-a.y)||p.y-q.y||p.x-q.x);
  const chosen=id==="guard"||id==="cleaner"?[points[0],points[Math.floor(points.length/2)],points.at(-1)]:points.slice(0,3);
  return j.tasks.map((label,i)=>({label,room:null,...chosen[i]}));}

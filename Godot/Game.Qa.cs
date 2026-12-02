@@ -33,7 +33,8 @@ public partial class Game : Control
             SetMode(ViewMode.District);if(canvas.DisplayMode!=ViewMode.District)throw new Exception("District render mode");await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
-            var destination=new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52};
+            if((int)d["layoutVersion"]!=3)throw new Exception("New chronicle did not select layout 3");
+            var destination=(JObject)hall["entrance"].DeepClone();
             Execute("walk",new JArray(destination));
             if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
             SetMode(ViewMode.Map);
@@ -73,6 +74,7 @@ public partial class Game : Control
             }
             if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
+            if((int?)world["districtLayout"]!=3)throw new Exception("Layout version lost in battle");
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");

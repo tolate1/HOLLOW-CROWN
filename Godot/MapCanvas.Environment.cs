@@ -94,8 +94,9 @@ public partial class MapCanvas
         // Dirt follows the simulation, not an unrelated decorative random value.
         for(int i=0;i<Math.Clamp(district.Dirt,0,100)/3;i++)
         {
-            int rows=Math.Max(1,(int)(h-24)/70);
-            int y=62+70*(i%rows),x=12+Grain(i,19)%((int)w-24);
+            if(district.Streets.Count==0)break;
+            var road=district.Streets[i%district.Streets.Count];if(road.Points.Count==0)continue;var p=road.Points[(i*3)%road.Points.Count];
+            float x=Math.Clamp(p.X+2*((i%5)-2),4,w-6),y=Math.Clamp(p.Y+2*((i%3)-1),4,h-6);
             Tile(x,y,2,1,"544a37");
         }
     }

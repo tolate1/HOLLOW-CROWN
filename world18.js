@@ -62,10 +62,38 @@ function createCivic(B){
  function travel(w,id){validate(w);if(!B.neighbors(w).some(s=>s.id===id))fail("Нет прямой дороги");const n=advance(w);n.hero.location=id;event(n,"Прибытие: "+local(n).name);return n;}
  function upgrade(w,id){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id);if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||p.stage!==3||p.level>=3||n.hero.lastWorked===n.day)fail("Улучшение недоступно");const c=cost(p.level);for(const g of ["wood","stone","tools"])consume(n,n.hero.cargo,g,c[g]);pay(n.hero,"gold",local(n),"household",c.gold);p.level++;n.hero.lastWorked=n.day;event(n,B.buildings[p.kind].name+": уровень "+p.level);validate(n);return n;}
  function operate(w,id){validate(w);const p=w.plots.find(p=>p.id===id);let n=baseAction(w,x=>B.operate(x,id));if(p.level>1){const extra=p.level-1;if(p.kind==="forge"){consume(n,n.hero.cargo,"ore",2*extra);n.hero.cargo.tools+=extra;n.account.goods.tools.produced+=extra;}if(p.kind==="bakery"){consume(n,n.hero.cargo,"grain",extra);n.hero.cargo.bread+=extra;n.account.goods.bread.produced+=extra;}if(p.kind==="farm"){n.hero.cargo.grain+=2*extra;n.account.goods.grain.produced+=2*extra;}}validate(n);return n;}
+ function macroDistrict(d,hash){
+ // Stable append-only plot order; row positions depend on settlement identity, not building stage or level.
+ const salt=hash(d.settlement),kind=d.townType==="деревня"?"village":d.townType==="столица"?"capital":"town";
+ const max=kind==="village"?3:kind==="capital"?5:4,width=24+max*76+20;
+ const buildings=[],streets=[],spine=[{x:6,y:0}];let cursor=0,row=0,top=14;
+ while(cursor<d.buildings.length){
+  const n=hash(salt+':row:'+row),capacity=Math.max(2,max-(row%3===1?1:0)),lane=top+62+(n%3)*2;
+  let x=22+2*(n%5),points=[{x:6,y:lane}],first=x;
+  for(let col=0;col<capacity&&cursor<d.buildings.length;col++,cursor++){
+   const b=d.buildings[cursor],v=hash(b.id),landmark=/:civic:(castle|church|hall)$/.test(b.id);
+   const bw=landmark?64:44+2*(v%8),bh=landmark?50:38+2*(Math.floor(v/8)%6);
+   const bx=x+2*(Math.floor(v/48)%3),by=lane-10-bh-2*(Math.floor(v/144)%3);
+   const e={x:bx+2*Math.floor(bw/4),y:lane};
+   buildings.push({...b,x:bx,y:by,w:bw,h:bh,footprint:{x:bx,y:by,w:bw,h:bh},entrance:e});
+   points.push(e);x+=76;
+  }
+  points.push({x:Math.min(width-4,x-12),y:lane+2*((n%3)-1)});
+  streets.push({kind:row%3===0?"main":"lane",points});
+  spine.push({x:6,y:lane});
+  top=lane+24+2*(n%4);row++;
+ }
+ const height=top+8;spine.push({x:6,y:height});
+ streets.push({kind:"main",points:spine});
+ const square=buildings.find(b=>b.type==="hall"||b.type==="elder");
+ const plaza=square?{x:square.entrance.x-19,y:square.entrance.y-5,w:38,h:18}:null;
+ return {...d,layoutVersion:3,layoutKind:kind,width,height,cols:max,buildings,streets,plaza};
+ }
  function layoutDistrict(d){
  // Stable lot anchors remain compatible with every saved scene and existing entrance.
  // Collision footprints are strict subsets of the old rectangles, independent of mutable kind/level.
  const hash=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h;};
+ if(d.layoutVersion===3)return macroDistrict(d,hash);
  const buildings=d.buildings.map(b=>{
  const n=hash(b.id), landmark=/:civic:(castle|church|hall)$/.test(b.id);
  const left=landmark?0:2+2*(n%5),right=landmark?0:2+2*(Math.floor(n/5)%5),top=landmark?0:2*(Math.floor(n/25)%5),bottom=2*(Math.floor(n/125)%3);
@@ -78,7 +106,7 @@ function createCivic(B){
  const plaza=square?{x:square.entrance.x-16,y:square.entrance.y-6,w:32,h:18}:null;
  return {...d,layoutVersion:2,buildings,streets,plaza};
  }
- function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return layoutDistrict({settlement:id,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))});}
+ function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return layoutDistrict({settlement:id,townType:s.type,layoutVersion:w.districtLayout===3?3:2,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))});}
  const api={...B,version:4,types,generate,encode,decode,validate,advance,offers,work,travel,upgrade,operate,cost,district,layoutDistrict};
  for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
  return Object.freeze(api);
@@ -101,7 +129,7 @@ function districtSVG(d){
  let body='<rect width="'+d.width+'" height="'+d.height+'" fill="#46543b"/>';
  for(const road of d.streets||[]){const pts=road.points.map(p=>p.x+','+p.y).join(' '),width=road.kind==='main'?12:road.kind==='lane'?9:5;body+='<polyline points="'+pts+'" fill="none" stroke="#514d3b" stroke-width="'+(width+3)+'" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="#9a8b6a" stroke-width="'+width+'" stroke-linejoin="round"/>';}
  if(d.plaza){const p=d.plaza;body+='<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="3" fill="#aaa18a" stroke="#796e58"/>';}
- const shapes=d.buildings.map(b=>{const f=b.footprint||b,old='translate('+b.x+' '+b.y+')',next='translate('+f.x+' '+f.y+') scale('+(f.w/b.w)+' '+(f.h/b.h)+')';return building(b).replace(old,next);}).join("");
+ const shapes=d.buildings.map(b=>{const f=b.footprint||b,old='translate('+b.x+' '+b.y+')',next='translate('+f.x+' '+f.y+') scale('+(f.w/58)+' '+(f.h/46)+')';return building({...b,w:58,h:46}).replace(old,next);}).join("");
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+d.width+' '+d.height+'" role="img" aria-label="Схема городских зданий">'+body+shapes+'</svg>';
 }
 const HCCivic=createCivic(typeof module!=='undefined'&&module.exports?require('./world17.js'):HCSociety);
