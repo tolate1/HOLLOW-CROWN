@@ -66,4 +66,5 @@ MenuPresentationTests.Run();
 RenderProjectionTests.Run();
 DistrictCameraTests.Run();
 DistrictSceneryTests.Run();
+ChronicleHudTests.Run();
 SessionArchitectureTests.Run(File.ReadAllText("Godot/Content/WorldKernel.txt"));

@@ -7,37 +7,100 @@ using Newtonsoft.Json.Linq;
 
 public partial class Game : Control
 {
-    Button districtCameraButton;
+    Button districtCameraButton,mapButton,townButton;
+    Label chronicleTime,chronicleGold,locationName,locationDetail,conditionLabel,actionHeading,healthValue,hungerValue,fatigueValue;
+    ProgressBar healthBar,hungerBar,fatigueBar;
+    VBoxContainer vitalRows;
+    Control sideRail;
+    const string UiRevision="chronicle-ui-01";
+    static Label Caption(string text,int font=12,string color="a5a491")
+    {
+        var label=new Label{Text=text};label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",ChronicleTheme.C(color));return label;
+    }
+    static VBoxContainer CardIn(Node parent,string background="252b25")
+    {
+        var card=new PanelContainer();card.AddThemeStyleboxOverride("panel",ChronicleTheme.Surface(background,"42493c",6,10));parent.AddChild(card);
+        var stack=new VBoxContainer();stack.AddThemeConstantOverride("separation",6);card.AddChild(stack);return stack;
+    }
+    static HBoxContainer Line(Node parent,int gap=8)
+    {
+        var row=new HBoxContainer();row.AddThemeConstantOverride("separation",gap);parent.AddChild(row);return row;
+    }
+    static (ProgressBar Bar,Label Value) Vital(VBoxContainer parent,string name,string color)
+    {
+        var line=Line(parent);var label=Caption(name,13,"c8c3ad");label.SizeFlagsHorizontal=SizeFlags.ExpandFill;line.AddChild(label);
+        var number=Caption("0",13,"e2d5b9");line.AddChild(number);
+        var bar=new ProgressBar{MinValue=0,MaxValue=100,ShowPercentage=false,CustomMinimumSize=new Vector2(0,7)};
+        bar.AddThemeStyleboxOverride("fill",ChronicleTheme.Surface(color,color,3,0));parent.AddChild(bar);return(bar,number);
+    }
     void CreateUi()
     {
-        var root=new VBoxContainer();AddChild(root);root.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);root.AddThemeConstantOverride("separation",0);
-        var header=new HBoxContainer();header.CustomMinimumSize=new Vector2(0,58);root.AddChild(header);
-        var title=new Label{Text="  HOLLOW CROWN",SizeFlagsHorizontal=SizeFlags.ExpandFill};title.AddThemeFontSizeOverride("font_size",24);header.AddChild(title);
-        seed=new LineEdit{Text="godot-chronicle-01",CustomMinimumSize=new Vector2(170,0)};header.AddChild(seed);
+        Theme=ChronicleTheme.Create();
+        var bg=new ColorRect{Color=ChronicleTheme.C("191f1b"),MouseFilter=MouseFilterEnum.Ignore};AddChild(bg);bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var margin=new MarginContainer();AddChild(margin);margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach(var edge in new[]{"left","right","top","bottom"})margin.AddThemeConstantOverride("margin_"+edge,10);
+        var root=new VBoxContainer();root.AddThemeConstantOverride("separation",8);margin.AddChild(root);
+        var headerCard=CardIn(root,"242a24");var header=Line(headerCard,10);
+        var identity=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};identity.AddThemeConstantOverride("separation",0);header.AddChild(identity);
+        identity.AddChild(Caption("HOLLOW CROWN",22,"e7d6ad"));identity.AddChild(Caption("ХРОНИКА КОРОЛЕВСТВ",10,"989783"));
+        chronicleTime=Caption("",15,"d6cfba");header.AddChild(chronicleTime);
+        chronicleGold=Caption("",17,"d5b779");header.AddChild(chronicleGold);
+        seed=new LineEdit{Text="godot-chronicle-01",PlaceholderText="Ключ мира",CustomMinimumSize=new Vector2(148,0),TooltipText="Ключ процедурного мира"};header.AddChild(seed);
         ButtonOn(header,"Новый мир",()=>NewWorld(seed.Text));ButtonOn(header,"Сохранить",Save);ButtonOn(header,"Загрузить",Load);
-        var row=new HBoxContainer{SizeFlagsVertical=SizeFlags.ExpandFill};root.AddChild(row);
-        var left=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};row.AddChild(left);
-        var nav=new HBoxContainer();left.AddChild(nav);ButtonOn(nav,"Карта мира",()=>SetMode(ViewMode.Map));ButtonOn(nav,"Поселение",()=>SetMode(ViewMode.District));
-        section=new Label{SizeFlagsHorizontal=SizeFlags.ExpandFill};nav.AddChild(section);
+        var row=new HBoxContainer{SizeFlagsVertical=SizeFlags.ExpandFill};row.AddThemeConstantOverride("separation",8);root.AddChild(row);
+        var left=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};left.AddThemeConstantOverride("separation",6);row.AddChild(left);
+        var nav=Line(left,6);
+        mapButton=ButtonOn(nav,"Карта мира",()=>SetMode(ViewMode.Map));townButton=ButtonOn(nav,"Поселение",()=>SetMode(ViewMode.District));
+        section=Caption("",13,"aaa894");section.SizeFlagsHorizontal=SizeFlags.ExpandFill;section.HorizontalAlignment=HorizontalAlignment.Right;nav.AddChild(section);
         districtCameraButton=ButtonOn(nav,"Обзор города",()=>{canvas.ToggleDistrictOverview();districtCameraButton.Text=canvas.DistrictOverview?"К герою":"Обзор города";});districtCameraButton.Visible=false;
-        canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};left.AddChild(canvas);
+        var viewport=new PanelContainer{SizeFlagsVertical=SizeFlags.ExpandFill};viewport.AddThemeStyleboxOverride("panel",ChronicleTheme.Surface("191f1b","4c5141",2,1));left.AddChild(viewport);
+        canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};viewport.AddChild(canvas);
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
-        var panel=new VBoxContainer{CustomMinimumSize=new Vector2(330,0)};row.AddChild(panel);
-        info=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};panel.AddChild(info);
-        groups=new OptionButton();panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
+        var panel=new VBoxContainer{CustomMinimumSize=new Vector2(320,0)};sideRail=panel;panel.AddThemeConstantOverride("separation",8);row.AddChild(panel);
+        var place=CardIn(panel);place.AddChild(Caption("ТЕКУЩЕЕ МЕСТО",11));
+        locationName=Caption("",20,"e2d3b1");locationName.AutowrapMode=TextServer.AutowrapMode.WordSmart;place.AddChild(locationName);
+        locationDetail=Caption("",12);locationDetail.AutowrapMode=TextServer.AutowrapMode.WordSmart;place.AddChild(locationDetail);
+        var status=CardIn(panel);status.AddChild(Caption("СОСТОЯНИЕ ГЕРОЯ",11));
+        vitalRows=new VBoxContainer();vitalRows.AddThemeConstantOverride("separation",3);status.AddChild(vitalRows);
+        (healthBar,healthValue)=Vital(vitalRows,"Здоровье","78966e");
+        (hungerBar,hungerValue)=Vital(vitalRows,"Голод","b79c62");
+        (fatigueBar,fatigueValue)=Vital(vitalRows,"Усталость","a67b60");
+        info=Caption("",12);info.AutowrapMode=TextServer.AutowrapMode.WordSmart;status.AddChild(info);
+        conditionLabel=Caption("",13,"d6aa77");conditionLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;status.AddChild(conditionLabel);
+        actionHeading=Caption("ДЕЙСТВИЯ",11);panel.AddChild(actionHeading);
+        groups=new OptionButton{CustomMinimumSize=new Vector2(0,36)};panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
-        actions=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};scroll.AddChild(actions);
-        message=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new Vector2(0,38)};root.AddChild(message);
+        actions=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};actions.AddThemeConstantOverride("separation",5);scroll.AddChild(actions);
+        var footer=CardIn(root,"202620");message=Caption("",13,"c5c0aa");message.AutowrapMode=TextServer.AutowrapMode.WordSmart;message.CustomMinimumSize=new Vector2(0,20);footer.AddChild(message);
+    }
+    void RefreshHud()
+    {
+        var h=ChronicleHud.Project(world);
+        chronicleTime.Text="День "+h.Day+"  /  "+h.Period;chronicleGold.Text=h.Gold+" мон.";
+        locationName.Text=h.Location;locationDetail.Text=h.Realm+"\nЖители "+h.Population+"   ·   Казна "+h.Treasury+"\nБеспорядки "+h.Unrest+"%";
+        healthBar.Value=h.Health;healthValue.Text=h.Health+"/100";
+        hungerBar.Value=h.Hunger;hungerValue.Text=h.Hunger+"%";
+        fatigueBar.Value=h.Fatigue;fatigueValue.Text=h.Fatigue+"%";
+        info.Text="Репутация "+h.Reputation+"   ·   Влияние "+h.Influence;
+        conditionLabel.Text=h.Condition;conditionLabel.Visible=h.Condition.Length>0;
+        vitalRows.Visible=battle==null;groups.Visible=battle==null;
+        if(battle!=null)RefreshBattleHud();
+    }
+    void RefreshBattleHud()
+    {
+        vitalRows.Visible=false;groups.Visible=false;
+        info.Text="Здоровье "+battle["hero"]["hp"]+"   ·   Враг "+battle["enemy"]["hp"]+"/"+battle["enemy"]["max"]+"\nWASD · Space · Shift";
+        conditionLabel.Text="Сражение";conditionLabel.Visible=true;
     }
     Button ButtonOn(Node parent,string label,Action call,bool disabled=false)
     {
-        var b=new Button{Text=label,Disabled=disabled,FocusMode=FocusModeEnum.None,CustomMinimumSize=new Vector2(0,34)};
+        var b=new Button{Text=label,Disabled=disabled,FocusMode=FocusModeEnum.None,CustomMinimumSize=new Vector2(0,36)};
         b.Pressed+=()=>{try{call();}catch(Exception e){message.Text=e.Message;GD.PrintErr(e.Message);}};parent.AddChild(b);return b;
     }
     void Refresh()
     {
         menu.Replace((JObject)Call("menu")["result"]);
-        info.Text=menu.Summary+"\nМонеты: "+world["hero"]["gold"];
+        RefreshHud();
         groups.Clear();foreach(var group in menu.Groups)groups.AddItem(group.Name);
         if(menu.SelectedIndex>=0)groups.Select(menu.SelectedIndex);
         RefreshActions();RefreshCanvas();
@@ -56,6 +119,11 @@ public partial class Game : Control
         else if(navigation.Mode==ViewMode.Battle){districtCameraButton.Visible=false;canvas.ShowBattle(RenderProjection.Battle(battle));}
         else{districtCameraButton.Visible=false;canvas.ShowMap(RenderProjection.Map(world));}
         section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":"Текущее поселение";
+        var battleMode=navigation.Mode==ViewMode.Battle;
+        mapButton.Disabled=battleMode;townButton.Disabled=battleMode;
+        mapButton.Modulate= navigation.Mode==ViewMode.Map?ChronicleTheme.C("f4d8a1"):Colors.White;
+        townButton.Modulate= navigation.Mode==ViewMode.District?ChronicleTheme.C("f4d8a1"):Colors.White;
+        if(battleMode)RefreshBattleHud();
     }
     void RefreshActions()
     {
@@ -63,18 +131,20 @@ public partial class Game : Control
         foreach(var c in actions.GetChildren()){actions.RemoveChild(c);c.QueueFree();}
         if(battle!=null)
         {
+            actionHeading.Text="СРАЖЕНИЕ";
             void CurrentBattle(Action action){if(panel==actionPanelRevision&&battle!=null)action();}
             ButtonOn(actions,"Удар · Space",()=>CurrentBattle(combatInput.QueueAttack));ButtonOn(actions,"Уклонение · Shift",()=>CurrentBattle(combatInput.QueueDodge));
             ButtonOn(actions,"Отступить",()=>CurrentBattle(()=>BattleCommand("battleRetreat")));ButtonOn(actions,"Сохранить бой",()=>CurrentBattle(()=>BattleCommand("battleCheckpoint")));return;
         }
-        if(menu.Selected==null)return;
+        if(menu.Selected==null){actionHeading.Text="НЕТ ДОСТУПНЫХ ДЕЙСТВИЙ";return;}
+        actionHeading.Text=menu.Selected.Name.ToUpperInvariant()+"  ·  "+menu.Selected.Actions.Count(a=>a.Enabled)+"/"+menu.Selected.Actions.Count;
         long revision=menu.Revision;
         foreach(var action in menu.Selected.Actions)
         {
             var b=ButtonOn(actions,action.Label,()=>{
                 if(panel==actionPanelRevision&&navigation.CanNavigate&&menu.IsCurrent(revision,action))
                     Execute(action.Method,action.CopyArguments());
-            },!action.Enabled);b.TooltipText=action.Reason;
+            },!action.Enabled);b.TooltipText=action.Enabled?action.Label:action.Reason;b.Alignment=HorizontalAlignment.Left;b.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         }
     }
 }

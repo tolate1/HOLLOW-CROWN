@@ -25,7 +25,7 @@ public partial class Game : Control
             if((float)battle["dodgeTime"]>(float)before["dodgeTime"])PlayCue(310);
         }
         if((bool?)r["finished"]==true||(bool?)r["paused"]==true){battle=null;navigation.EndBattle();Refresh();}
-        else canvas.ShowBattle(RenderProjection.Battle(battle),heroMoving,enemyMoving);
+        else{canvas.ShowBattle(RenderProjection.Battle(battle),heroMoving,enemyMoving);RefreshBattleHud();}
     }
     void AdvanceRoute(double delta)
     {
@@ -48,7 +48,7 @@ public partial class Game : Control
                 Input.IsPhysicalKeyPressed(Key.Space),Input.IsPhysicalKeyPressed(Key.Shift));
             while(battle!=null&&combatInput.TryTakeStep(out var frame))
                 BattleCommand("battleTick",new JArray(frame.Delta,frame.X,frame.Y,frame.Attack,frame.Dodge));
-            if(battle!=null)info.Text="Здоровье: "+battle["hero"]["hp"]+"\nПротивник: "+battle["enemy"]["hp"]+"/"+battle["enemy"]["max"]+"\nWASD · Space · Shift";
+            if(battle!=null)RefreshBattleHud();
         }catch(Exception e){GD.PushError(e.Message);message.Text=e.Message;}
     }
 }
