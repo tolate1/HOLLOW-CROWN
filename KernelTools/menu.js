@@ -12,7 +12,21 @@ function menu(w,E){
  }else{for(const b of d.buildings){walk("Здания","К "+b.label,entrance(b));if(DistrictNavigation.near(d,h.scene)?.id===b.id&&E.allowed(b))add("Здания","Войти: "+b.label,"enter",[b.id]);}}
  if(h.shift){const t=E.currentTask(w);if(t){walk("Смена",t.label,t);add("Смена","Аккуратно","perform",["careful"]);add("Смена","Быстро","perform",["quick"]);}else{const b=E.site(w,h.shift.job);if(b){const job=E.activeJobs[h.shift.job];if(job.inside)walk("Смена","К рабочему месту",E.layout(w,b.id).stations[0].approach);else walk("Смена","К работодателю",entrance(b));}add("Смена","Получить оплату","finishShift");}add("Смена","Отменить","cancelShift");return {groups,summary};}
  for(const n of E.neighbors(w))add("Дороги","В путь: "+n.name,"travel",[n.id]);
- for(const j of E.offers(w)){if(j.active){const b=E.site(w,j.id);if(b)walk("Профессии","К месту: "+j.name,h.room?.building===b.id?E.layout(w,b.id).stations[0].approach:entrance(b));}add("Профессии",j.name+" · "+j.wage,"work",[j.id],j.reason);}
+ const offers=E.offers(w).slice().sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||b.wage-a.wage||a.id.localeCompare(b.id));
+ for(const j of offers){
+  let reason=j.reason;
+  if(j.active){
+   const b=E.site(w,j.id),inside=!!E.activeJobs[j.id].inside;
+   if(b&&!reason){
+    if(h.room&&h.room.building!==b.id)add("Профессии","К месту: "+j.name,"walk",[],"Сначала выйдите на улицу");
+    else if(h.room&&!inside)add("Профессии","К месту: "+j.name,"walk",[],"Сначала выйдите на улицу");
+    else walk("Профессии","К месту: "+j.name,h.room?E.layout(w,b.id).stations[0].approach:entrance(b));
+    if(inside&&!h.room&&DistrictNavigation.near(d,h.scene)?.id===b.id&&E.allowed(b))add("Профессии","Войти: "+b.label,"enter",[b.id]);
+   }
+   if(!reason&&!E.atSite(w,j.id))reason=inside&&!h.room?"Войдите в рабочее здание":"Подойдите к месту работы";
+  }
+  add("Профессии",j.name+" · "+j.wage,"work",[j.id],reason);
+ }
  for(const g of E.goods){add("Рынок",E.names[g]+" купить · "+E.price(s,g),"trade",[g,1,"buy"]);add("Рынок",E.names[g]+" продать","trade",[g,1,"sell"]);}
  for(const p of w.plots.filter(p=>p.settlement===id)){const n=p.id.split(":").at(-1);if(p.owner==="city")add("Земля","Участок "+n+" · купить "+p.price,"buyPlot",[p.id]);else if(!p.kind){add("Земля","Продать "+n,"sellPlot",[p.id]);for(const [kind,b] of Object.entries(E.buildings))add("Земля",n+" проект: "+b.name,"plan",[p.id,kind]);}else if(p.stage<3){add("Земля",n+" строить "+E.buildings[p.kind].name,"build",[p.id,false]);add("Земля",n+" нанять строителя","build",[p.id,true]);}else{add("Земля",n+" улучшить","upgrade",[p.id]);if(p.kind!=="house")add("Земля",n+" производство","operate",[p.id]);}}
  if(w.institutions.some(i=>i.settlement===id&&i.type==="guild"))for(const [skill,name] of Object.entries(E.skills)){const m=h.memberships.some(m=>m.settlement===id&&m.skill===skill);add("Гильдия",name+(m?" · обучение":" · вступить"),m?"train":"join",[skill]);}
@@ -20,7 +34,11 @@ function menu(w,E){
  const residents=E.settlementResidents(w,id);for(const r of residents){for(const [a,t] of [["talk","разговор"],["gift","помощь"],["study","учиться"],["petition","прошение"]])add("Жители",r.name+" · "+t,a,[r.id]);}
  const member=E.member(w,s);for(const [a,b] of Object.entries(E.blocs))if(!member)add("Политика","Вступить: "+b.name,"joinBloc",[a]);if(member){add("Политика","Собрание","campaign");add("Политика","Покинуть объединение","leaveBloc");add("Политика","Выдвинуться в совет","nominate",[],E.eligibility(w));}
  if(s.politics.heroTermEnd)for(const [a,b] of Object.entries(E.policies))add("Политика",b.name,"propose",[a]);
- for(const c of h.knowledge.cases.filter(c=>!c.paid)){add("Право","Оплатить штраф "+c.fine,"settle",[c.id]);add("Право","Отбыть наказание","surrender",[c.id]);}
+ for(const c of h.knowledge.cases.filter(c=>!c.paid)){
+  const local=c.kingdom===k.id,days=Math.min(10,Math.max(2,Math.ceil(c.fine/2)));
+  add("Право","Оплатить штраф · "+c.fine,"settle",[c.id],!local?"Дело в другом королевстве":h.gold<c.fine?"Недостаточно денег":"");
+  add("Право","Отбыть наказание · "+days+" дн.","surrender",[c.id],local?"":"Дело в другом королевстве");
+ }
  add("Вера и знания","Церковный обряд","rite");add("Вера и знания","Лицензия на магию","permit");for(const [a,b] of Object.entries(E.books))add("Вера и знания",b.name,"read",[a]);for(const [a,b] of Object.entries(E.studies))add("Вера и знания",b.name,"research",[a]);for(const [a,b] of Object.entries(E.spells))add("Вера и знания",b.name,"cast",[a]);
  for(const q of [10,20,40,60])add("Финансы","Заём "+q,"borrow",[q]);for(const l of h.finance.loans.filter(l=>l.balance&&l.settlement===id))add("Финансы","Погасить "+Math.min(10,l.balance),"repay",[l.id,Math.min(10,l.balance)]);
  for(const p of w.plots.filter(p=>p.settlement===id&&p.owner==="hero"&&p.stage===3&&E.recipes[p.kind])){const employee=w.employment.find(e=>e.plot===p.id);if(employee)add("Предприятия","Уволить "+employee.worker,"fire",[p.id]);else for(const r of residents.filter(r=>r.role==="adult"&&r.skill>=3&&r.relation>=6&&E.jobs[r.job].skill===E.recipes[p.kind].skill))add("Предприятия","Нанять "+r.name,"hire",[p.id,r.id]);}

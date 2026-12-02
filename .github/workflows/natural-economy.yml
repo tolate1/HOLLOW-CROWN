@@ -10,6 +10,10 @@ jobs:
   natural:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [cleaner, adaptive]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,9 +21,12 @@ jobs:
           node-version: '22'
       - run: node KernelTools/generate-balance.cjs --check
       - run: node KernelTests/natural-economy.cjs
+        env:
+          HC_ECONOMY_POLICY: ${{ matrix.policy }}
+      - run: node KernelTools/bundle.cjs && node KernelTests/menu-careers.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: natural-economy
+          name: natural-economy-${{ matrix.policy }}
           path: balance-qa/
           if-no-files-found: warn

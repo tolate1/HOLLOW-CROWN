@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const E=require('../world38.js'),N=require('../district18.js');
 const seeds=Array.from({length:12},(_,i)=>'natural-economy-v1-'+String(i+1).padStart(2,'0'));
-const horizon=10, results=[];
+const horizon=10, results=[],adaptive=process.env.HC_ECONOMY_POLICY==='adaptive';
 let assertions=0;
 function check(v,label){assert.ok(v,label);assertions++;}
 function status(w){
@@ -12,7 +12,7 @@ function status(w){
 function run(seed){
  let w=E.generate(seed);
  const start=status(w),trace=[],blocked={},spend={foodAndRest:0,materials:0,craft:0},income={work:0},steps={route:0,commands:0},firstArmedDay=start.weapon?0:null;
- let armedDay=firstArmedDay,shifts=0,reason=null;
+ let armedDay=firstArmedDay,shifts=0,reason=null,legalDays=0;const jobsDone={};
  const origin=w.hero.originId;
  function note(reason){blocked[reason]=(blocked[reason]||0)+1;}
  function validate(){check(E.validate(w),'world invariant '+seed);check(w.version===23,'schema');}
@@ -31,13 +31,16 @@ function run(seed){
   return true;
  }
  function walk(point){
-  if(w.hero.room||w.justice.custody){note('movement restricted');return false;}
-  const route=N.route(E.district(w,w.hero.location),w.hero.scene,point);
+  if(w.justice.custody){note('movement restricted');return false;}
+  const indoor=!!w.hero.room;
+  const route=N.route(indoor?E.layout(w,w.hero.room.building):E.district(w,w.hero.location),w.hero.room||w.hero.scene,point);
   if(!route){note('no route');return false;}
-  for(const p of route){check(E.recordStep(w,p),'legal route step');steps.route++;}
+  for(const p of route){check((indoor?E.recordInteriorStep:E.recordStep)(w,p),'legal route step');steps.route++;}
   validate();return true;
  }
+ function leaveRoom(){return !w.hero.room||(walk(E.layout(w,w.hero.room.building).exit)&&act('leave'));}
  function tryStaff(){
+  if(!leaveRoom())return false;
   if(w.hero.gear.equipped.weapon)return true;
   if(w.hero.gear.items.some(i=>i.id==='staff'&&i.condition>0))return act('equip','staff');
   if(w.hero.legalStatus==='wanted'){note('staff: legal status');return false;}
@@ -63,22 +66,43 @@ function run(seed){
   return false;
  }
  function work(){
-  const job=E.offers(w).find(j=>j.id==='cleaner');
-  if(!job||job.reason){note('cleaner: '+(job?.reason??'no offer'));return false;}
-  const site=E.site(w,'cleaner');
-  if(!site||!walk(N.entrance(site))||!act('startShift','cleaner'))return false;
-  for(let i=0;i<3;i++){
-   const task=E.currentTask(w);
-   if(!task||!walk(task)||!act('perform','quick')){if(w.hero.shift)act('cancelShift');return false;}
+  const offers=E.offers(w);
+  const candidates=adaptive?offers.filter(j=>j.active&&!j.reason).sort((a,b)=>b.wage-a.wage||Number(!!E.activeJobs[a.id].inside)-Number(!!E.activeJobs[b.id].inside)||a.id.localeCompare(b.id)):offers.filter(j=>j.id==='cleaner'&&!j.reason);
+  if(!candidates.length){note('no available active shift');return false;}
+  for(const job of candidates){
+   if(!leaveRoom())return false;
+   const site=E.site(w,job.id),inside=!!E.activeJobs[job.id].inside;
+   if(!site||!walk(N.entrance(site)))continue;
+   if(inside&&(!act('enter',site.id)||!walk(E.layout(w,site.id).stations[0].approach))){leaveRoom();continue;}
+   if(!act('startShift',job.id)){leaveRoom();continue;}
+   let ok=true;
+   for(let i=0;i<3;i++){
+    const task=E.currentTask(w);
+    if(!task||!walk(task)||!act('perform','quick')){ok=false;break;}
+   }
+   if(!ok||!walk(inside?E.layout(w,site.id).stations[0].approach:N.entrance(site))){
+    if(w.hero.shift)act('cancelShift');leaveRoom();return false;
+   }
+   const gold=w.hero.gold;
+   if(!act('finishShift')){if(w.hero.shift)act('cancelShift');leaveRoom();return false;}
+   shifts++;jobsDone[job.id]=(jobsDone[job.id]||0)+1;income.work+=w.hero.gold-gold;
+   leaveRoom();return true;
   }
-  if(!walk(N.entrance(site))){act('cancelShift');return false;}
-  const gold=w.hero.gold;
-  if(!act('finishShift')){if(w.hero.shift)act('cancelShift');return false;}
-  shifts++;income.work+=w.hero.gold-gold;return true;
+  return false;
+ }
+ function recoverLaw(){
+  if(w.hero.legalStatus!=='wanted')return;
+  const town=w.settlements.find(s=>s.id===w.hero.location),king=w.provinces.find(p=>p.id===town.province).kingdom;
+  const c=w.hero.knowledge.cases.find(c=>!c.paid&&c.kingdom===king);
+  if(!c){note('law: no local case');return;}
+  if(w.hero.gold>=c.fine)act('settle',c.id);
+  else act('surrender',c.id);
  }
  validate();
  for(let i=0;i<horizon&&w.hero.alive&&!w.hero.gear.equipped.weapon;i++){
-  if(w.hero.adventure.encounter||w.justice.custody){reason='encounter or custody';break;}
+  if(w.hero.adventure.encounter||(!adaptive&&w.justice.custody)){reason='encounter or custody';break;}
+  if(adaptive&&w.justice.custody){legalDays++;if(!act('advance',1)){reason='custody advance rejected';break;}continue;}
+  if(adaptive&&w.hero.legalStatus==='wanted'){recoverLaw();if(w.justice.custody){legalDays++;if(!act('advance',1)){reason='custody advance rejected';break;}continue;}}
   if(w.hero.vitals.fatigue>=25&&w.hero.vitals.lastRest!==w.day){
    const gold=w.hero.gold;act('rest','street');spend.foodAndRest+=Math.max(0,gold-w.hero.gold);
   }
@@ -92,13 +116,13 @@ function run(seed){
  const end=status(w);
  if(armedDay===null&&end.weapon)armedDay=end.day;
  const outcome=firstArmedDay!==null?'already-armed':armedDay!==null?'armed':!end.alive?'dead':reason?'blocked':'not-armed-within-horizon';
- return {seed,origin,start,end,outcome,armedDay,shifts,steps,income,spend,blocked,reason,trace};
+ return {seed,origin,start,end,outcome,armedDay,shifts,jobsDone,legalDays,steps,income,spend,blocked,reason,trace};
 }
 for(const seed of seeds){const result=run(seed);results.push(result);console.log(JSON.stringify({...result,trace:undefined}));}
 const counts={};for(const r of results)counts[r.outcome]=(counts[r.outcome]||0)+1;
 const eligible=results.filter(r=>r.outcome!=='already-armed');
 const armed=eligible.filter(r=>r.outcome==='armed');
-const report={schema:23,policy:'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
+const report={schema:23,policy:adaptive?'highest wage available active shifts, legal settlement or custody, free rest, lawful staff; no direct state edits':'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
 const dest=process.argv[2]||'balance-qa/natural-economy.json';
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,results:undefined}));
