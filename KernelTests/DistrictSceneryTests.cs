@@ -18,6 +18,18 @@ public static class DistrictSceneryTests
         Check(DistrictScenery.Plan(frame with {Indoor=true}).Count==0,"interior no props");
         Check(DistrictScenery.Light(3).Alpha>DistrictScenery.Light(2).Alpha&&DistrictScenery.Light(2).Alpha>DistrictScenery.Light(1).Alpha,"light progression");
         Check(DistrictScenery.Light(3).LampAlpha>DistrictScenery.Light(0).LampAlpha,"lamps");
+        var market=frame with {Buildings=Array.Empty<BuildingFrame>(),Roads=new[]{
+            new DistrictRoad(new(40,60),154,48,"square"),
+            new DistrictRoad(new(90,4),32,292,"avenue"),
+            new DistrictRoad(new(4,60),292,14,"street")}};
+        var stalls=DistrictScenery.Plan(market).Where(p=>p.Kind.StartsWith("stall")).ToArray();
+        Check(stalls.Length>0&&stalls.Length<=6,"market stall budget");
+        Check(stalls.SequenceEqual(DistrictScenery.Plan(market with {Phase=3}).Where(p=>p.Kind.StartsWith("stall"))),"phase stable furniture");
+        foreach(var p in stalls){
+            Check(p.Position.X-p.Radius>=40&&p.Position.X+p.Radius<=194&&p.Position.Y-p.Radius>=60&&p.Position.Y+p.Radius<=108,"within plaza");
+            Check(p.Position.X+p.Radius<90||p.Position.X-p.Radius>122,"avenue clear");
+            Check(p.Position.Y-p.Radius>74,"street clear");
+        }
         Console.WriteLine($"District scenery checks: {n} passed");
     }
 }

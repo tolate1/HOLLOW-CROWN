@@ -20,6 +20,12 @@ def verify(folder, width, height, schema):
     if report.get('residentAnimationVerified'):
         required += ('09-town-motion-start', '09-town-motion')
         if report.get('movingResidents',0)<1: errors.append('no scheduled resident motion')
+    if report.get('residentPosesVerified'):
+        if not 1<=report.get('marketStalls',0)<=6: errors.append('market stall count')
+        expected = 60 if width == 1280 else 0
+        if report.get('motionFrames') != expected: errors.append('motion frame count')
+        if expected:
+            required += tuple('town-motion/frame-'+str(i).zfill(3) for i in range(expected))
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():
@@ -31,8 +37,11 @@ def verify(folder, width, height, schema):
         frames[name] = {'width': w, 'height': h, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
         if (w, h) != (width, height):
             errors.append(f'{name}: expected {width}x{height}, got {w}x{h}')
-    if len({v['sha256'] for v in frames.values()}) != len(frames):
+    scenario = [v for k,v in frames.items() if not k.startswith('town-motion/')]
+    if len({v['sha256'] for v in scenario}) != len(scenario):
         errors.append('duplicate image bytes')
+    motion = [v['sha256'] for k,v in frames.items() if k.startswith('town-motion/')]
+    if motion and len(set(motion))<20: errors.append('motion sequence insufficient variation')
     result = {'status': 'failed' if errors else 'passed', 'requested': [width, height], 'schema': schema, 'frames': frames, 'errors': errors, 'audio': 'resources/events only; audibility unverified'}
     (folder / 'capture-validation.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False))

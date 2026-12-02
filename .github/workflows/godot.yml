@@ -101,11 +101,15 @@ jobs:
         run: |
           set -o pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg
           for size in 1280x800 1440x900 1920x1080; do
             out="$PWD/godot-qa/$size"; mkdir -p "$out"
             LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" "$GODOT" --path Godot --fullscreen --resolution "$size" -- --hc-qa="$out" 2>&1 | tee "$out/player.log"
             python3 KernelTests/verify-native-captures.py "$out" "$size" --schema 23
+            if [ "$size" = 1280x800 ]; then
+              ffmpeg -y -v error -framerate 20 -i "$out/town-motion/frame-%03d.png" -c:v libvpx-vp9 -b:v 0 -crf 24 -pix_fmt yuv420p "$out/town-motion.webm"
+              test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$out/town-motion.webm")" = 60
+            fi
           done
       - uses: actions/upload-artifact@v4
         if: always()

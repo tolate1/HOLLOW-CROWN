@@ -20,7 +20,7 @@ namespace HollowCrown.Client
         {
             if(frame.Indoor||frame.Roads==null||frame.Roads.Count==0)return Array.Empty<DistrictProp>();
             var props=new List<DistrictProp>();uint seed=Hash(frame.ArtSeed);
-            bool Clear(float x,float y,float radius)
+            bool Clear(float x,float y,float radius,bool plaza=false)
             {
                 if(x-radius<4||y-radius<4||x+radius>frame.Width-4||y+radius>frame.Height-4)return false;
                 foreach(var b in frame.Buildings)
@@ -29,8 +29,21 @@ namespace HollowCrown.Client
                     if(Math.Abs(x-b.Position.X-28)<radius+10&&Math.Abs(y-b.Position.Y-52)<radius+10)return false;
                 }
                 foreach(var r in frame.Roads)
-                    if(x+radius>=r.Position.X&&x-radius<=r.Position.X+r.Width&&y+radius>=r.Position.Y&&y-radius<=r.Position.Y+r.Height)return false;
+                    if(!(plaza&&r.Kind=="square")&&x+radius>=r.Position.X&&x-radius<=r.Position.X+r.Width&&y+radius>=r.Position.Y&&y-radius<=r.Position.Y+r.Height)return false;
                 return props.All(p=>Math.Pow(x-p.Position.X,2)+Math.Pow(y-p.Position.Y,2)>Math.Pow(radius+p.Radius+4,2));
+            }
+            // Market furniture may occupy the square, but not any overlapping through-street or avenue.
+            // Keep the plan stable across phases: stalls are covered at night by the painter.
+            foreach(var square in frame.Roads.Where(r=>r.Kind=="square")){
+                var left=square.Position.X;var top=square.Position.Y;
+                foreach(float x in new[]{left+12,left+26,left+square.Width-26,left+square.Width-12})
+                    for(float y=top+24;y<top+square.Height-7;y+=18){
+                        if(props.Count(p=>p.Kind.StartsWith("stall"))>=6)break;
+                        if(Clear(x,y,6,true)){
+                            var kind=((int)x+(int)y)%3==0?"stall_food":((int)x+(int)y)%3==1?"stall_cloth":"stall_goods";
+                            props.Add(new(new(x,y),kind,6));
+                        }
+                    }
             }
             // Cosmetic props never become collision bodies. Keep entire ground footprint off roads and entrances.
             for(int y=16;y<frame.Height-10;y+=10)

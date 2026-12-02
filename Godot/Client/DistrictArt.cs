@@ -9,8 +9,8 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-08";
-        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","citizen_walk","laborer_walk","artisan_walk","cleric_walk","merchant_walk","child_walk"};
+        public const string Revision="district-art-09";
+        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","citizen_walk","laborer_walk","artisan_walk","cleric_walk","merchant_walk","child_walk","stall_food","stall_cloth","stall_goods","stall_closed","plaza"};
         public DistrictArt()
         {
             foreach(var name in Names)
@@ -44,9 +44,10 @@ namespace HollowCrown.Client
                 if(new Rect2(b.Position.X,b.Position.Y,b.Width,b.Height).HasPoint(point))return Entrance(b);
             return point;
         }
-        public void DrawProp(CanvasItem canvas,DistrictProp prop,Vector2 feet,float scale)
+        public void DrawProp(CanvasItem canvas,DistrictProp prop,Vector2 feet,float scale,int phase)
         {
-            var t=textures[prop.Kind];float width=prop.Radius*2*scale,height=width*t.GetHeight()/t.GetWidth();
+            var key=phase==3&&prop.Kind.StartsWith("stall")?"stall_closed":prop.Kind;
+            var t=textures[key];float width=prop.Radius*2*scale,height=width*t.GetHeight()/t.GetWidth();
             canvas.DrawTextureRect(t,new Rect2(feet-new Vector2(width/2,height*.91f),new Vector2(width,height)),false);
         }
         public void DrawShadow(CanvasItem canvas,Rect2 rect,DistrictLight light,float scale)
@@ -100,7 +101,7 @@ namespace HollowCrown.Client
                     canvas.DrawRect(r,new Color(road.Kind=="square"?"948467":"635b46"));
                     if(road.Kind=="square"){
                         // Plaza paving is laid in alternating blocks rather than road strips.
-                        Tile(canvas,"road",r.Grow(-2*zoom),zoom);
+                        Tile(canvas,"plaza",r.Grow(-2*zoom),zoom);
                         canvas.DrawRect(r,new Color("aa9879"),false,Math.Max(1,zoom));
                     }else Tile(canvas,"road",r.Grow(-zoom),zoom);
                 }

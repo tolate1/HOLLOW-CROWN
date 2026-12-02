@@ -20,7 +20,7 @@ public partial class Game : Control
         try {
             System.IO.Directory.CreateDirectory(qaDir);
             if(canvas.DisplayMode!=ViewMode.Map)throw new Exception("Map render mode");
-            if(canvas.DistrictArtCount!=45||canvas.DetailedBuildingCount!=10||canvas.AnimatedResidentCount!=6)throw new Exception("District art manifest/resolution");
+            if(canvas.DistrictArtCount!=50||canvas.DetailedBuildingCount!=10||canvas.AnimatedResidentCount!=6)throw new Exception("District art manifest/resolution");
             var initialHud=ChronicleHud.Project(world);
             if(chronicleGold.Text!=initialHud.Gold+" мон."||healthBar.Value!=initialHud.Health||hungerBar.Value!=initialHud.Hunger||fatigueBar.Value!=initialHud.Fatigue)throw new Exception("HUD data binding");
             if(detailsText.Text!=string.Join("\n",menu.Summary.Split('\n').Skip(4)))throw new Exception("HUD summary loss");
@@ -73,9 +73,23 @@ public partial class Game : Control
             if(smokeSources<1||smokeSources>DistrictAtmosphere.SourceLimit)throw new Exception("Smoke source count");
             var animationWorld=world.DeepClone();
             canvas.ToggleDistrictOverview();
+            int stalls=canvas.MarketStallCount;
+            if(stalls<1||stalls>6)throw new Exception("Market furniture count");
+            var residentStart=canvas.ResidentPositions();
             await Capture("09-town-motion-start");
             canvas.AdvanceDistrictAnimation(1.25);
             await Capture("09-town-motion");
+            if(residentStart.SequenceEqual(canvas.ResidentPositions()))throw new Exception("Resident poses unchanged");
+            // Controlled 20 fps sequence of actual rendered frames, not a wall-clock performance test.
+            int motionFrames=0;
+            if(!qaHeadless&&GetWindow().Size.X==1280){
+                System.IO.Directory.CreateDirectory(System.IO.Path.Combine(qaDir,"town-motion"));
+                for(int i=0;i<60;i++){
+                    canvas.AdvanceDistrictAnimation(.05);
+                    await Capture("town-motion/frame-"+i.ToString("D3"));
+                    motionFrames++;
+                }
+            }
             if(!JToken.DeepEquals(world,animationWorld))throw new Exception("Visual residents mutated world");
             canvas.ToggleDistrictOverview();
             Call("import",new JArray(motionBaseline.ToString(Formatting.None)));Refresh();
@@ -110,7 +124,7 @@ public partial class Game : Control
                 await Capture("08-light-"+phase);
             }
             Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

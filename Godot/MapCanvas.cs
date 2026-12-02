@@ -14,6 +14,8 @@ public partial class MapCanvas : Control
     public int DetailedBuildingCount=>districtArt?.DetailedBuildings??0;
     public int AnimatedResidentCount=>districtArt?.AnimatedResidents??0;
     public int SmokeSourceCount=>smoke.Count;
+    public int MarketStallCount=>scenery.Count(p=>p.Kind.StartsWith("stall"));
+    public RenderPoint[] ResidentPositions()=>residentLoops.Select(l=>DistrictLife.Sample(l,districtTime).Position).ToArray();
     System.Collections.Generic.IReadOnlyList<SmokeSource> smoke=Array.Empty<SmokeSource>();
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
@@ -123,7 +125,7 @@ public partial class MapCanvas : Control
             foreach(var b in district.Buildings)
                 layers.Add((b.Position.Y+b.Height,()=>districtArt.DrawBuilding(this,b,Rect(b.Position.X,b.Position.Y,b.Width,b.Height))));
             foreach(var prop in scenery)
-                layers.Add((prop.Position.Y,()=>districtArt.DrawProp(this,prop,At(P(prop.Position)),zoom)));
+                layers.Add((prop.Position.Y,()=>districtArt.DrawProp(this,prop,At(P(prop.Position)),zoom,district.Phase)));
             foreach(var loop in residentLoops){
                 var person=loop.Resident;var pose=DistrictLife.Sample(loop,districtTime);
                 layers.Add((pose.Position.Y,()=>{
