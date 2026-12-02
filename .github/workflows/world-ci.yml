@@ -1,7 +1,7 @@
 name: World model and browser QA
 on:
   push:
-    branches: [main, 'stage4/balance-prep']
+    branches: [main, 'stage4/balance-prep', 'stage5/art-foundation']
   pull_request:
   workflow_dispatch:
 permissions:

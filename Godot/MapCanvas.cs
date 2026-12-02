@@ -99,7 +99,7 @@ public partial class MapCanvas : Control
             zoom=cam.Scale;offset=P(cam.Offset);
         }
         if(!district.Indoor){
-            districtArt.DrawSurface(this,Rect(0,0,w,h),zoom,w,h);
+            districtArt.DrawSurface(this,Rect(0,0,w,h),zoom,w,h,district.Roads);
             foreach(var b in district.Buildings){
                 var r=Rect(b.Position.X,b.Position.Y,b.Width,b.Height);
                 districtArt.DrawBuilding(this,b,r);

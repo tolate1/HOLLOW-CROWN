@@ -11,9 +11,10 @@ namespace HollowCrown.Client
     public sealed record MapRoad(string A,string B);
     public sealed record MapFrame(string HeroLocation,IReadOnlyList<MapTown> Towns,IReadOnlyList<MapRoad> Roads);
     public sealed record BuildingFrame(RenderPoint Position,float Width,float Height,int? Stage,string Type,string Label);
+    public sealed record DistrictRoad(RenderPoint Position,float Width,float Height,string Kind);
     public sealed record ResidentFrame(RenderPoint Position,string Job,string Id);
     public sealed record StationFrame(RenderPoint Approach,string Label);
-    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<ResidentFrame> Residents,IReadOnlyList<StationFrame> Stations,int HeroActor=4);
+    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<ResidentFrame> Residents,IReadOnlyList<StationFrame> Stations,int HeroActor=4,IReadOnlyList<DistrictRoad> Roads=null);
     public sealed record FighterFrame(RenderPoint Position,int Hp,int Weapon,string Type,int Max,float Wind);
     public sealed record BattleFrame(FighterFrame Hero,FighterFrame Enemy,int Stage,float DodgeTime,float AttackWind,float Cool,float Facing);
 
@@ -37,7 +38,8 @@ namespace HollowCrown.Client
             var weapon=(string)hero["gear"]?["equipped"]?["weapon"];
             var item=(hero["gear"]?["items"] as JArray)?.FirstOrDefault(i=>(string)i["id"]==weapon);
             int actor=item==null||((int?)item["condition"]??0)<=0?4:weapon switch {"old_sword"=>0,"sword"=>1,"dagger"=>2,"staff"=>3,"axe"=>5,_=>4};
-            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,actor);
+            var roads=indoor?Array.Empty<DistrictRoad>() as IReadOnlyList<DistrictRoad>:Freeze((district["roads"] as JArray??new JArray()).Select(r=>new DistrictRoad(Point(r),(float)r["w"],(float)r["h"],(string)r["kind"])));
+            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,actor,roads);
         }
         public static BattleFrame Battle(JObject frame)
         {

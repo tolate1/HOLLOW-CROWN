@@ -8,7 +8,7 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-03";
+        public const string Revision="district-art-04";
         static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child"};
         public DistrictArt()
         {
@@ -66,10 +66,22 @@ namespace HollowCrown.Client
                 canvas.DrawTextureRectRegion(t,new Rect2(area.Position+new Vector2(x,y),new Vector2(w,h)),new Rect2(0,0,w/zoom,h/zoom));
             }
         }
-        public void DrawSurface(CanvasItem canvas,Rect2 area,float zoom,float width,float height)
+        public void DrawSurface(CanvasItem canvas,Rect2 area,float zoom,float width,float height,IReadOnlyList<DistrictRoad> roads)
         {
             Tile(canvas,"grass",area,zoom);
             Rect2 R(float x,float y,float w,float h)=>new(area.Position+new Vector2(x,y)*zoom,new Vector2(w,h)*zoom);
+            if(roads!=null&&roads.Count>0){
+                foreach(var road in roads){
+                    var r=R(road.Position.X,road.Position.Y,road.Width,road.Height);
+                    canvas.DrawRect(r,new Color(road.Kind=="square"?"948467":"635b46"));
+                    if(road.Kind=="square"){
+                        // Plaza paving is laid in alternating blocks rather than road strips.
+                        Tile(canvas,"road",r.Grow(-2*zoom),zoom);
+                        canvas.DrawRect(r,new Color("aa9879"),false,Math.Max(1,zoom));
+                    }else Tile(canvas,"road",r.Grow(-zoom),zoom);
+                }
+                return;
+            }
             for(int y=64;y<height;y+=70)
             {
                 canvas.DrawRect(R(0,y-8,width,16),new Color("635b46"));

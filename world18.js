@@ -1,4 +1,36 @@
 // HOLLOW CROWN 0.18 — civic authority, currency and building levels.
+// Geometry is versioned independently from the save schema. Old saves retain their exact map.
+function layoutDistrict(w,id,list){
+ if(w.districtLayout!==1)return {settlement:id,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))};
+ const town=w.settlements.find(s=>s.id===id),cols=town.type==="деревня"?3:town.type==="столица"?5:4;
+ let seed=2166136261;for(const c of String(w.seed)+":"+id)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+ const variation=(n,k)=>((Math.imul(seed^n,1597334677)>>>12)%k);
+ const xs=[16],axis=Math.floor(cols/2);
+ for(let i=1;i<cols;i++)xs.push(xs[i-1]+82+2*variation(i,5)+(i===axis?26:0));
+ const width=xs.at(-1)+58+18,rows=Math.max(1,Math.ceil(list.length/cols)),ys=[12];
+ for(let i=1;i<rows;i++)ys.push(ys[i-1]+74+2*variation(i+17,6)+(i===1?26:0));
+ const height=ys.at(-1)+76,shift=row=>row===0?0:2*variation(row+41,5)-4;
+ const buildings=list.map((b,i)=>({...b,x:xs[i%cols]+shift(Math.floor(i/cols)),y:ys[Math.floor(i/cols)],w:58,h:46}));
+ const roads=[],taskPoints=[];
+ const road=(x,y,w,h,kind="street")=>roads.push({x,y,w,h,kind});
+ road(4,4,8,height-8);
+ for(let i=1;i<cols;i++){
+  const left=xs[i-1]+58,right=xs[i],gap=right-left,mid=left+gap/2;
+  const rw=i===axis?gap-12:12;
+  road(mid-rw/2,4,rw,height-8,i===axis?"avenue":"lane");
+ }
+ road(width-12,4,8,height-8);
+ for(let i=0;i<rows;i++){
+  const y=ys[i]+50;road(4,y,width-8,14);
+  for(const x of [6,...xs.map(x=>x+28+shift(i)),width-6])taskPoints.push({x,y:y+2});
+ }
+ // Open civic square connected to both the transverse street and the central avenue.
+ if(rows>1){
+  const center=(xs[axis-1]+58+xs[axis])/2,span=Math.min(154,width-16);
+  road(Math.round(center-span/2),ys[0]+50,span,ys[1]-ys[0]-56,"square");
+ }
+ return {settlement:id,cols,width,height,layout:1,buildings,roads,taskPoints};
+}
 function createCivic(B){
  const clone=x=>JSON.parse(JSON.stringify(x)),ok=x=>Number.isSafeInteger(x)&&x>=0,clamp=x=>Math.max(0,Math.min(100,x)),fail=m=>{throw Error(m);};
  const types={treasury:"Городская казна",hall:"Ратуша",elder:"Дом старосты",church:"Церковь",market:"Рынок",guild:"Гильдия",library:"Библиотека",castle:"Королевский замок",mint:"Монетный двор",sanitation:"Двор уборщиков"};
@@ -62,8 +94,8 @@ function createCivic(B){
  function travel(w,id){validate(w);if(!B.neighbors(w).some(s=>s.id===id))fail("Нет прямой дороги");const n=advance(w);n.hero.location=id;event(n,"Прибытие: "+local(n).name);return n;}
  function upgrade(w,id){validate(w);const n=clone(w),p=n.plots.find(p=>p.id===id);if(!p||p.owner!=="hero"||p.settlement!==n.hero.location||p.stage!==3||p.level>=3||n.hero.lastWorked===n.day)fail("Улучшение недоступно");const c=cost(p.level);for(const g of ["wood","stone","tools"])consume(n,n.hero.cargo,g,c[g]);pay(n.hero,"gold",local(n),"household",c.gold);p.level++;n.hero.lastWorked=n.day;event(n,B.buildings[p.kind].name+": уровень "+p.level);validate(n);return n;}
  function operate(w,id){validate(w);const p=w.plots.find(p=>p.id===id);let n=baseAction(w,x=>B.operate(x,id));if(p.level>1){const extra=p.level-1;if(p.kind==="forge"){consume(n,n.hero.cargo,"ore",2*extra);n.hero.cargo.tools+=extra;n.account.goods.tools.produced+=extra;}if(p.kind==="bakery"){consume(n,n.hero.cargo,"grain",extra);n.hero.cargo.bread+=extra;n.account.goods.bread.produced+=extra;}if(p.kind==="farm"){n.hero.cargo.grain+=2*extra;n.account.goods.grain.produced+=2*extra;}}validate(n);return n;}
- function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return {settlement:id,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))};}
- const api={...B,version:4,types,generate,encode,decode,validate,advance,offers,work,travel,upgrade,operate,cost,district};
+ function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return layoutDistrict(w,id,list);}
+ const api={...B,version:4,types,generate,encode,decode,validate,advance,offers,work,travel,upgrade,operate,cost,district,layoutDistrict};
  for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
  return Object.freeze(api);
 }
@@ -82,7 +114,7 @@ function districtSVG(d){
  if(t==="market")a+='<path d="M6 22H53L49 29H10Z" fill="#a88c4e" stroke="#6b5d3c"/>';
  if(l>=2)a+='<rect x="5" y="38" width="50" height="3" fill="#ada38d"/><path d="M9 '+(top+2)+'H50" stroke="#d2c2a0"/>';
  if(l===3)a+='<path d="M8 28H50M22 '+top+'V37M36 '+top+'V37" stroke="#655746" stroke-width="2"/><rect x="1" y="23" width="8" height="17" fill="'+color+'" stroke="#514c40"/>';return a+'</g>';}
- let body='<rect width="'+d.width+'" height="'+d.height+'" fill="#3d5038"/>';for(let i=0;i<Math.ceil(d.buildings.length/d.cols);i++)body+='<rect x="0" y="'+(i*70+59)+'" width="'+d.width+'" height="13" fill="#8d8266"/>';for(let i=1;i<d.cols;i++)body+='<rect x="'+(i*78-2)+'" y="0" width="9" height="'+d.height+'" fill="#8d8266"/>';return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+d.width+' '+d.height+'" role="img" aria-label="Схема городских зданий">'+body+d.buildings.map(building).join("")+'</svg>';
+ let body='<rect width="'+d.width+'" height="'+d.height+'" fill="#3d5038"/>';if(d.layout===1){for(const r of d.roads)body+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+(r.kind==="square"?"#a29479":"#8d8266")+'"/>';}else{for(let i=0;i<Math.ceil(d.buildings.length/d.cols);i++)body+='<rect x="0" y="'+(i*70+59)+'" width="'+d.width+'" height="13" fill="#8d8266"/>';for(let i=1;i<d.cols;i++)body+='<rect x="'+(i*78-2)+'" y="0" width="9" height="'+d.height+'" fill="#8d8266"/>';}return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+d.width+' '+d.height+'" role="img" aria-label="Схема городских зданий">'+body+d.buildings.map(building).join("")+'</svg>';
 }
 const HCCivic=createCivic(typeof module!=='undefined'&&module.exports?require('./world17.js'):HCSociety);
 if(typeof module!=='undefined'&&module.exports)module.exports={HCCivic,districtSVG};

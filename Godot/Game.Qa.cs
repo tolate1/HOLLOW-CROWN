@@ -38,6 +38,7 @@ public partial class Game : Control
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
             var destination=new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52};
             var artFrame=RenderProjection.District(world,(JObject)d,null);
+            if((int?)world["districtLayout"]!=1||artFrame.Roads==null||!artFrame.Roads.Any(r=>r.Kind=="square"))throw new Exception("Generated district geometry missing");
             var artHall=artFrame.Buildings.First(b=>new[]{"hall","elder"}.Contains(b.Type));
             var artTarget=DistrictArt.ResolveTarget(artFrame,new Vector2(artHall.Position.X+10,artHall.Position.Y+10));
             if(artTarget!=new Vector2((int)destination["x"],(int)destination["y"]))throw new Exception("Facade target differs from kernel entrance");
@@ -77,7 +78,7 @@ public partial class Game : Control
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

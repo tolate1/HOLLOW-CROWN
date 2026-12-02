@@ -1,0 +1,18 @@
+name: District topology QA
+on:
+  push:
+    branches: ['stage5/art-foundation']
+    paths: ['world*.js','district18.js','KernelTests/district-layout.cjs','.github/workflows/district-layout.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node KernelTests/district-layout.cjs

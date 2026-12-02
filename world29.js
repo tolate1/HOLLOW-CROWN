@@ -18,7 +18,8 @@ function createActiveWork(B,N,config){
  function atSite(w,id){const j=jobs[id],s=site(w,id);if(!s)return false;if(j.inside)return w.hero.room?.building===s.id&&B.available(w).some(s=>s.id==="station:0");return !w.hero.room&&near(w.hero.scene,N.entrance(s));}
  function targets(w,id){const j=jobs[id],s=site(w,id);if(!j||!s)return [];if(j.inside){const d=B.layout(w,s.id);return j.tasks.map((label,i)=>({label,room:s.id,...d.stations[i===1?1:0].approach}));}
  const d=B.district(w,w.hero.location),a=N.entrance(s),rows=Math.ceil(d.buildings.length/4),points=[];
- for(let row=0;row<rows;row++)for(const x of [18,96,174,252,304]){const p={x,y:64+70*row};if(N.passable(d,p.x,p.y)&&!near(a,p,14))points.push(p);}
+ if(d.layout===1){for(const p of d.taskPoints)if(N.passable(d,p.x,p.y)&&!near(a,p,14))points.push({...p});}
+ else for(let row=0;row<rows;row++)for(const x of [18,96,174,252,304]){const p={x,y:64+70*row};if(N.passable(d,p.x,p.y)&&!near(a,p,14))points.push(p);}
  points.sort((p,q)=>Math.abs(p.x-a.x)+Math.abs(p.y-a.y)-Math.abs(q.x-a.x)-Math.abs(q.y-a.y)||p.y-q.y||p.x-q.x);
  const chosen=id==="guard"||id==="cleaner"?[points[0],points[Math.floor(points.length/2)],points.at(-1)]:points.slice(0,3);
  return j.tasks.map((label,i)=>({label,room:null,...chosen[i]}));}
