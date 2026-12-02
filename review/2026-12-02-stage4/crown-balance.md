@@ -1,0 +1,2 @@
+# Crown balance extraction
+Baseline 6bda779: native 46830147177, economy 46830147226 and browser/model 46830147206 all passed. Extracted 13 crown parameters, unchanged default values. Shared cost between availability, transfer and audit history. Save schema unchanged. Existing world36 regression and native compatibility required; candidate CI not yet verified. No new visual evaluation or gameplay outcome claim.

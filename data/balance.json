@@ -402,5 +402,20 @@
     "dismissalGrievance": 4,
     "decisionGrievanceReduction": 2,
     "grantLoyaltyGain": 8
+  },
+  "crown": {
+    "treasuryReserve": 100,
+    "lawCost": 15,
+    "grantCost": 30,
+    "reliefCost": 20,
+    "reliefBread": 10,
+    "shiftWage": 8,
+    "shiftFatigue": 18,
+    "legitimacyInterval": 7,
+    "initialLegitimacy": 60,
+    "removalLegitimacy": 10,
+    "taxMin": 5,
+    "taxMax": 20,
+    "taxStep": 1
   }
 }
