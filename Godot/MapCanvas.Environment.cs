@@ -99,7 +99,7 @@ public partial class MapCanvas
     }
     void Window(float x,float y,bool stone,bool lit)
     {
-        Tile(x-1,y-1,7,9,stone?"b5b19a":"74563c");
+        Tile(x-1,y-1,7,9,stone?"b5b19a":"74563c");Tile(x-1,y-2,7,1,stone?"d0c7ae":"a58c64");Tile(x+6,y,1,8,"4b4c3e");
         Tile(x,y,5,7,"303b37");
         Tile(x+1,y+1,3,5,lit?"d6ad65":"627d74");
         Tile(x+2,y,1,7,"49473a");Tile(x,y+3,5,1,"49473a");
@@ -117,33 +117,9 @@ public partial class MapCanvas
         float entranceX=b.Entrance.X;
         // Approach is stable; the visible footprint may be smaller and staggered.
         float entryBottom=y+h;
-        Tile(entranceX-5,entryBottom,10,Math.Max(0,b.Entrance.Y-entryBottom+1),"93856a");
-        if(type=="market"&&stage==3)
-        {
-            Tile(x,y,w,h,"77735a");Tile(x+2,y+2,w-4,h-4,"9c8c69");
-            float sw=(w-9)/2;
-            for(int stall=0;stall<2;stall++)
-            {
-                float xx=x+3+stall*(sw+3),yy=y+3+(stall%2)*4;
-                Tile(xx+1,yy+3,sw,h*.44f,"574c37");
-                for(int stripe=0;stripe<6;stripe++)Tile(xx+stripe*sw/6,yy,sw/6+0.1f,h*.27f,(stripe+stall)%2==0?"b9a372":"8d654b");
-                Tile(xx,yy+h*.27f,sw,2,"6b5339");Tile(xx+2,yy+h*.38f,sw-4,5,"9b774f");
-                for(int k=0;k<3;k++)Tile(xx+3+k*4,yy+h*.39f,3,3,k%2==0?"c0aa71":"757d4d");
-                Tile(xx+1,yy+h*.30f,1,h*.20f,"554736");Tile(xx+sw-2,yy+h*.30f,1,h*.20f,"554736");
-            }
-            Tile(entranceX-5,y+h-9,10,9,"a89a7b");
-            return;
-        }
-        if(type=="sanitation"&&stage==3)
-        {
-            Tile(x,y,w,h,"6a634a");Tile(x+2,y+2,w-4,h-4,"83765a");
-            float sw=w*.50f;
-            Tile(x+2,y+3,sw,h*.50f,"b6a17b");Tile(x+1,y+1,sw+2,h*.25f,"6f694c");
-            for(int i=1;i<sw;i+=4)Tile(x+1+i,y+2,1,h*.20f,"504d38");
-            Tile(x+5,y+h*.35f,6,6,"534433");Tile(x+w-12,y+6,8,7,"796042");Tile(x+w-11,y+7,6,2,"b29864");
-            Tile(x+w-10,y+17,6,8,"64503b");for(int i=0;i<3;i++)Tile(x+w-9+i*2,y+18,1,6,"9b7a50");
-            Tile(entranceX-5,y+h-10,10,10,"9a8b6c");return;
-        }
+        // Entrance apron is painted once by GroundWear, preserving its material detail.
+        if(stage==3&&type=="market"){DrawMarket(b);return;}
+        if(stage==3&&type=="sanitation"){DrawServiceYard(b);return;}
         if(type=="farm")
         {
             Tile(x,y,w,h,"62583f");
@@ -167,8 +143,7 @@ public partial class MapCanvas
         Tile(x+w-8,e,6,baseY-e,stone?"858577":"a18661");
         if(stone)
         {
-            for(int row=0;e+row*5<baseY-2;row++){float yy=e+row*5;Stroke(x+2,yy,x+w-2,yy,"878777");
-                for(float xx=x+5+(row%2)*4;xx<x+w-3;xx+=9)Tile(xx,yy,1,4,"858373");}
+            MaterialStone(x+2,e,w-4,baseY-e,"a39e88","797c70","c0b79e");
         }
         else
         {
@@ -181,20 +156,11 @@ public partial class MapCanvas
             for(float xx=x+4;xx<x+w-2;xx+=9){Tile(xx,y+2,2,h-4,"654b34");Stroke(xx,y+3,Math.Min(xx+7,x+w-3),e,"b09463");}
             return;
         }
-        Shape(roof,new Vector2(x+1,e),new Vector2(x+10,y+2),new Vector2(x+w-10,y+2),new Vector2(x+w-1,e));
-        Shape(dark,new Vector2(x+w*.60f,y+2),new Vector2(x+w-10,y+2),new Vector2(x+w-1,e),new Vector2(x+w*.72f,e));
-        for(int j=4;j<e-y;j+=3)
-        {
-            float inset=Math.Max(1,10-9*j/(e-y));float yy=y+j;
-            Stroke(x+inset,yy,x+w-inset,yy,dark,.65f);
-            for(float xx=x+inset+2+(j%2)*2;xx<x+w*.60f-1;xx+=6)
-                if(Grain((int)(xx+x),(int)(yy+y))%4!=0)Tile(xx,yy+1,3,1,light);
-        }
-        Tile(x+10,y+2,w-20,2,light);Tile(x+1,e-1,w-2,2,dark);
+        MaterialRoof(x+1,y+2,w-2,e-y-2,roof,dark,light);
         bool lit=district.Phase>=2;
         for(float wy=e+4;wy+9<baseY-2;wy+=12){Window(x+8,wy,stone,lit);Window(x+w-14,wy,stone,lit);}
         float door=entranceX-4;Tile(door-2,baseY-13,12,13,stone?"7d7e71":"74523a");
-        Tile(door,baseY-11,8,11,"44382c");Tile(door+1,baseY-10,6,10,"806044");Tile(door+2,baseY-10,1,9,"a78a58");Tile(door+6,baseY-5,1,1,"d9b477");
+        PlankDoor(entranceX,baseY,8,12);
         Tile(door-3,baseY,14,2,"b9ab8b");
         if(type=="church")
         {

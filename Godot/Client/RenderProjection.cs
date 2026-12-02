@@ -15,7 +15,7 @@ namespace HollowCrown.Client
     public sealed record PlazaFrame(RenderPoint Position,float Width,float Height);
     public sealed record ResidentFrame(RenderPoint Position,string Job,string Id,string Role);
     public sealed record StationFrame(RenderPoint Approach,string Label,RenderPoint Position,float Width,float Height,string Kind);
-    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<ResidentFrame> Residents,IReadOnlyList<StationFrame> Stations,int Phase,int Dirt,IReadOnlyList<StreetFrame> Streets,PlazaFrame Plaza,string HeroWeapon,string HeroArmor,string SettlementType="",string SettlementId="");
+    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<ResidentFrame> Residents,IReadOnlyList<StationFrame> Stations,int Phase,int Dirt,IReadOnlyList<StreetFrame> Streets,PlazaFrame Plaza,string HeroWeapon,string HeroArmor,string SettlementType="",string SettlementId="",string WorldSeed="");
     public sealed record FighterFrame(RenderPoint Position,int Hp,int Weapon,string Type,int Max,float Wind);
     public sealed record BattleFrame(FighterFrame Hero,FighterFrame Enemy,int Stage,float DodgeTime,float AttackWind,float Cool,float Facing);
 
@@ -39,7 +39,7 @@ namespace HollowCrown.Client
             var stations=indoor?Freeze((district["stations"] as JArray??new JArray()).Select(s=>new StationFrame(Point(s["approach"]),(string)s["label"],Point(s),(float)s["w"],(float)s["h"],(string)s["kind"]))):Array.Empty<StationFrame>() as IReadOnlyList<StationFrame>;
             var streets=indoor?Array.Empty<StreetFrame>() as IReadOnlyList<StreetFrame>:Freeze((district["streets"] as JArray??new JArray()).Select(r=>new StreetFrame((string)r["kind"],Freeze(r["points"].Select(Point)))));
             var pz=district["plaza"] as JObject;var plaza=pz==null?null:new PlazaFrame(Point(pz),(float)pz["w"],(float)pz["h"]);
-            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,(int?)world["phase"]??0,(int?)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["dirt"]??0,streets,plaza,(string)hero["gear"]?["equipped"]?["weapon"],(string)hero["gear"]?["equipped"]?["armor"],(string)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["type"]??"",(string)hero["location"]??"");
+            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,(int?)world["phase"]??0,(int?)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["dirt"]??0,streets,plaza,(string)hero["gear"]?["equipped"]?["weapon"],(string)hero["gear"]?["equipped"]?["armor"],(string)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["type"]??"",(string)hero["location"]??"",(string)world["seed"]??"");
         }
         public static RenderPoint ResolveTarget(DistrictFrame frame,RenderPoint point)
         {

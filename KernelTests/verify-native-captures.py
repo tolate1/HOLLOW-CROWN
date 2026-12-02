@@ -15,7 +15,7 @@ def verify(folder, width, height, schema):
         errors.append('runtime status, graphical mode or schema mismatch')
     if report.get('audioAssets') != 9 or not isinstance(report.get('audioEvents'), int) or report['audioEvents'] < 1:
         errors.append('audio asset/event coverage incomplete')
-    for key in ('detailCameraVerified','compactStatusVerified','terrainCacheVerified'):
+    for key in ('detailCameraVerified','compactStatusVerified','terrainCacheVerified','closePointerVerified','needsValueVerified'):
         if report.get(key) is not True: errors.append(key + ': missing')
     p = report.get('phaseLuma', {})
     if report.get('pointerApproachVerified') is not True:

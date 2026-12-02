@@ -6,7 +6,7 @@ using HollowCrown.Client;
 // Deterministic generated landscape; cache is bounded to the current district.
 public partial class MapCanvas
 {
-    const int TerrainPad=42;
+    const int TerrainPad=96;
     ImageTexture terrainTexture;
     string terrainKey="";
     int terrainBuilds;
@@ -21,13 +21,13 @@ public partial class MapCanvas
     }
     int LandSalt()
     {
-        int n=17;unchecked{foreach(char c in district.SettlementId??"")n=n*31+c;}return n;
+        int n=17;unchecked{foreach(char c in (district.WorldSeed??"")+":"+(district.SettlementId??""))n=n*31+c;}return n;
     }
     void DrawLandscape(float w,float h)
     {
         int salt=LandSalt();
         int iw=(int)MathF.Ceiling(w)+TerrainPad*2,ih=(int)MathF.Ceiling(h)+TerrainPad*2;
-        string key=district.SettlementId+":"+district.SettlementType+":"+iw+":"+ih;
+        string key=district.WorldSeed+":"+district.SettlementId+":"+district.SettlementType+":"+iw+":"+ih;
         if(terrainTexture==null||key!=terrainKey)
         {
             var pixels=new byte[iw*ih*3];
@@ -50,17 +50,19 @@ public partial class MapCanvas
             terrainKey=key;terrainBuilds++;
         }
         DrawTextureRect(terrainTexture,Rect(-TerrainPad,-TerrainPad,iw,ih),false);
-        // Forest silhouettes only outside the playable border: no false solid objects on walkable cells.
-        for(int x=-29;x<w+28;x+=18)
+        // Woodland clusters at varying distances from the playable boundary.
+        // No trunk is placed on a walkable coordinate or on an extended street entrance.
+        var trees=new System.Collections.Generic.List<(float X,float Y,float R,int V)>();
+        for(int gy=-82;gy<h+82;gy+=17)for(int gx=-82;gx<w+82;gx+=17)
         {
-            int v=Grain(x,0,salt);if(v%5!=0)Tree(x,-12-v%12,7+v%5,v);
+            int v=Grain(gx,gy,salt),radius=6+v%7;
+            float x=gx+(v%13)-6,y=gy+((v/13)%13)-6;
+            if(x>-radius-5&&x<w+radius+5&&y>-radius-5&&y<h+radius+5)continue;
+            if(Field(x,y,48,salt+109)<.49f||v%5==0)continue;
+            if(district.Streets.Any(r=>r.Points.Any(p=>(P(p)-new Vector2(x,y)).Length()<radius+10)))continue;
+            trees.Add((x,y,radius,v));
         }
-        for(int y=16;y<h+26;y+=22)
-        {
-            int v=Grain(0,y,salt);if(v%4!=0)Tree(-13-v%10,y,6+v%5,v);
-            v=Grain(1,y,salt);if(v%4!=0)Tree(w+13+v%10,y+5,6+v%5,v);
-        }
-        for(int x=-25;x<w+26;x+=23){int v=Grain(x,1,salt);if(v%5<3)Tree(x,h+16+v%8,7+v%4,v);}
+        foreach(var t in trees.OrderBy(t=>t.Y))Tree(t.X,t.Y,t.R,t.V);
     }
     void Tree(float x,float y,float r,int variant)
     {
@@ -70,7 +72,7 @@ public partial class MapCanvas
         // Irregular overlapping crowns with one coherent light direction.
         Shape("344c35",new Vector2(x-r,cy+3),new Vector2(x-r*.85f,cy-r*.4f),new Vector2(x-r*.35f,cy-r),new Vector2(x+r*.26f,cy-r*.92f),new Vector2(x+r*.8f,cy-r*.45f),new Vector2(x+r,cy+.2f*r),new Vector2(x+r*.45f,cy+r*.6f),new Vector2(x-r*.25f,cy+r*.72f));
         Shape(variant%2==0?"546b41":"596c43",new Vector2(x-r*.85f,cy),new Vector2(x-r*.62f,cy-r*.55f),new Vector2(x-r*.18f,cy-r*.87f),new Vector2(x+r*.48f,cy-r*.52f),new Vector2(x+r*.45f,cy+r*.06f),new Vector2(x-r*.27f,cy+r*.37f));
-        Shape("738253",new Vector2(x-r*.67f,cy-r*.17f),new Vector2(x-r*.4f,cy-r*.59f),new Vector2(x+r*.08f,cy-r*.72f),new Vector2(x+r*.27f,cy-r*.3f),new Vector2(x-r*.1f,cy+r*.02f));
+        Shape(variant%3==0?"839061":"738253",new Vector2(x-r*.67f,cy-r*.17f),new Vector2(x-r*.4f,cy-r*.59f),new Vector2(x+r*.08f,cy-r*.72f),new Vector2(x+r*.27f,cy-r*.3f),new Vector2(x-r*.1f,cy+r*.02f));
         for(int i=0;i<5;i++){int n=Grain(variant,i,5);float xx=x-r*.5f+(n%10)*r*.085f,yy=cy-r*.6f+((n/10)%7)*r*.09f;Tile(xx,yy,r*.16f,r*.10f,"84905d");}
     }
     void GroundWear()

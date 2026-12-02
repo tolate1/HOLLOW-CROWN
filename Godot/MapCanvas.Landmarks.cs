@@ -114,15 +114,17 @@ public partial class MapCanvas
         // Guild-like civic hall: two floors, projecting gable, raised entry.
         float roofY=y-rise,wallY=y+h*.24f,ww=w-6;
         Tile(x+3,wallY,ww,baseY-wallY,"b7a181");Tile(x+w-7,wallY,4,baseY-wallY,"80674e");
-        Shape("79533e",new Vector2(x,wallY),new Vector2(x+10,roofY),new Vector2(x+w-10,roofY),new Vector2(x+w,wallY));
-        Shape("513d32",new Vector2(x+w*.63f,roofY),new Vector2(x+w-10,roofY),new Vector2(x+w,wallY),new Vector2(x+w*.75f,wallY));
-        for(float yy=roofY+3;yy<wallY;yy+=3)Stroke(x+8,yy,x+w-8,yy,"9c7656",.65f);
+        MaterialRoof(x,roofY,w,wallY-roofY,"79533e","513d32","b08a62");
+        MaterialStone(x+3,baseY-16,ww,16,"a59b82","77796a","c7bca0");
+        for(float xx=x+4;xx<x+w-4;xx+=12){Tile(xx,wallY,1.7f,baseY-wallY-16,"64503b");Tile(xx+.3f,wallY,.5f,baseY-wallY-16,"a58a61");}
+        Tile(x+3,wallY+1,ww,1.5f,"6d523b");
         Tile(x+3,wallY+13,ww,2,"66503b");Tile(x+3,baseY-4,ww,3,"75634a");
         foreach(float wx in new[]{x+7,x+w-14}){Window(wx,wallY+3,false,lit);Window(wx,baseY-15,false,lit);}
         Shape("9d896a",new Vector2(c-12,wallY+1),new Vector2(c,roofY-1),new Vector2(c+12,wallY+1));
         Stroke(c-12,wallY+1,c,roofY-1,"594735",1.3f);Stroke(c,roofY-1,c+12,wallY+1,"594735",1.3f);
-        Tile(c-4,wallY-5,8,5,"4c5f55");Tile(c-3,wallY-4,6,1,"c5b38a");
-        Tile(c-6,baseY-15,12,15,"5d4938");Tile(c-4,baseY-13,8,13,"8c6b4a");Tile(c-10,baseY,20,2,"bdb294");return true;
+        Stroke(c,roofY+2,c,wallY,"71563f",1.3f);Stroke(c-7,wallY-10,c+7,wallY-10,"71563f",1);
+        Window(c-2.5f,wallY-9,false,lit);
+        Tile(c-7,baseY-17,14,17,"77705c");Tile(c-6,baseY-18,12,2,"c0b49a");PlankDoor(c,baseY,10,14);Tile(c-10,baseY,20,2,"bdb294");return true;
     }
     void DrawVacantPlot(BuildingFrame b)
     {

@@ -24,7 +24,7 @@ public partial class Game : Control
         var hero=world["hero"];var vitals=hero["vitals"];
         dayStatus.Text=$"День {world["day"]} · {new[]{"Утро","День","Вечер","Ночь"}[Math.Clamp((int)world["phase"],0,3)]}    ·    {hero["gold"]} мон.";
         var names=new[]{"Здоровье","Голод","Усталость"};var keys=new[]{"health","hunger","fatigue"};
-        for(int i=0;i<3;i++){int value=(int)vitals[keys[i]];needs[i].Value=i==0?value:100-value;needLabels[i].Text=$"{names[i]}  {value}";}
+        for(int i=0;i<3;i++){int value=(int)vitals[keys[i]];needs[i].Value=value;needLabels[i].Text=$"{names[i]}  {value}";}
     }
     void CreateUi()
     {

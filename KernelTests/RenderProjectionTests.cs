@@ -21,7 +21,7 @@ public static class RenderProjectionTests
         world["hero"]["gear"]=JObject.Parse(@"{""equipped"":{""weapon"":null,""armor"":null}}");
         var view=RenderProjection.District(world,district,people);
         Check(!view.Indoor&&view.Hero==new RenderPoint(4,6)&&view.Width==100&&view.Height==80,"outdoor geometry");
-        Check(view.Buildings[0].Level==2&&view.SettlementType=="village"&&view.SettlementId=="b","landmark level and settlement identity");
+        Check(view.Buildings[0].Level==2&&view.SettlementType=="village"&&view.SettlementId=="b"&&view.WorldSeed=="","landmark level and settlement identity");
         Check(view.Buildings[0].Stage==0&&view.Buildings[0].Width==30&&view.Residents[0].Position.X==9&&view.Stations.Count==0,"outdoor layers");
         Check(RenderProjection.ResolveTarget(view,new RenderPoint(20,25))==view.Buildings[0].Entrance,"click building uses entrance");
         Check(RenderProjection.ResolveTarget(view,new RenderPoint(5,7))==new RenderPoint(4,8),"open ground snap");

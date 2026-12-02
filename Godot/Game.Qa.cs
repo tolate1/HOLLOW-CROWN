@@ -64,6 +64,10 @@ public partial class Game : Control
             await Capture("12-close-view");
             if(!canvas.DistrictDetail||canvas.ViewScale<overviewScale*2||!JToken.DeepEquals(world,detailWorld)||canvas.TerrainBuilds!=builds)throw new Exception("Detail camera or terrain cache");
             if(!compactStatus.Visible||info.Visible)throw new Exception("Compact status default");
+            var vitals=world["hero"]["vitals"];if(needs[0].Value!=(int)vitals["health"]||needs[1].Value!=(int)vitals["hunger"]||needs[2].Value!=(int)vitals["fatigue"])throw new Exception("Needs indicator mismatch");
+            var closeClick=canvas.WorldToCanvas(new Vector2((float)hallFootprint["x"]+(float)hallFootprint["w"]/2,(float)hallFootprint["y"]+(float)hallFootprint["h"]/2));
+            canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=closeClick});
+            if(navigation.IsWalking||!JToken.DeepEquals(world,detailWorld)||!canvas.DistrictDetail)throw new Exception("Close view entrance click");
             detailsButton.EmitSignal(Button.SignalName.Pressed);if(!info.Visible)throw new Exception("Full status accessibility");
             detailsButton.EmitSignal(Button.SignalName.Pressed);if(info.Visible)throw new Exception("Compact status restore");
             canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.WheelDown,Pressed=true,Position=canvas.Size/2});
@@ -109,7 +113,7 @@ public partial class Game : Control
             }
             if(!qaHeadless&&!(phaseLuma.Count==3&&phaseLuma["09-capital"]>phaseLuma["10-dusk"]&&phaseLuma["11-night"]<phaseLuma["09-capital"]*.85&&phaseLuma["11-night"]<phaseLuma["10-dusk"]))throw new Exception("Lighting contrast regression");
             Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["detailCameraVerified"]=true,["compactStatusVerified"]=true,["terrainCacheVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["detailCameraVerified"]=true,["closePointerVerified"]=true,["needsValueVerified"]=true,["compactStatusVerified"]=true,["terrainCacheVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }
