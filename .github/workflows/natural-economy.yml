@@ -14,6 +14,16 @@ jobs:
       fail-fast: false
       matrix:
         policy: [cleaner, adaptive]
+        include:
+          - policy: cleaner
+            horizon: 10
+            sustain: '0'
+          - policy: adaptive
+            horizon: 10
+            sustain: '0'
+          - policy: adaptive
+            horizon: 30
+            sustain: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,10 +33,12 @@ jobs:
       - run: node KernelTests/natural-economy.cjs
         env:
           HC_ECONOMY_POLICY: ${{ matrix.policy }}
+          HC_ECONOMY_HORIZON: ${{ matrix.horizon }}
+          HC_ECONOMY_SUSTAIN: ${{ matrix.sustain }}
       - run: node KernelTools/bundle.cjs && node KernelTests/menu-careers.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: natural-economy-${{ matrix.policy }}
+          name: natural-economy-${{ matrix.policy }}-${{ matrix.horizon }}
           path: balance-qa/
           if-no-files-found: warn
