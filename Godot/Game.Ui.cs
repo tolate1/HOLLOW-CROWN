@@ -7,7 +7,10 @@ using Newtonsoft.Json.Linq;
 
 public partial class Game : Control
 {
-    Button districtCameraButton,mapButton,townButton;
+    Button districtCameraButton,mapButton,townButton,detailsButton;
+    ScrollContainer detailsScroll;
+    Label detailsText;
+    bool detailsExpanded;
     Label chronicleTime,chronicleGold,locationName,locationDetail,conditionLabel,actionHeading,healthValue,hungerValue,fatigueValue;
     ProgressBar healthBar,hungerBar,fatigueBar;
     VBoxContainer vitalRows;
@@ -67,6 +70,10 @@ public partial class Game : Control
         (fatigueBar,fatigueValue)=Vital(vitalRows,"Усталость","a67b60");
         info=Caption("",12);info.AutowrapMode=TextServer.AutowrapMode.WordSmart;status.AddChild(info);
         conditionLabel=Caption("",13,"d6aa77");conditionLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;status.AddChild(conditionLabel);
+        detailsButton=ButtonOn(status,"Власть и хроника",()=>{detailsExpanded=!detailsExpanded;RefreshHudDetails();});
+        detailsScroll=new ScrollContainer{CustomMinimumSize=new Vector2(0,100),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        status.AddChild(detailsScroll);
+        detailsText=Caption("",12);detailsText.AutowrapMode=TextServer.AutowrapMode.WordSmart;detailsText.SizeFlagsHorizontal=SizeFlags.ExpandFill;detailsScroll.AddChild(detailsText);
         actionHeading=Caption("ДЕЙСТВИЯ",11);panel.AddChild(actionHeading);
         groups=new OptionButton{CustomMinimumSize=new Vector2(0,36)};panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
@@ -84,11 +91,20 @@ public partial class Game : Control
         info.Text="Репутация "+h.Reputation+"   ·   Влияние "+h.Influence;
         conditionLabel.Text=h.Condition;conditionLabel.Visible=h.Condition.Length>0;
         vitalRows.Visible=battle==null;groups.Visible=battle==null;
+        RefreshHudDetails();
         if(battle!=null)RefreshBattleHud();
+    }
+    void RefreshHudDetails()
+    {
+        // Preserve every extra line of the kernel summary (politics, family, imprisonment, encounters).
+        detailsText.Text=string.Join("\n",menu.Summary.Split('\n').Skip(4));
+        detailsButton.Visible=battle==null&&!string.IsNullOrWhiteSpace(detailsText.Text);
+        detailsButton.Text=detailsExpanded?"Скрыть подробности":"Власть и хроника";
+        detailsScroll.Visible=detailsButton.Visible&&detailsExpanded;
     }
     void RefreshBattleHud()
     {
-        vitalRows.Visible=false;groups.Visible=false;
+        vitalRows.Visible=false;groups.Visible=false;detailsButton.Visible=false;detailsScroll.Visible=false;
         info.Text="Здоровье "+battle["hero"]["hp"]+"   ·   Враг "+battle["enemy"]["hp"]+"/"+battle["enemy"]["max"]+"\nWASD · Space · Shift";
         conditionLabel.Text="Сражение";conditionLabel.Visible=true;
     }

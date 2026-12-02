@@ -23,6 +23,7 @@ public partial class Game : Control
             if(canvas.DistrictArtCount!=39||canvas.DetailedBuildingCount!=10)throw new Exception("District art manifest/resolution");
             var initialHud=ChronicleHud.Project(world);
             if(chronicleGold.Text!=initialHud.Gold+" мон."||healthBar.Value!=initialHud.Health||hungerBar.Value!=initialHud.Hunger||fatigueBar.Value!=initialHud.Fatigue)throw new Exception("HUD data binding");
+            if(detailsText.Text!=string.Join("\n",menu.Summary.Split('\n').Skip(4)))throw new Exception("HUD summary loss");
             await Capture("01-world");
             if(!qaHeadless&&(canvas.Size.X<450||canvas.Size.Y<300||sideRail.Size.X<300))throw new Exception("UI viewport minimum");
             if(menu.Groups.Count<2||groups.ItemCount!=menu.Groups.Count)throw new Exception("Menu projection");
