@@ -1,0 +1,92 @@
+{
+  "implementation": "54bf8d9c034f46da1e3fdabd1372781e1374fce1",
+  "artifacts": {
+    "native": 15598695910,
+    "bundle": 15598670975
+  },
+  "bundleSha256": "f3ae094f4bf82bfcf35be95827069a5109d6e10a4c55b51108039cb68aab91d8",
+  "captureCount": 27,
+  "resolutions": [
+    "1280x800",
+    "1440x900",
+    "1920x1080"
+  ],
+  "districtSha256": "7c75010bdedfcb438fa26347cc82f99e3d07b83feddff58dcac8379266a5c50d",
+  "villageSha256": "3487567d8af3a1f0727d24bd60efe2bfbb66f0f3d47c045d1db07812e62b18ef",
+  "capitalSha256": "3028a75f58e063dbdb7a7f2771920ea81f8c675c41372a9ecb21a9b8d55acd2f",
+  "roadAudit": {
+    "towns": 109,
+    "samples": 88046,
+    "blocked": 0,
+    "source": "actual CI bundle"
+  },
+  "saveAudit": [
+    {
+      "version": 2,
+      "saveRoundtrip": true,
+      "settlements": 20,
+      "buildingGeometryUnchanged": true,
+      "streetsUnchanged": true
+    },
+    {
+      "version": 3,
+      "saveRoundtrip": true,
+      "settlements": 20,
+      "buildingGeometryUnchanged": true,
+      "streetsUnchanged": true
+    },
+    {
+      "version": 4,
+      "saveRoundtrip": true,
+      "settlements": 20,
+      "buildingGeometryUnchanged": true,
+      "streetsUnchanged": false
+    }
+  ],
+  "economy": {
+    "layout": 4,
+    "horizon": 30,
+    "seeds": 12,
+    "alive": 12,
+    "unarmedStarts": 11,
+    "armedFromUnarmed": 11,
+    "shifts": 171,
+    "assertions": 84054
+  },
+  "ci": [
+    {
+      "job": "model",
+      "status": "in_progress",
+      "conclusion": null,
+      "id": 143425849433
+    },
+    {
+      "job": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "id": 143425849833
+    },
+    {
+      "job": "native",
+      "status": "completed",
+      "conclusion": "success",
+      "id": 143425857709
+    },
+    {
+      "job": "simulation",
+      "status": "in_progress",
+      "conclusion": null,
+      "id": 143425858024
+    }
+  ],
+  "visual": {
+    "composition": 3,
+    "architecture": 4,
+    "streets": 3,
+    "materials": 3,
+    "civilians": 3,
+    "ui": 2,
+    "capitalIdentity": 3,
+    "accepted": false
+  }
+}
