@@ -47,6 +47,9 @@ def verify(folder, width, height, schema):
         expected = 24 if width==1280 else 0
         if report.get('workVideoFrames')!=expected: errors.append('work frame count')
         required += tuple('work-motion/frame-'+str(i).zfill(3) for i in range(expected))
+    if 'characterGalleryRoles' in report:
+        if report['characterGalleryRoles']!=18: errors.append('character gallery coverage')
+        required += ('15-character-gallery',)
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():

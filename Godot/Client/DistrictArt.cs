@@ -84,6 +84,11 @@ namespace HollowCrown.Client
             var source=new Rect2(Math.Clamp(frame,0,12)*40,Math.Clamp(dir,0,3)*56,40,56);
             canvas.DrawTextureRectRegion(textures["char_"+sheet],target,source);
         }
+        public void DrawAuditSample(CanvasItem canvas,string role,Rect2 target,int dir,int frame)
+        {
+            if(Array.IndexOf(CharacterVisual.Roles,role)<0)throw new ArgumentException("Unknown character sheet",nameof(role));
+            DrawCharacter(canvas,role,target,dir,frame);
+        }
         public void DrawResident(CanvasItem canvas,ResidentFrame person,ResidentPose pose,Vector2 feet,float scale)
         {
             DrawCharacter(canvas,CharacterVisual.Sheet(person),ResidentBounds(person,feet,scale),pose.Direction,pose.Frame);

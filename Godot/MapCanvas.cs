@@ -13,6 +13,7 @@ public partial class MapCanvas : Control
     public int DistrictArtCount=>districtArt?.Count??0;
     public int DetailedBuildingCount=>districtArt?.DetailedBuildings??0;
     public int AnimatedResidentCount=>districtArt?.AnimatedResidents??0;
+    public CharacterGallery CreateCharacterAuditGallery()=>new CharacterGallery{Art=districtArt,MouseFilter=MouseFilterEnum.Ignore,ZIndex=100};
     public int SmokeSourceCount=>smoke.Count;
     public int MarketStallCount=>scenery.Count(p=>p.Kind.StartsWith("stall"));
     public RenderPoint[] ResidentPositions()=>residentLoops.Select(l=>ResidentAt(l).Position).ToArray();
