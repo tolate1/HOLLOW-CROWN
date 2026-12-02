@@ -16,6 +16,10 @@ public partial class MapCanvas : Control
     public Action<Vector2> TargetClicked;
     Vector2 offset;
     float zoom=1;
+    bool districtOverview=false;
+    int districtFacing=3;
+    public void ToggleDistrictOverview(){if(mode==ViewMode.District&&district!=null&&!district.Indoor){districtOverview=!districtOverview;QueueRedraw();}}
+    public bool DistrictOverview=>districtOverview;
     Texture2D atlas;
     DistrictArt districtArt;
     readonly System.Collections.Generic.Dictionary<int,Texture2D> stages=new();
@@ -38,6 +42,7 @@ public partial class MapCanvas : Control
     public void SetRoutePoint(Vector2? value)
     {
         if(mode!=ViewMode.District)throw new InvalidOperationException("Route outside district");
+        if(value.HasValue&&VisualHero.HasValue&&value.Value!=VisualHero.Value)districtFacing=Dir((value.Value-VisualHero.Value).Angle());
         VisualHero=value;QueueRedraw();
     }
     static Color C(string hex)=>new Color(hex);
@@ -62,7 +67,9 @@ public partial class MapCanvas : Control
     {
         if(e is InputEventMouseButton m&&m.Pressed&&m.ButtonIndex==MouseButton.Left&&mode==ViewMode.District&&district!=null)
         {
-            var p=DistrictArt.ResolveTarget(district,(m.Position-offset)/zoom);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
+            var raw=(m.Position-offset)/zoom;
+            if(raw.X<0||raw.Y<0||raw.X>=district.Width||raw.Y>=district.Height)return;
+            var p=DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
     }
     public override void _Draw()
@@ -83,7 +90,14 @@ public partial class MapCanvas : Control
     }
     void DrawDistrict()
     {
-        float w=district.Width,h=district.Height;Fit(w,h);
+        float w=district.Width,h=district.Height;
+        if(Size.X<=0||Size.Y<=0)return;
+        if(district.Indoor)Fit(w,h);
+        else{
+            var focus=VisualHero??P(district.Hero);
+            var cam=DistrictCamera.Calculate(Size.X,Size.Y,w,h,new RenderPoint(focus.X,focus.Y),districtOverview);
+            zoom=cam.Scale;offset=P(cam.Offset);
+        }
         if(!district.Indoor){
             districtArt.DrawSurface(this,Rect(0,0,w,h),zoom,w,h);
             foreach(var b in district.Buildings){
@@ -91,7 +105,10 @@ public partial class MapCanvas : Control
                 districtArt.DrawBuilding(this,b,r);
             }
             // Existing actors remain unchanged, sorted by ground position.
-            foreach(var p in district.Residents.OrderBy(p=>p.Y))Actor(At(P(p)),6,3,0,Math.Max(12,zoom*15));
+            foreach(var p in district.Residents.OrderBy(p=>p.Position.Y)){
+                if(p.Job=="guard")Actor(At(P(p.Position)),6,3,0,Math.Max(12,zoom*18));
+                else districtArt.DrawResident(this,p,At(P(p.Position)),zoom);
+            }
             // Labels are contextual instead of covering every roof.
             var focus=VisualHero??P(district.Hero);
             var nearest=district.Buildings.OrderBy(b=>DistrictArt.Entrance(b).DistanceSquaredTo(focus)).FirstOrDefault();
@@ -111,7 +128,7 @@ public partial class MapCanvas : Control
             }
         }
         var hp=VisualHero??P(district.Hero);
-        Actor(At(hp),0,3,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*32));
+        Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
     void Actor(Vector2 p,int kind,int dir,int phase,float size)

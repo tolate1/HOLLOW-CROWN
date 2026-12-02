@@ -18,10 +18,15 @@ public static class RenderProjectionTests
         var district=JObject.Parse(@"{""width"":100,""height"":80,""buildings"":[{""x"":10,""y"":20,""w"":30,""h"":40,""stage"":0,""type"":""hall"",""label"":""Hall""}]}");
         var people=JArray.Parse(@"[{""x"":9,""y"":8}]");
         var view=RenderProjection.District(world,district,people);
+        Check(view.HeroActor==4,"unarmed hero projection");
         Check(!view.Indoor&&view.Hero==new RenderPoint(4,6)&&view.Width==100&&view.Height==80,"outdoor geometry");
-        Check(view.Buildings[0].Stage==0&&view.Buildings[0].Width==30&&view.Residents[0].X==9&&view.Stations.Count==0,"outdoor layers");
+        Check(view.Buildings[0].Stage==0&&view.Buildings[0].Width==30&&view.Residents[0].Position.X==9&&view.Stations.Count==0,"outdoor layers");
         people[0]["x"]=500;district["buildings"][0]["w"]=999;
-        Check(view.Residents[0].X==9&&view.Buildings[0].Width==30,"district detached");
+        Check(view.Residents[0].Position.X==9&&view.Buildings[0].Width==30,"district detached");
+        world["hero"]["gear"]=JObject.Parse(@"{""equipped"":{""weapon"":""staff""},""items"":[{""id"":""staff"",""condition"":100}]}");
+        Check(RenderProjection.District(world,district,people).HeroActor==3,"staff projection");
+        world["hero"]["gear"]["items"][0]["condition"]=0;
+        Check(RenderProjection.District(world,district,people).HeroActor==4,"broken weapon projection");
         world["hero"]["room"]=JObject.Parse(@"{""x"":7,""y"":8}");
         var room=RenderProjection.District(world,JObject.Parse(@"{""width"":40,""height"":50,""stations"":[{""approach"":{""x"":1,""y"":2},""label"":""Bed""}]}"),people);
         Check(room.Indoor&&room.Hero==new RenderPoint(7,8)&&room.Stations[0].Label=="Bed","indoor geometry");

@@ -7,6 +7,7 @@ using Newtonsoft.Json.Linq;
 
 public partial class Game : Control
 {
+    Button districtCameraButton;
     void CreateUi()
     {
         var root=new VBoxContainer();AddChild(root);root.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);root.AddThemeConstantOverride("separation",0);
@@ -18,6 +19,7 @@ public partial class Game : Control
         var left=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};row.AddChild(left);
         var nav=new HBoxContainer();left.AddChild(nav);ButtonOn(nav,"Карта мира",()=>SetMode(ViewMode.Map));ButtonOn(nav,"Поселение",()=>SetMode(ViewMode.District));
         section=new Label{SizeFlagsHorizontal=SizeFlags.ExpandFill};nav.AddChild(section);
+        districtCameraButton=ButtonOn(nav,"Обзор города",()=>{canvas.ToggleDistrictOverview();districtCameraButton.Text=canvas.DistrictOverview?"К герою":"Обзор города";});districtCameraButton.Visible=false;
         canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};left.AddChild(canvas);
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
         var panel=new VBoxContainer{CustomMinimumSize=new Vector2(330,0)};row.AddChild(panel);
@@ -49,9 +51,10 @@ public partial class Game : Control
             var district=(JObject)Call(indoor?"layout":"district",new JArray(indoor?(string)h["room"]["building"]:(string)h["location"]))["result"];
             var residents=indoor?new JArray():(JArray)Call("residentPositions")["result"];
             canvas.ShowDistrict(RenderProjection.District(world,district,residents));
+            districtCameraButton.Visible=!indoor;districtCameraButton.Text=canvas.DistrictOverview?"К герою":"Обзор города";
         }
-        else if(navigation.Mode==ViewMode.Battle)canvas.ShowBattle(RenderProjection.Battle(battle));
-        else canvas.ShowMap(RenderProjection.Map(world));
+        else if(navigation.Mode==ViewMode.Battle){districtCameraButton.Visible=false;canvas.ShowBattle(RenderProjection.Battle(battle));}
+        else{districtCameraButton.Visible=false;canvas.ShowMap(RenderProjection.Map(world));}
         section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":"Текущее поселение";
     }
     void RefreshActions()

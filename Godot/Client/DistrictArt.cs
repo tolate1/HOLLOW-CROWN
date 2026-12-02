@@ -8,8 +8,8 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-02";
-        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2"};
+        public const string Revision="district-art-03";
+        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child"};
         public DistrictArt()
         {
             foreach(var name in Names)
@@ -45,13 +45,24 @@ namespace HollowCrown.Client
         {
             canvas.DrawTextureRect(textures[Family(building)],target,false);
         }
+        public void DrawResident(CanvasItem canvas,ResidentFrame person,Vector2 feet,float scale)
+        {
+            string key=person.Job switch {"child"=>"child","farm" or "wood" or "mason" or "cleaner" or "haul"=>"laborer","smith" or "bake"=>"artisan","priest" or "healer"=>"cleric","merchant" or "scribe"=>"merchant",_=>"citizen"};
+            float height=(key=="child"?13:18)*scale;
+            var size=new Vector2(height*2/3,height);
+            canvas.DrawTextureRect(textures[key],new Rect2(feet-new Vector2(size.X/2,size.Y*.86f),size),false);
+        }
         void Tile(CanvasItem canvas,string key,Rect2 area,float zoom)
         {
-            var t=textures[key];float cell=32*zoom;
+            float cell=32*zoom;
             for(float y=0;y<area.Size.Y;y+=cell)
             for(float x=0;x<area.Size.X;x+=cell)
             {
                 float w=Math.Min(cell,area.Size.X-x),h=Math.Min(cell,area.Size.Y-y);
+                uint ix=(uint)Math.Round(x/cell),iy=(uint)Math.Round(y/cell);
+                uint hash=unchecked((ix*73856093u)^(iy*19349663u));hash^=hash>>13;
+                int variant=(int)(hash&3);
+                var t=textures[key=="grass"&&variant!=0?"grass"+variant:key];
                 canvas.DrawTextureRectRegion(t,new Rect2(area.Position+new Vector2(x,y),new Vector2(w,h)),new Rect2(0,0,w/zoom,h/zoom));
             }
         }

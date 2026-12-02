@@ -64,4 +64,5 @@ CombatInputTests.Run();
 NavigationTests.Run();
 MenuPresentationTests.Run();
 RenderProjectionTests.Run();
+DistrictCameraTests.Run();
 SessionArchitectureTests.Run(File.ReadAllText("Godot/Content/WorldKernel.txt"));
