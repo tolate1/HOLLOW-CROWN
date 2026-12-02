@@ -1,0 +1,2 @@
+# Art 05.2 — road-segment correction
+Local extra audit on reconstructed layout 4 from candidate 6dcdb6d found 318 blocked samples of 87315, all on the diagonal entrance connector from outer building to spawn. Replaced with a two-segment connector along clear outer edge; collision footprints and entrance anchors unchanged. Repeated on same five seeds, 109 settlements: 88046 segment samples, zero blocked. Added sample coverage to macro regression. New native/browser/economy CI required. No visual acceptance claimed.

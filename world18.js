@@ -108,7 +108,7 @@ function createCivic(B){
   }
   for(const [side,arm] of [[-1,left],[1,right]])if(arm.length){
    arm.sort((a,b)=>side*(a.x-b.x));const points=[{x:axis,y:lane},...arm],last=arm.at(-1);
-   points.push(row===0&&side<0?{x:6,y:64}:{x:Math.max(6,Math.min(width-6,last.x+side*14)),y:last.y+2*((n%3)-1)});
+   if(row===0&&side<0)points.push({x:6,y:last.y},{x:6,y:64});else points.push({x:Math.max(6,Math.min(width-6,last.x+side*14)),y:last.y+2*((n%3)-1)});
    streets.push({kind:row===0?'main':side<0&&row%2?'lane':side>0&&row%2===0?'lane':'alley',points});
   }
   lane+=72+2*(n%4);row++;
