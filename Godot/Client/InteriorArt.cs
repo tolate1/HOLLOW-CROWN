@@ -6,7 +6,7 @@ namespace HollowCrown.Client
 {
     public sealed class InteriorArt
     {
-        public const string Revision="interior-art-03";
+        public const string Revision="interior-art-04";
         readonly Dictionary<string,Texture2D> textures=new();
         public int Count=>textures.Count;
         public InteriorArt(){
@@ -59,6 +59,19 @@ namespace HollowCrown.Client
                 var r=R(s.Position.X,s.Position.Y,s.Width,s.Height);
                 canvas.DrawRect(r,new Color(.12f,.13f,.10f,.30f));
                 canvas.DrawTextureRect(textures[key],r,false);
+            }
+            foreach(var wall in frame.Walls??Array.Empty<RoomWall>()){
+                var x=wall.Position.X;var y=wall.Position.Y;
+                Fill(x,y,wall.Width,wall.Height,wood?"66513b":"66695f");
+                Fill(x,y,wall.Width,1,wood?"ac9165":"aaa996");
+                Fill(x,y+wall.Height-1,wall.Width,1,"3c3d33");
+                if(wall.Width>wall.Height){
+                    for(float v=4;v<wall.Width-3;v+=8)Fill(x+v,y+1,1,wall.Height-2,wood?"594531":"52554d");
+                    Fill(x+wall.Width-2,y,2,wall.Height,"b0a080");
+                }else{
+                    for(float v=4;v<wall.Height-3;v+=8)Fill(x+1,y+v,wall.Width-2,1,wood?"594531":"52554d");
+                    Fill(x,y+wall.Height-2,wall.Width,2,"b0a080");
+                }
             }
             drawActors?.Invoke();
             canvas.DrawRect(R(0,0,frame.Width,frame.Height),new Color(.10f,.12f,.15f,InteriorScene.Ambient(frame.Phase)));

@@ -112,7 +112,7 @@ public partial class Game : Control
             canvas.ToggleDistrictOverview();
             Call("import",new JArray(motionBaseline.ToString(Formatting.None)));Refresh();
             var interiorBaseline=world.DeepClone();
-            var testedRooms=new JArray();var roomSizes=new JArray();int roomWorkers=0;bool roomLightingVerified=false;
+            var testedRooms=new JArray();var roomSizes=new JArray();int roomWorkers=0,partitionedRooms=0;bool roomLightingVerified=false;
             void WalkAndFinish(JObject target){
                 Execute("walk",new JArray(target));
                 int frames=0;while(navigation.IsWalking&&frames++<10000)AdvanceRoute(1.0/60);
@@ -128,8 +128,9 @@ public partial class Game : Control
                 if((string)world["hero"]["room"]["building"]!=id)throw new Exception("Enter room");
                 var layout=(JObject)Call("layout",new JArray(id))["result"];
                 var frame=RenderProjection.District(world,layout,null);
-                if((int?)world["roomLayout"]!=1||frame.Width==200&&frame.Height==144)throw new Exception("New room geometry missing");
+                if((int?)world["roomLayout"]!=2||frame.Width==200&&frame.Height==144)throw new Exception("New room geometry missing");
                 roomSizes.Add($"{frame.Width}x{frame.Height}");
+                if(frame.Walls.Count>0){if(frame.Walls.Count!=2)throw new Exception("Partition geometry");partitionedRooms++;}
                 var station=frame.Stations[0];
                 if(InteriorArt.Resolve(frame,new Vector2(station.Position.X+2,station.Position.Y+2))!=new Vector2(station.Approach.X,station.Approach.Y))throw new Exception("Station hit geometry");
                 WalkAndFinish(new JObject{["x"]=station.Approach.X,["y"]=station.Approach.Y});
@@ -137,6 +138,9 @@ public partial class Game : Control
                 int group=Array.FindIndex(menu.Groups.ToArray(),g=>g.Name=="Интерьер");
                 if(group<0)throw new Exception("Interior menu missing");
                 menu.Select(group);groups.Select(group);RefreshActions();
+                if(frame.Walls.Count>0){var other=frame.Stations[1];WalkAndFinish(new JObject{["x"]=other.Approach.X,["y"]=other.Approach.Y});
+                    if(!((JArray)Call("available")["result"]).Any(s=>(string)s["id"]==other.Id))throw new Exception("Second zone inaccessible");
+                    WalkAndFinish(new JObject{["x"]=station.Approach.X,["y"]=station.Approach.Y});}
                 await Capture("12-room-"+kind);
                 if(kind=="market"){
                     var roomState=world.DeepClone();
@@ -153,7 +157,7 @@ public partial class Game : Control
                 if(world["hero"]["room"].Type!=JTokenType.Null)throw new Exception("Leave room");
                 testedRooms.Add(kind);
             }
-            if(testedRooms.Count<3||roomSizes.Select(x=>(string)x).Distinct().Count()<3)throw new Exception("Insufficient real room coverage");
+            if(testedRooms.Count<3||roomSizes.Select(x=>(string)x).Distinct().Count()<3||partitionedRooms<3)throw new Exception("Insufficient real room coverage");
             Call("import",new JArray(interiorBaseline.ToString(Formatting.None)));Refresh();
             Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
             // Prepared combat fixture. Uses original combat engine and actual frame input.
@@ -186,7 +190,7 @@ public partial class Game : Control
                 await Capture("08-light-"+phase);
             }
             Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["residentInteractionVerified"]=true,["interiorArtAssets"]=canvas.InteriorArtCount,["testedRooms"]=testedRooms,["roomSizes"]=roomSizes,["roomWorkers"]=roomWorkers,["roomLightingVerified"]=roomLightingVerified,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["residentInteractionVerified"]=true,["interiorArtAssets"]=canvas.InteriorArtCount,["testedRooms"]=testedRooms,["roomSizes"]=roomSizes,["partitionedRooms"]=partitionedRooms,["roomWorkers"]=roomWorkers,["roomLightingVerified"]=roomLightingVerified,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

@@ -18,13 +18,39 @@ function checkPlans(E,N){
  }
  ck(sizes.size>=20,'diversity');return {checks,rooms,types:types.length,sizes:sizes.size,steps};
 }
-const result=checkPlans(E,N);let actual=0;
+function checkPartitions(E,N){
+ let checks=0,rooms=0,partitioned=0,cells=0,steps=0;
+ function ck(v,m){if(!v)throw Error(m);checks++;}
+ const types=["house","inn","forge","library","church","market","guild","hall","castle","court","warehouse","jail","bakery","elder","treasury","mint","sanitation","academy","credit","farm"];
+ for(const type of types){
+  const b={id:"fixture",type,label:type,level:1},old=E.planRoom(b,1),base=E.planRoom(b,2),expanded=E.planRoom({...b,level:2},2);
+  ck(JSON.stringify(old.stations)===JSON.stringify(base.stations),"revision one stations");
+  ck(JSON.stringify(base.walls)===JSON.stringify(expanded.walls),"extension wall stability");
+  if(base.walls.length)partitioned++;
+  for(let y=4;y<=base.height-4;y+=2)for(let x=4;x<=base.width-4;x+=2)if(N.passable(base,x,y))ck(N.passable(expanded,x,y),"expansion preserves position "+type);
+  for(const d of [base,expanded]){
+   rooms++;ck(N.passable(d,d.spawn.x,d.spawn.y),"spawn "+type);
+   const width=d.width/2+1,height=d.height/2+1;
+   const seen=new Uint8Array(width*height),queue=new Int32Array(width*height);
+   const ix=(x,y)=>y/2*width+x/2;let head=0,tail=1;queue[0]=ix(d.spawn.x,d.spawn.y);seen[queue[0]]=1;
+   while(head<tail){
+    const id=queue[head++],x=(id%width)*2,y=Math.floor(id/width)*2;
+    for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){const nx=x+dx,ny=y+dy;if(!N.passable(d,nx,ny))continue;const i=ix(nx,ny);if(!seen[i]){seen[i]=1;queue[tail++]=i;}}
+   }
+   for(let y=4;y<=d.height-4;y+=2)for(let x=4;x<=d.width-4;x+=2)if(N.passable(d,x,y)){ck(!!seen[ix(x,y)],"isolated floor "+type+" "+x+","+y);cells++;}
+   for(const s of d.stations){ck(N.passable(d,s.approach.x,s.approach.y),"approach "+type+" "+s.id);const path=N.route(d,d.spawn,s.approach);ck(path!==null,"route "+type);steps+=path.length;}
+   for(const wall of d.walls){ck(!N.passable(d,wall.x+2,wall.y+2),"wall collision "+type);}
+  }
+ }
+ ck(partitioned===12,"partition coverage");return {checks,rooms,partitioned,cells,steps};
+}
+const result=checkPlans(E,N),partitionResult=checkPartitions(E,N);let actual=0;
 for(const seed of ['godot-chronicle-01','room-layout-1','room-layout-2']){
- let n=E.generate(seed);const old=E.decode(B.encode(B.generate(seed)));assert.equal(n.roomLayout,1);assert.equal(old.roomLayout,undefined);assert.deepEqual(E.decode(E.encode(old)),old);
+ let n=E.generate(seed);const old=E.decode(B.encode(B.generate(seed)));assert.equal(n.roomLayout,2);assert.equal(old.roomLayout,undefined);assert.deepEqual(E.decode(E.encode(old)),old);
  const d=E.district(n,n.hero.location),b=d.buildings.find(E.allowed);
  const walk=(state,layout,goal,inside)=>{const path=N.route(layout,inside?state.hero.room:state.hero.scene,goal);assert(path!==null);for(const p of path){assert((inside?E.recordInteriorStep:E.recordStep)(state,p));actual++;}};
  walk(n,d,N.entrance(b),false);n=E.enter(n,b.id);const room=E.layout(n,b.id);assert.deepEqual({x:n.hero.room.x,y:n.hero.room.y},room.spawn);
  for(const s of room.stations){walk(n,room,s.approach,true);assert(E.available(n).some(q=>q.id===s.id));assert.deepEqual(E.decode(E.encode(n)),n);}
  walk(n,room,room.exit,true);n=E.leave(n);assert.equal(n.hero.room,null);
 }
-console.log(JSON.stringify({status:'passed',...result,actualSteps:actual}));
+console.log(JSON.stringify({status:'passed',...result,partitionResult,actualSteps:actual}));
