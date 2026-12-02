@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checks": 247246,
+  "towns": 78,
+  "buildings": 1336,
+  "openedSampleCells": 72652,
+  "phases": 312,
+  "legacySaveRoundtrip": true,
+  "newCellRoundtrip": true,
+  "actualWalkSteps": 81,
+  "bundleArtifact": 15592365833,
+  "bundleSha256": "8bbe0466b884608573114984cc3a223fe7f7f3ec150066fe8efcd83200eebf05",
+  "oldSaveArtifact": 15588945334
+}
