@@ -62,7 +62,7 @@ public partial class MapCanvas : Control
     {
         if(e is InputEventMouseButton m&&m.Pressed&&m.ButtonIndex==MouseButton.Left&&mode==ViewMode.District&&district!=null)
         {
-            var p=(m.Position-offset)/zoom;TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
+            var p=DistrictArt.ResolveTarget(district,(m.Position-offset)/zoom);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
     }
     public override void _Draw()
@@ -94,13 +94,13 @@ public partial class MapCanvas : Control
             foreach(var p in district.Residents.OrderBy(p=>p.Y))Actor(At(P(p)),6,3,0,Math.Max(12,zoom*15));
             // Labels are contextual instead of covering every roof.
             var focus=VisualHero??P(district.Hero);
-            var nearest=district.Buildings.OrderBy(b=>P(b.Position).DistanceSquaredTo(focus)).FirstOrDefault();
-            if(nearest!=null&&zoom>=.85f){
+            var nearest=district.Buildings.OrderBy(b=>DistrictArt.Entrance(b).DistanceSquaredTo(focus)).FirstOrDefault();
+            if(nearest!=null&&zoom>=.85f&&DistrictArt.Entrance(nearest).DistanceTo(focus)<=24){
                 var r=Rect(nearest.Position.X,nearest.Position.Y,nearest.Width,nearest.Height);
                 var label=nearest.Label??"";
                 var font=ThemeDB.FallbackFont;int size=12;
                 float width=font.GetStringSize(label,HorizontalAlignment.Left,-1,size).X;
-                var pos=new Vector2(r.Position.X+(r.Size.X-width)/2,r.End.Y+14);
+                var pos=new Vector2(Mathf.Clamp(r.Position.X+(r.Size.X-width)/2,4,Math.Max(4,Size.X-width-4)),Mathf.Clamp(r.Position.Y-4,14,Size.Y-4));
                 DrawRect(new Rect2(pos-new Vector2(4,13),new Vector2(width+8,17)),C("272d24"));
                 TextAt(pos,label,size,C("e0d4b8"));
             }

@@ -20,7 +20,7 @@ public partial class Game : Control
         try {
             System.IO.Directory.CreateDirectory(qaDir);
             if(canvas.DisplayMode!=ViewMode.Map)throw new Exception("Map render mode");
-            if(canvas.DistrictArtCount!=13)throw new Exception("District art manifest");
+            if(canvas.DistrictArtCount!=25)throw new Exception("District art manifest");
             await Capture("01-world");
             if(menu.Groups.Count<2||groups.ItemCount!=menu.Groups.Count)throw new Exception("Menu projection");
             int initialGroup=menu.SelectedIndex;
@@ -35,6 +35,10 @@ public partial class Game : Control
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
             var destination=new JObject{["x"]=(int)hall["x"]+28,["y"]=(int)hall["y"]+52};
+            var artFrame=RenderProjection.District(world,(JObject)d,null);
+            var artHall=artFrame.Buildings.First(b=>new[]{"hall","elder"}.Contains(b.Type));
+            var artTarget=DistrictArt.ResolveTarget(artFrame,new Vector2(artHall.Position.X+10,artHall.Position.Y+10));
+            if(artTarget!=new Vector2((int)destination["x"],(int)destination["y"]))throw new Exception("Facade target differs from kernel entrance");
             Execute("walk",new JArray(destination));
             if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
             SetMode(ViewMode.Map);
@@ -71,7 +75,7 @@ public partial class Game : Control
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["facadeEntranceVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

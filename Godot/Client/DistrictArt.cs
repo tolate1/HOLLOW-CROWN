@@ -8,8 +8,8 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-01";
-        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility"};
+        public const string Revision="district-art-02";
+        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2"};
         public DistrictArt()
         {
             foreach(var name in Names)
@@ -23,13 +23,23 @@ namespace HollowCrown.Client
         public static string Family(BuildingFrame b)
         {
             if(b.Stage==0||b.Type=="plot")return "plot";
+            if(b.Stage==1)return "construction1";
+            if(b.Stage==2)return "construction2";
             return b.Type switch
             {
-                "farm"=>"farm","house"=>"house","inn"=>"inn","guild" or "library" or "academy"=>"guild",
-                "market" or "bakery"=>"market","forge"=>"forge","hall" or "elder"=>"hall",
-                "church"=>"church","castle"=>"castle","court" or "jail" or "mint" or "treasury" or "credit" or "warehouse" or "sanitation"=>"utility",
+                "farm"=>"farm","house"=>"house","inn"=>"inn","guild"=>"guild","library"=>"library","academy"=>"academy",
+                "market"=>"market","bakery"=>"bakery","forge"=>"forge","hall"=>"hall","elder"=>"elder",
+                "church"=>"church","castle"=>"castle","court"=>"court","jail"=>"jail","treasury" or "mint"=>"treasury","credit"=>"credit","warehouse"=>"warehouse","sanitation"=>"sanitation",
                 _=>"house"
             };
+        }
+        public static Vector2 Entrance(BuildingFrame b)=>new(b.Position.X+28,b.Position.Y+52);
+        public static Vector2 ResolveTarget(DistrictFrame frame,Vector2 point)
+        {
+            if(frame.Indoor)return point;
+            foreach(var b in frame.Buildings)
+                if(new Rect2(b.Position.X,b.Position.Y,b.Width,b.Height).HasPoint(point))return Entrance(b);
+            return point;
         }
         public void DrawBuilding(CanvasItem canvas,BuildingFrame building,Rect2 target)
         {
