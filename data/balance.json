@@ -417,5 +417,26 @@
     "taxMin": 5,
     "taxMax": 20,
     "taxStep": 1
+  },
+  "municipal": {
+    "appointmentFee": 5,
+    "provinceReserve": 40,
+    "reliefCost": 8,
+    "cleanCost": 6,
+    "watchCost": 7,
+    "decisionInterval": 5,
+    "agendaLoyaltyMin": 25,
+    "resignationLoyaltyMax": 15,
+    "cityReserve": 12,
+    "reliefBread": 4,
+    "reliefRecipients": 4,
+    "reliefHungerReduction": 8,
+    "cleanDirtReduction": 10,
+    "watchUnrestReduction": 5,
+    "dismissalGrievance": 5,
+    "resignationGrievance": 4,
+    "decisionGrievanceReduction": 2,
+    "grantLoyaltyGain": 8,
+    "supplyLoyaltyGain": 4
   }
 }

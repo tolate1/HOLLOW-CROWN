@@ -1,0 +1,2 @@
+# Municipal balance extraction
+Baseline 0a26e2a: native 46831452504, economy 46831452507 and world/browser 46831452561 passed. Extracted 19 existing municipal parameters with unchanged values; mandate length remains structural at 21 days. Availability, payment and audit use common appointment cost. Existing world35 regression and native compatibility required. Candidate CI pending; no fresh visual evidence.
