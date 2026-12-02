@@ -63,7 +63,7 @@ namespace HollowCrown.Client
             if(index>=path.Count-1)return new(path[^1],3,false,0);
             var a=path[index];var b=path[index+1];float t=(float)(distance/2-index);
             int dir=b.X>a.X?0:b.X<a.X?1:b.Y>a.Y?3:2;
-            return new(new(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t),dir,true,1+(int)(elapsed*9)%4);
+            return new(new(a.X+(b.X-a.X)*t,a.Y+(b.Y-a.Y)*t),dir,true,CharacterVisual.WalkFrame(elapsed));
         }
         public static double Duration(ResidentJourney j)=>(j.Path.Count-1)*2.0/j.Speed;
     }

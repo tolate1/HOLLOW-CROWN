@@ -42,6 +42,11 @@ def verify(folder, width, height, schema):
     if report.get('roomInteractionVerified'):
         if report.get('roomWorking',0)<1: errors.append('working poses missing')
         required += ('14-room-resident',)
+    if 'characterCells' in report:
+        if report['characterCells'] != 936 or report.get('animatedResidentSheets')!=18: errors.append('character sheet coverage')
+        expected = 24 if width==1280 else 0
+        if report.get('workVideoFrames')!=expected: errors.append('work frame count')
+        required += tuple('work-motion/frame-'+str(i).zfill(3) for i in range(expected))
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():
@@ -53,11 +58,13 @@ def verify(folder, width, height, schema):
         frames[name] = {'width': w, 'height': h, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
         if (w, h) != (width, height):
             errors.append(f'{name}: expected {width}x{height}, got {w}x{h}')
-    scenario = [v for k,v in frames.items() if not k.startswith('town-motion/')]
+    scenario = [v for k,v in frames.items() if not k.startswith(('town-motion/','work-motion/'))]
     if len({v['sha256'] for v in scenario}) != len(scenario):
         errors.append('duplicate image bytes')
     motion = [v['sha256'] for k,v in frames.items() if k.startswith('town-motion/')]
     if motion and len(set(motion))<20: errors.append('motion sequence insufficient variation')
+    work = [v['sha256'] for k,v in frames.items() if k.startswith('work-motion/')]
+    if work and len(set(work))<8: errors.append('work sequence insufficient variation')
     result = {'status': 'failed' if errors else 'passed', 'requested': [width, height], 'schema': schema, 'frames': frames, 'errors': errors, 'audio': 'resources/events only; audibility unverified'}
     (folder / 'capture-validation.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False))

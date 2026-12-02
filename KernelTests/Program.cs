@@ -71,4 +71,5 @@ DistrictLifeTests.Run();
 DistrictAtmosphereTests.Run();
 DistrictCommuteTests.Run();
 InteriorSceneTests.Run();
+CharacterVisualTests.Run();
 SessionArchitectureTests.Run(File.ReadAllText("Godot/Content/WorldKernel.txt"));

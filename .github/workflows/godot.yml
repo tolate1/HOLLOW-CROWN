@@ -66,7 +66,7 @@ jobs:
           path: ~/.nuget/packages
           key: hc-godot-nuget-${{ hashFiles('Godot/*.csproj') }}
       - name: Verify authored district architecture
-        run: node KernelTools/district-art-06.cjs --check && node KernelTools/district-life-art.cjs --check && node KernelTools/interior-art.cjs --check
+        run: node KernelTools/district-art-06.cjs --check && node KernelTools/district-life-art.cjs --check && node KernelTools/interior-art.cjs --check && node KernelTools/character-art.cjs --check
       - name: Compile C# before asset generation
         run: dotnet build Godot/HollowCrown.csproj -c Debug
       - uses: actions/cache@v4
@@ -114,6 +114,8 @@ jobs:
             if [ "$size" = 1280x800 ]; then
               ffmpeg -y -v error -framerate 20 -i "$out/town-motion/frame-%03d.png" -c:v libvpx-vp9 -b:v 0 -crf 24 -pix_fmt yuv420p "$out/town-motion.webm"
               test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$out/town-motion.webm")" = 60
+              ffmpeg -y -v error -framerate 12 -i "$out/work-motion/frame-%03d.png" -c:v libvpx-vp9 -b:v 0 -crf 24 -pix_fmt yuv420p "$out/work-motion.webm"
+              test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$out/work-motion.webm")" = 24
             fi
           done
       - uses: actions/upload-artifact@v4

@@ -9,11 +9,11 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-10";
-        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","citizen_walk","laborer_walk","artisan_walk","cleric_walk","merchant_walk","child_walk","stall_food","stall_cloth","stall_goods","stall_closed","plaza"};
+        public const string Revision="district-art-11";
+        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","stall_food","stall_cloth","stall_goods","stall_closed","plaza"};
         public DistrictArt()
         {
-            foreach(var name in Names)
+            foreach(var name in Names.Concat(CharacterVisual.Roles.Select(r=>"char_"+r)))
             {
                 var texture=GD.Load<Texture2D>("res://Art/District/"+name+".svg");
                 if(texture==null)throw new InvalidOperationException("District art missing: "+name);
@@ -21,7 +21,7 @@ namespace HollowCrown.Client
             }
         }
         public int Count=>textures.Count;
-        public int AnimatedResidents=>new[]{"citizen","laborer","artisan","cleric","merchant","child"}.Count(n=>textures[n+"_walk"].GetWidth()==120&&textures[n+"_walk"].GetHeight()==128);
+        public int AnimatedResidents=>CharacterVisual.Roles.Count(n=>textures["char_"+n].GetWidth()==CharacterVisual.CellWidth*CharacterVisual.Columns&&textures["char_"+n].GetHeight()==CharacterVisual.CellHeight*CharacterVisual.Directions);
         public int DetailedBuildings=>new[]{"treasury","hall","church","market","guild","library","house","inn","forge","castle"}.Count(n=>textures[n].GetWidth()==116&&textures[n].GetHeight()==92);
         public static string Family(BuildingFrame b)
         {
@@ -73,13 +73,33 @@ namespace HollowCrown.Client
         {
             canvas.DrawTextureRect(textures[Family(building)],target,false);
         }
+        public static Rect2 ResidentBounds(ResidentFrame person,Vector2 feet,float scale)
+        {
+            float height=CharacterVisual.Height(person.Job)*scale;
+            var size=new Vector2(height*40/56,height);
+            return new Rect2(feet-new Vector2(size.X/2,height*50/56),size);
+        }
+        void DrawCharacter(CanvasItem canvas,string sheet,Rect2 target,int dir,int frame)
+        {
+            var source=new Rect2(Math.Clamp(frame,0,12)*40,Math.Clamp(dir,0,3)*56,40,56);
+            canvas.DrawTextureRectRegion(textures["char_"+sheet],target,source);
+        }
         public void DrawResident(CanvasItem canvas,ResidentFrame person,ResidentPose pose,Vector2 feet,float scale)
         {
-            string key=person.Job switch {"child"=>"child","farm" or "wood" or "mason" or "cleaner" or "haul"=>"laborer","smith" or "bake"=>"artisan","priest" or "healer"=>"cleric","merchant" or "scribe"=>"merchant",_=>"citizen"};
-            float height=(key=="child"?13:18)*scale;
-            var size=new Vector2(height*2/3,height);
-            var source=new Rect2(Math.Clamp(pose.Frame,0,4)*24,Math.Clamp(pose.Direction,0,3)*32,24,32);
-            canvas.DrawTextureRectRegion(textures[key+"_walk"],new Rect2(feet-new Vector2(size.X/2,size.Y*.875f),size),source);
+            DrawCharacter(canvas,CharacterVisual.Sheet(person),ResidentBounds(person,feet,scale),pose.Direction,pose.Frame);
+        }
+        public void DrawHero(CanvasItem canvas,Vector2 feet,int actor,int dir,int frame,float scale)
+        {
+            var person=new ResidentFrame(default,"hero","hero");
+            DrawCharacter(canvas,"hero",ResidentBounds(person,feet,scale),dir,frame);
+            if(actor==4)return;
+            // Equipped gear follows the existing projection; these are cosmetic carried silhouettes.
+            float sign=dir==1?-1:1;
+            var hand=feet+new Vector2(sign*5,-7)*scale;
+            var tip=hand+new Vector2(sign*3,actor==3?-13:-8)*scale;
+            canvas.DrawLine(hand+new Vector2(-sign,2)*scale,tip,new Color(actor==3?"927450":"a9b0a7"),Math.Max(1,scale*(actor==3?1.4f:1.1f)));
+            if(actor==5)canvas.DrawLine(tip-new Vector2(2,0)*scale,tip+new Vector2(3,0)*scale,new Color("a0a9a0"),Math.Max(1,scale*2));
+            else if(actor!=3)canvas.DrawLine(hand-new Vector2(2,0)*scale,hand+new Vector2(2,0)*scale,new Color("9b8054"),Math.Max(1,scale));
         }
         void Tile(CanvasItem canvas,string key,Rect2 area,float zoom)
         {

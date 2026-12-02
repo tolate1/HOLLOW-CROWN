@@ -21,7 +21,7 @@ public static class DistrictLifeTests
             var pose=DistrictLife.Sample(loop,i*.1);
             Check(DistrictLife.Clear(frame,pose.Position),"no wall crossing");
             Check(props.All(p=>Math.Pow(p.Position.X-pose.Position.X,2)+Math.Pow(p.Position.Y-pose.Position.Y,2)>Math.Pow(p.Radius+2,2)),"prop clearance");
-            Check(pose.Direction>=0&&pose.Direction<=3&&pose.Frame>=0&&pose.Frame<=4,"pose range");
+            Check(pose.Direction>=0&&pose.Direction<=3&&pose.Frame>=0&&pose.Frame<=8,"pose range");
         }
         Console.WriteLine($"District life checks: {n} passed");
     }

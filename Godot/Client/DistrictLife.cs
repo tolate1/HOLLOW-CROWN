@@ -59,7 +59,7 @@ namespace HollowCrown.Client
             float fraction=(float)Math.Min(1,local/travel);if(reverse)fraction=1-fraction;
             int dir=dx!=0?(dx>0?0:1):(dy>0?3:2);
             if(reverse)dir=dir==0?1:dir==1?0:dir==2?3:2;
-            return new(new(a.X+dx*fraction,a.Y+dy*fraction),dir,moving,moving?1+(int)(local*9)%4:0);
+            return new(new(a.X+dx*fraction,a.Y+dy*fraction),dir,moving,moving?CharacterVisual.WalkFrame(local):0);
         }
     }
 }
