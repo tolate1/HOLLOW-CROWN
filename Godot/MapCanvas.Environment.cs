@@ -45,7 +45,9 @@ public partial class MapCanvas
     }
     void Ground(float w,float h)
     {
-        Tile(0,0,w,h,district.SettlementType=="столица"?"666551":district.SettlementType=="деревня"?"505e42":"596048");
+        string ground=district.SettlementType=="столица"?"666551":district.SettlementType=="деревня"?"505e42":"596048";
+        Tile(0,-30,w,h+30,ground);
+        for(int i=0;i<6;i++)DrawRect(Rect(0,-30+i*5,w,5),new Color(.15f,.18f,.14f,(6-i)*.075f));
         DrawTerrainPatches(w,h);
         for(int y=0;y<h;y+=3)for(int x=0;x<w;x+=3)
         {
@@ -115,12 +117,7 @@ public partial class MapCanvas
         int stage=b.Stage??3;string type=b.Type??"";
         if(stage==0)
         {
-            Tile(x+3,y+3,w-6,h-6,"62634a");Tile(x+6,y+6,w-12,h-12,"787052");
-            // Low garden / fallow plot, not another solid building silhouette.
-            for(int row=0;row<3;row++){float yy=y+9+row*8;Tile(x+8,yy,w-16,2,"535b3d");for(int k=10;k<w-10;k+=6)if(Grain((int)x+k,(int)yy)%3!=0)Tile(x+k,yy-1,2,3,"858657");}
-            for(int i=4;i<w-3;i+=8)for(int j=4;j<h-3;j+=7)if(Grain((int)x+i,(int)y+j)%3==0)Tile(x+i,y+j,2,1,"a0926e");
-            for(int i=5;i<w-4;i+=8){Tile(x+i,y+3,1,2,"97866a");Tile(x+i,y+h-5,1,2,"97866a");}
-            return;
+            DrawVacantPlot(b);return;
         }
         // Distinct footprints within the stable navigation lot. The door anchor never moves.
         float entranceX=b.Entrance.X;
@@ -284,6 +281,9 @@ public partial class MapCanvas
         }
         if(!district.Indoor)
         {
+            // Hero marker is only shown when an elevated silhouette can actually obscure the feet.
+            if(district.Buildings.Any(b=>hp.X>=b.Position.X&&hp.X<=b.Position.X+b.Width&&hp.Y>=b.Position.Y-BuildingRise(b)&&hp.Y<b.Position.Y+b.Height))
+                DrawArc(At(hp),Math.Max(4,3.8f*zoom),0,Mathf.Tau,32,C("e0c58f"),1.4f,true);
             var near=district.Buildings.OrderBy(b=>hp.DistanceTo(P(b.Entrance))).FirstOrDefault();
             if(near!=null&&hp.DistanceTo(P(near.Entrance))<=9)
             {

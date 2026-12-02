@@ -7,6 +7,7 @@ using Newtonsoft.Json.Linq;
 
 public partial class Game : Control
 {
+    readonly System.Collections.Generic.Dictionary<string,double> phaseLuma=new();
     async System.Threading.Tasks.Task Capture(string name)
     {
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);if(qaHeadless)return;
@@ -14,6 +15,11 @@ public partial class Game : Control
         var path=System.IO.Path.Combine(qaDir,name+".png");
         var im=GetViewport().GetTexture().GetImage();if(im==null||im.IsEmpty()||im.SavePng(path)!=Error.Ok)throw new Exception("Capture failed: "+name);
         if(new System.IO.FileInfo(path).Length<5000)throw new Exception("Empty capture");
+        if(name=="09-capital"||name=="10-dusk"||name=="11-night"){
+            int w=im.GetWidth(),h=im.GetHeight(),count=0;double sum=0;
+            for(int y=(int)(h*.30);y<(int)(h*.73);y+=4)for(int x=(int)(w*.12);x<(int)(w*.62);x+=4){var c=im.GetPixel(x,y);sum+=(.2126*c.R+.7152*c.G+.0722*c.B)*255;count++;}
+            phaseLuma[name]=sum/count;
+        }
     }
     async void RunQa()
     {
@@ -35,7 +41,10 @@ public partial class Game : Control
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
             if((int)d["layoutVersion"]!=4)throw new Exception("New chronicle did not select layout 4");
             var destination=(JObject)hall["entrance"].DeepClone();
-            Execute("walk",new JArray(destination));
+            // Invoke the same canvas pointer handler as an in-game click on the hall footprint.
+            var hit=hall["footprint"]??hall;
+            var click=canvas.WorldToCanvas(new Vector2((float)hit["x"]+(float)hit["w"]/2,(float)hit["y"]+(float)hit["h"]/2));
+            canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=click});
             if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
             SetMode(ViewMode.Map);
             if(navigation.Mode!=ViewMode.District)throw new Exception("Navigation during route");
@@ -88,8 +97,9 @@ public partial class Game : Control
                 SetMode(ViewMode.District);await Capture(sample.Frame);
                 if(sample.Type=="столица"){Execute("nextPhase",new JArray());Execute("nextPhase",new JArray());if((int)world["phase"]!=2)throw new Exception("Dusk phase");await Capture("10-dusk");Execute("nextPhase",new JArray());if((int)world["phase"]!=3)throw new Exception("Night phase");await Capture("11-night");}
             }
+            if(!qaHeadless&&!(phaseLuma.Count==3&&phaseLuma["09-capital"]>phaseLuma["10-dusk"]&&phaseLuma["11-night"]<phaseLuma["09-capital"]*.85&&phaseLuma["11-night"]<phaseLuma["10-dusk"]))throw new Exception("Lighting contrast regression");
             Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

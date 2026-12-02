@@ -40,6 +40,7 @@ public partial class MapCanvas : Control
     }
     static Color C(string hex)=>new Color(hex);
     Vector2 At(Vector2 p)=>offset+p*zoom;
+    internal Vector2 WorldToCanvas(Vector2 p)=>At(p);
     Rect2 Rect(float x,float y,float w,float h)=>new Rect2(At(new Vector2(x,y)),new Vector2(w,h)*zoom);
     void Fit(float w,float h,float x=0,float y=0)
     {
@@ -59,7 +60,8 @@ public partial class MapCanvas : Control
     {
         if(e is InputEventMouseButton m&&m.Pressed&&m.ButtonIndex==MouseButton.Left&&mode==ViewMode.District&&district!=null)
         {
-            var p=(m.Position-offset)/zoom;TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
+            var p=(m.Position-offset)/zoom;
+            var target=RenderProjection.ResolveTarget(district,new RenderPoint(p.X,p.Y));TargetClicked?.Invoke(P(target));
         }
     }
     public override void _Draw()

@@ -8,10 +8,10 @@ public partial class MapCanvas
 {
     float BuildingRise(BuildingFrame b)
     {
-        if((b.Stage??3)!=3)return 0;
+        if((b.Stage??3)!=3||b.Type=="market"||b.Type=="farm"||b.Type=="sanitation")return 0;
         int level=Math.Clamp(b.Level,1,3);
         if(b.Type=="castle")return 24+level*2;
-        if(b.Type=="church")return 23+level*2;
+        if(b.Type=="church")return (district.SettlementType=="деревня"?10:district.SettlementType=="столица"?23:18)+level*2;
         if(b.Type=="hall")return 12+level*3;
         if(b.Type=="elder")return 3;
         if(b.Type=="jail"||b.Type=="mint"||b.Type=="court")return 8+level*2;
@@ -37,7 +37,9 @@ public partial class MapCanvas
         if(district.Phase==2){shift*=1.5f;dy*=1.4f;}
         if(district.Phase==3){shift=3;dy=2;}
         var pts=new[]{new Vector2(x+2,y+h*.32f),new Vector2(x+w-2,y+h*.32f),new Vector2(x+w+shift,y+h*.32f+dy),new Vector2(x+w+shift,y+h+dy),new Vector2(x+shift,y+h+dy),new Vector2(x+2,y+h)};
-        DrawColoredPolygon(pts.Select(At).ToArray(),new Color(.11f,.13f,.10f,district.Phase==3?.25f:.31f));
+        DrawColoredPolygon(pts.Select(At).ToArray(),new Color(.11f,.13f,.10f,district.Phase==3?.16f:.20f));
+        var core=pts.Select(p=>new Vector2(p.X>x+w?p.X-shift*.24f:p.X,p.Y>y+h?p.Y-dy*.25f:p.Y)).ToArray();
+        DrawColoredPolygon(core.Select(At).ToArray(),new Color(.11f,.13f,.10f,.13f));
     }
     void Masonry(float x,float y,float w,float h,string face,string shade,string edge)
     {
@@ -100,7 +102,7 @@ public partial class MapCanvas
             Shape("374c46",new Vector2(x+w*.6f,naveY),new Vector2(x+w-12,naveY),new Vector2(x+w-2,naveE),new Vector2(x+w*.73f,naveE));
             for(float yy=naveY+4;yy<naveE;yy+=4)Stroke(x+10,yy,x+w-10,yy,"3f5149",.7f);
             for(float xx=x+8;xx<x+w-9;xx+=10){if(Math.Abs(xx-c)>10)ArchedWindow(xx,naveE+5,5,12,lit);}
-            float towerW=Math.Min(19,w*.34f),tx=c-towerW/2,ty=y-rise+9;
+            float towerW=Math.Min(district.SettlementType=="деревня"?14:19,w*.34f),tx=c-towerW/2,ty=y-rise+9;
             Masonry(tx,ty+10,towerW,baseY-ty-10,"b8b39c","81897a","dbcfb3");
             Shape("344c47",new Vector2(tx-3,ty+11),new Vector2(c,ty-10),new Vector2(tx+towerW+3,ty+11));
             Shape("748278",new Vector2(tx-3,ty+11),new Vector2(c,ty-10),new Vector2(c-1,ty+11));
@@ -122,6 +124,46 @@ public partial class MapCanvas
         Tile(c-4,wallY-5,8,5,"4c5f55");Tile(c-3,wallY-4,6,1,"c5b38a");
         Tile(c-6,baseY-15,12,15,"5d4938");Tile(c-4,baseY-13,8,13,"8c6b4a");Tile(c-10,baseY,20,2,"bdb294");return true;
     }
+    void DrawVacantPlot(BuildingFrame b)
+    {
+        float x=b.Position.X,y=b.Position.Y,w=b.Width,h=b.Height;
+        int kind=Grain((int)x,(int)y,97)%3;
+        // These are unused plots, not additional occupied homes or productive farms.
+        Tile(x+1,y+1,w-2,h-2,kind==0?"716a50":kind==1?"686b4d":"777057");
+        Tile(x+3,y+3,w-6,h-6,kind==0?"827258":kind==1?"626d4c":"81765b");
+        for(int j=4;j<h-4;j+=3)for(int i=4;i<w-4;i+=4)
+        {
+            int v=Grain((int)x+i,(int)y+j,28)%7;
+            if(v<2)Tile(x+i,y+j,2,1,kind==1?"859065":"9b8a69");
+            else if(v==2)Tile(x+i,y+j,1,2,"585d43");
+        }
+        if(kind==0)
+        {
+            // Tilled but unplanted soil with irregular rows and worn footpath.
+            for(int j=7;j<h-7;j+=6){float trim=2+Grain((int)x,j,4)%5;Tile(x+5+trim,y+j,w-12-trim,2,"6b5c45");Tile(x+5+trim,y+j+2,w-12-trim,1,"988568");}
+            Tile(x+w*.48f,y+4,3,h-8,"958062");
+        }
+        else if(kind==1)
+        {
+            // Overgrown vacant plot; shrubs stay inside the already blocked footprint.
+            for(int j=7;j<h-6;j+=10)for(int i=7;i<w-6;i+=11)
+            {
+                if(Grain((int)x+i,(int)y+j,7)%4==0)continue;
+                float px=x+i,py=y+j;Tile(px-3,py,7,3,"495540");
+                Shape("4f6344",new Vector2(px-4,py),new Vector2(px-3,py-4),new Vector2(px,py-6),new Vector2(px+4,py-3),new Vector2(px+5,py),new Vector2(px+1,py+2));
+                Tile(px-2,py-4,3,2,"758459");Tile(px,py-2,3,1,"8a9364");
+            }
+        }
+        else
+        {
+            // Former building site: scattered stones and worn chalk line, no false construction progress.
+            for(int j=6;j<h-5;j+=7)for(int i=6;i<w-5;i+=8)
+                if(Grain((int)x+i,(int)y+j,12)%4==0){Tile(x+i,y+j,4,2,"6d6a56");Tile(x+i,y+j,3,1,"a6a18a");}
+            for(int i=5;i<w-5;i+=6)Tile(x+i,y+5,3,1,"b0a182");
+        }
+        // Ground-level boundary hints, not fence objects that would imply new collision.
+        Tile(x+2,y+h-3,w-4,1,"a09474");Tile(x+2,y+2,1,h-4,"9c906f");
+    }
     void DrawEvening()
     {
         bool night=district.Phase==3;
@@ -129,7 +171,7 @@ public partial class MapCanvas
         if(!night)return;
         foreach(var b in district.Buildings)
         {
-            if((b.Stage??3)!=3||b.Type=="farm"||b.Type=="sanitation")continue;
+            if((b.Stage??3)!=3||b.Type=="farm"||b.Type=="sanitation"||b.Type=="market")continue;
             var p=At(new Vector2(b.Entrance.X,b.Position.Y+b.Height-4));
             for(int i=4;i>=1;i--)DrawCircle(p,(5+i*2)*zoom,new Color(.96f,.66f,.29f,.035f));
             DrawCircle(p+new Vector2(-4*zoom,-4*zoom),Math.Max(.9f,zoom),C("e6c58b"));

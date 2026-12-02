@@ -41,6 +41,13 @@ namespace HollowCrown.Client
             var pz=district["plaza"] as JObject;var plaza=pz==null?null:new PlazaFrame(Point(pz),(float)pz["w"],(float)pz["h"]);
             return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,(int?)world["phase"]??0,(int?)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["dirt"]??0,streets,plaza,(string)hero["gear"]?["equipped"]?["weapon"],(string)hero["gear"]?["equipped"]?["armor"],(string)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["type"]??"");
         }
+        public static RenderPoint ResolveTarget(DistrictFrame frame,RenderPoint point)
+        {
+            bool Inside(RenderPoint p,float w,float h)=>point.X>=p.X&&point.X<=p.X+w&&point.Y>=p.Y&&point.Y<=p.Y+h;
+            if(frame.Indoor){var station=frame.Stations.FirstOrDefault(s=>Inside(s.Position,s.Width,s.Height));if(station!=null)return station.Approach;}
+            else {var building=frame.Buildings.Where(b=>Inside(b.Position,b.Width,b.Height)).OrderByDescending(b=>b.Position.Y+b.Height).FirstOrDefault();if(building!=null)return building.Entrance;}
+            return new RenderPoint(2*MathF.Round(point.X/2),2*MathF.Round(point.Y/2));
+        }
         public static BattleFrame Battle(JObject frame)
         {
             var h=frame["hero"];var e=frame["enemy"];

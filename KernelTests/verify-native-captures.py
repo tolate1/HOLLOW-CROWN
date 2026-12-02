@@ -15,6 +15,11 @@ def verify(folder, width, height, schema):
         errors.append('runtime status, graphical mode or schema mismatch')
     if report.get('audioAssets') != 9 or not isinstance(report.get('audioEvents'), int) or report['audioEvents'] < 1:
         errors.append('audio asset/event coverage incomplete')
+    p = report.get('phaseLuma', {})
+    if report.get('pointerApproachVerified') is not True:
+        errors.append('pointer-to-entrance coverage missing')
+    if not all(isinstance(p.get(k), (int,float)) for k in ('09-capital','10-dusk','11-night')) or not (p['09-capital'] > p['10-dusk'] > p['11-night'] and p['11-night'] < p['09-capital'] * .85):
+        errors.append('lighting contrast regression')
     frames = {}
     for name in FRAMES:
         path = folder / (name + '.png')
