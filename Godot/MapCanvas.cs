@@ -47,13 +47,14 @@ public partial class MapCanvas : Control
     DistrictArt districtArt;
     InteriorArt interiorArt;
     public int InteriorArtCount=>interiorArt?.Count??0;
+    public int RoomOccupantCount=>district==null?0:InteriorScene.Occupants(district).Count;
     System.Collections.Generic.IReadOnlyList<DistrictProp> scenery=Array.Empty<DistrictProp>();
     System.Collections.Generic.IReadOnlyList<ResidentLoop> residentLoops=Array.Empty<ResidentLoop>();
     double districtTime,redrawClock;
     public int MovingResidents=>residentLoops.Count(l=>l.End!=l.Resident.Position);
     public void AdvanceDistrictAnimation(double delta)
     {
-        if(mode!=ViewMode.District||district==null||district.Indoor||delta<=0||!double.IsFinite(delta))return;
+        if(mode!=ViewMode.District||district==null||delta<=0||!double.IsFinite(delta))return;
         districtTime+=delta;redrawClock+=delta;
         if(redrawClock>=1.0/20){redrawClock%=1.0/20;QueueRedraw();}
     }
@@ -250,9 +251,15 @@ public partial class MapCanvas : Control
                 TextAt(pos,label,size,C("e0d4b8"));
             }
         }else{
-            interiorArt.Draw(this,district,offset,zoom,VisualHero??P(district.Hero));
+            var hp=VisualHero??P(district.Hero);
+            interiorArt.Draw(this,district,offset,zoom,hp,districtTime,()=>{
+                foreach(var occupant in InteriorScene.Occupants(district).Where(o=>o.Stand.Y<=hp.Y))
+                    districtArt.DrawResident(this,occupant.Resident,new ResidentPose(occupant.Stand,occupant.Direction,false,0),At(P(occupant.Stand)),zoom);
+                Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));
+                foreach(var occupant in InteriorScene.Occupants(district).Where(o=>o.Stand.Y>hp.Y))
+                    districtArt.DrawResident(this,occupant.Resident,new ResidentPose(occupant.Stand,occupant.Direction,false,0),At(P(occupant.Stand)),zoom);
+            });
         }
-        if(district.Indoor){var hp=VisualHero??P(district.Hero);Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));}
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
     void Actor(Vector2 p,int kind,int dir,int phase,float size)

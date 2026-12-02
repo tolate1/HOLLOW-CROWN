@@ -141,7 +141,7 @@ public partial class Game : Control
             var h=world["hero"];
             var indoor=h["room"] is JObject;
             var district=(JObject)Call(indoor?"layout":"district",new JArray(indoor?(string)h["room"]["building"]:(string)h["location"]))["result"];
-            var residents=indoor?new JArray():(JArray)Call("residentPositions")["result"];
+            var residents=(JArray)Call("residentPositions")["result"];
             canvas.ShowDistrict(RenderProjection.District(world,district,residents));
             districtCameraButton.Visible=!indoor;districtCameraButton.Text=canvas.DistrictOverview?"К герою":"Обзор города";
         }
@@ -179,7 +179,7 @@ public partial class Game : Control
         if(!navigation.CanWalk||!residentCards.Any(r=>(string)r["id"]==id))return false;
         int index=Array.FindIndex(menu.Groups.ToArray(),g=>g.Name=="Жители");
         if(index<0)return false;
-        selectedResident=id;menu.Select(index);groups.Select(index);RefreshActions();return true;
+        selectedResident=id;menu.Select(index);groups.Select(index);RefreshActions();message.Text="Выбран житель: "+(string)residentCards.First(r=>(string)r["id"]==id)["name"];return true;
     }
     bool IsResidentAction(MenuAction action)
     {

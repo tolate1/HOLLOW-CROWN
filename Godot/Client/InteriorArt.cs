@@ -6,11 +6,11 @@ namespace HollowCrown.Client
 {
     public sealed class InteriorArt
     {
-        public const string Revision="interior-art-01";
+        public const string Revision="interior-art-02";
         readonly Dictionary<string,Texture2D> textures=new();
         public int Count=>textures.Count;
         public InteriorArt(){
-            foreach(var key in new[]{"wood","stone","earth","table","counter","bed","shelf","rack","chest","crate","bench","altar","anvil","oven","throne"}){
+            foreach(var key in new[]{"wood","stone","earth","table","counter","bed","shelf","rack","chest","crate","bench","altar","anvil","oven","throne","glow","banner"}){
                 var tex=GD.Load<Texture2D>("res://Art/Interior/"+key+".svg");
                 if(tex==null)throw new InvalidOperationException("Missing interior art "+key);
                 textures.Add(key,tex);
@@ -24,7 +24,7 @@ namespace HollowCrown.Client
                 if(new Rect2(s.Position.X,s.Position.Y,s.Width,s.Height).HasPoint(point))return new(s.Approach.X,s.Approach.Y);
             return point;
         }
-        public void Draw(CanvasItem canvas,DistrictFrame frame,Vector2 offset,float zoom,Vector2 hero)
+        public void Draw(CanvasItem canvas,DistrictFrame frame,Vector2 offset,float zoom,Vector2 hero,double time,Action drawActors)
         {
             Rect2 R(float x,float y,float w,float h)=>new(offset+new Vector2(x,y)*zoom,new Vector2(w,h)*zoom);
             Color C(string value)=>new(value);
@@ -47,6 +47,12 @@ namespace HollowCrown.Client
                 Fill(frame.Width/2-11,19,1,frame.Height-40,"bb9d6f");
                 Fill(frame.Width/2+10,19,1,frame.Height-40,"bb9d6f");
             }
+            if(frame.RoomType is "church" or "castle" or "hall")canvas.DrawTextureRect(textures["banner"],R(frame.Width/2-8,1,16,12),false);
+            if(frame.RoomType is "inn" or "house" or "library"){
+                Fill(frame.Width/2-16,68,32,28,"65523e");Fill(frame.Width/2-14,70,28,24,"8e7456");
+                for(int i=0;i<5;i++)Fill(frame.Width/2-12,72+i*4,24,1,"b09a73");
+            }
+            if(frame.RoomType is "forge" or "bakery")for(int i=0;i<6;i++)Fill(12+i*4,65+(i%3)*3,2,1,"463e32");
             foreach(var s in frame.Stations){
                 if(s.Width<=0||s.Height<=0)continue;
                 var key=textures.ContainsKey(s.Kind)?s.Kind:"table";
@@ -54,8 +60,17 @@ namespace HollowCrown.Client
                 canvas.DrawRect(r,new Color(.12f,.13f,.10f,.30f));
                 canvas.DrawTextureRect(textures[key],r,false);
             }
-            var tint=frame.Phase==3?new Color(.14f,.17f,.23f,.30f):new Color(.51f,.35f,.20f,.06f);
-            canvas.DrawRect(R(0,0,frame.Width,frame.Height),tint);
+            drawActors?.Invoke();
+            canvas.DrawRect(R(0,0,frame.Width,frame.Height),new Color(.10f,.12f,.15f,InteriorScene.Ambient(frame.Phase)));
+            // Clip each radial texture to the room, using a proportional source rectangle.
+            foreach(var lamp in InteriorScene.Lamps(frame)){
+                var radius=lamp.Radius;var x=lamp.Position.X-radius;var y=lamp.Position.Y-radius;
+                float left=Math.Max(0,x),top=Math.Max(0,y),right=Math.Min(frame.Width,x+radius*2),bottom=Math.Min(frame.Height,y+radius*2);
+                if(right<=left||bottom<=top)continue;
+                float scale=128/(radius*2);
+                canvas.DrawTextureRectRegion(textures["glow"],R(left,top,right-left,bottom-top),new Rect2((left-x)*scale,(top-y)*scale,(right-left)*scale,(bottom-top)*scale),new Color(1,1,1,InteriorScene.Intensity(lamp,frame.Phase,time)));
+                Fill(lamp.Position.X-1,lamp.Position.Y-1,2,2,"e7bb72");
+            }
             foreach(var s in frame.Stations){
                 var pos=offset+new Vector2(s.Approach.X,s.Approach.Y)*zoom;
                 var active=Math.Abs(hero.X-s.Approach.X)+Math.Abs(hero.Y-s.Approach.Y)<=6;
