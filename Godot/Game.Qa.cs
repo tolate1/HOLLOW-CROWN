@@ -20,7 +20,7 @@ public partial class Game : Control
         try {
             System.IO.Directory.CreateDirectory(qaDir);
             if(canvas.DisplayMode!=ViewMode.Map)throw new Exception("Map render mode");
-            if(canvas.DistrictArtCount!=34)throw new Exception("District art manifest");
+            if(canvas.DistrictArtCount!=39)throw new Exception("District art manifest");
             await Capture("01-world");
             if(menu.Groups.Count<2||groups.ItemCount!=menu.Groups.Count)throw new Exception("Menu projection");
             int initialGroup=menu.SelectedIndex;
@@ -78,7 +78,17 @@ public partial class Game : Control
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            var lightingState=world.DeepClone();
+            // Actual period changes, not synthetic renderer overlays.
+            for(int phase=0;phase<4;phase++){
+                int attempts=0;
+                while((int)world["phase"]!=phase&&attempts++<4)Execute("nextPhase",new JArray());
+                if((int)world["phase"]!=phase)throw new Exception("Lighting phase transition");
+                if(canvas.DisplayMode!=ViewMode.District)SetMode(ViewMode.District);
+                await Capture("08-light-"+phase);
+            }
+            Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

@@ -22,6 +22,7 @@ public partial class MapCanvas : Control
     public bool DistrictOverview=>districtOverview;
     Texture2D atlas;
     DistrictArt districtArt;
+    System.Collections.Generic.IReadOnlyList<DistrictProp> scenery=Array.Empty<DistrictProp>();
     readonly System.Collections.Generic.Dictionary<int,Texture2D> stages=new();
     static Vector2 P(RenderPoint p)=>new(p.X,p.Y);
     public void ShowMap(MapFrame value)
@@ -31,7 +32,7 @@ public partial class MapCanvas : Control
     }
     public void ShowDistrict(DistrictFrame value)
     {
-        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;
+        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);
         QueueRedraw();
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
@@ -100,15 +101,28 @@ public partial class MapCanvas : Control
         }
         if(!district.Indoor){
             districtArt.DrawSurface(this,Rect(0,0,w,h),zoom,w,h,district.Roads);
-            foreach(var b in district.Buildings){
-                var r=Rect(b.Position.X,b.Position.Y,b.Width,b.Height);
-                districtArt.DrawBuilding(this,b,r);
-            }
-            // Existing actors remain unchanged, sorted by ground position.
-            foreach(var p in district.Residents.OrderBy(p=>p.Position.Y)){
-                if(p.Job=="guard")Actor(At(P(p.Position)),6,3,0,Math.Max(12,zoom*18));
-                else districtArt.DrawResident(this,p,At(P(p.Position)),zoom);
-            }
+            var light=DistrictScenery.Light(district.Phase);
+            var hp=VisualHero??P(district.Hero);
+            foreach(var b in district.Buildings.Where(b=>b.Stage!=0&&b.Stage!=1&&b.Type!="plot"&&b.Type!="farm"))
+                districtArt.DrawShadow(this,Rect(b.Position.X,b.Position.Y,b.Width,b.Height),light,zoom);
+            // Common depth ordering prevents actors behind facades from always being painted on top.
+            var layers=new System.Collections.Generic.List<(float Depth,Action Draw)>();
+            foreach(var b in district.Buildings)
+                layers.Add((b.Position.Y+b.Height,()=>districtArt.DrawBuilding(this,b,Rect(b.Position.X,b.Position.Y,b.Width,b.Height))));
+            foreach(var prop in scenery)
+                layers.Add((prop.Position.Y,()=>districtArt.DrawProp(this,prop,At(P(prop.Position)),zoom)));
+            foreach(var person in district.Residents)
+                layers.Add((person.Position.Y,()=>{
+                    if(person.Job=="guard")Actor(At(P(person.Position)),6,3,0,Math.Max(12,zoom*18));
+                    else districtArt.DrawResident(this,person,At(P(person.Position)),zoom);
+                }));
+            layers.Add((hp.Y,()=>Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24))));
+            foreach(var layer in layers.OrderBy(l=>l.Depth))layer.Draw();
+            DrawRect(new Rect2(Vector2.Zero,Size),new Color(light.Red,light.Green,light.Blue,light.Alpha));
+            foreach(var b in district.Buildings.Where(b=>b.Stage==3&&new[]{"inn","hall","elder","church","market","guild"}.Contains(b.Type)))
+                districtArt.DrawLamp(this,At(P(b.Position)+new Vector2(30,37)),zoom,light.LampAlpha);
+            // A small neutral ground marker identifies the hero in a dense scene.
+            DrawArc(At(hp)+new Vector2(0,zoom*2),zoom*3,0,Mathf.Tau,16,new Color(.86f,.77f,.56f,.76f),Math.Max(1,zoom*.45f),true);
             // Labels are contextual instead of covering every roof.
             var focus=VisualHero??P(district.Hero);
             var nearest=district.Buildings.OrderBy(b=>DistrictArt.Entrance(b).DistanceSquaredTo(focus)).FirstOrDefault();
@@ -127,8 +141,7 @@ public partial class MapCanvas : Control
                 var p=At(P(s.Approach));DrawCircle(p,6,C("c6b58c"));TextAt(p+new Vector2(10,0),s.Label,12);
             }
         }
-        var hp=VisualHero??P(district.Hero);
-        Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));
+        if(district.Indoor){var hp=VisualHero??P(district.Hero);Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));}
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
     void Actor(Vector2 p,int kind,int dir,int phase,float size)

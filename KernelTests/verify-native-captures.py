@@ -16,7 +16,8 @@ def verify(folder, width, height, schema):
     if report.get('audioAssets') != 9 or not isinstance(report.get('audioEvents'), int) or report['audioEvents'] < 1:
         errors.append('audio asset/event coverage incomplete')
     frames = {}
-    for name in FRAMES:
+    required = FRAMES + (('07-district-overview',) if report.get('cameraToggleVerified') else ()) + (tuple('08-light-'+str(i) for i in range(4)) if report.get('lightingPhasesVerified') else ())
+    for name in required:
         path = folder / (name + '.png')
         if not path.is_file():
             errors.append(name + ': missing'); continue

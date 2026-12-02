@@ -8,8 +8,8 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-04";
-        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child"};
+        public const string Revision="district-art-05";
+        static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones"};
         public DistrictArt()
         {
             foreach(var name in Names)
@@ -40,6 +40,26 @@ namespace HollowCrown.Client
             foreach(var b in frame.Buildings)
                 if(new Rect2(b.Position.X,b.Position.Y,b.Width,b.Height).HasPoint(point))return Entrance(b);
             return point;
+        }
+        public void DrawProp(CanvasItem canvas,DistrictProp prop,Vector2 feet,float scale)
+        {
+            var t=textures[prop.Kind];float width=prop.Radius*2*scale,height=width*t.GetHeight()/t.GetWidth();
+            canvas.DrawTextureRect(t,new Rect2(feet-new Vector2(width/2,height*.91f),new Vector2(width,height)),false);
+        }
+        public void DrawShadow(CanvasItem canvas,Rect2 rect,DistrictLight light,float scale)
+        {
+            var color=new Color(.10f,.13f,.09f,light.ShadowAlpha);
+            var d=new Vector2(light.ShadowX,light.ShadowY)*scale;
+            var a=rect.Position+new Vector2(rect.Size.X*.12f,rect.Size.Y*.24f);
+            var b=rect.End-new Vector2(rect.Size.X*.08f,rect.Size.Y*.06f);
+            canvas.DrawColoredPolygon(new[]{a,new Vector2(b.X,a.Y),new Vector2(b.X,a.Y)+d,b+d,new Vector2(a.X,b.Y)+d,new Vector2(a.X,b.Y)},color);
+        }
+        public void DrawLamp(CanvasItem canvas,Vector2 pos,float scale,float alpha)
+        {
+            if(alpha<=0)return;
+            // Small warm additive-looking halo; restrained alpha, no full-screen bloom.
+            for(int i=4;i>=1;i--)canvas.DrawCircle(pos,i*2.7f*scale,new Color(.90f,.65f,.30f,alpha*.045f));
+            canvas.DrawCircle(pos,Math.Max(1,1.3f*scale),new Color(.97f,.78f,.43f,alpha));
         }
         public void DrawBuilding(CanvasItem canvas,BuildingFrame building,Rect2 target)
         {
