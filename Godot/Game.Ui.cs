@@ -52,7 +52,7 @@ public partial class Game : Control
         }
         else if(navigation.Mode==ViewMode.Battle)canvas.ShowBattle(RenderProjection.Battle(battle));
         else canvas.ShowMap(RenderProjection.Map(world));
-        section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":"Текущее поселение";
+        section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":(string)world["settlements"].First(s=>(string)s["id"]==(string)world["hero"]["location"])["name"];
     }
     void RefreshActions()
     {

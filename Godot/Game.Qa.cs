@@ -48,6 +48,12 @@ public partial class Game : Control
             if((int)world["hero"]["scene"]["x"]!=(int)destination["x"]||(int)world["hero"]["scene"]["y"]!=(int)destination["y"])throw new Exception("Route endpoint");
             if(message.Text!="Действие выполнено")throw new Exception("Arrival action feedback missing");
             await Capture("03-arrival");
+            // Exercise a real interior at the same hall used for the route test.
+            Execute("enter",new JArray((string)hall["id"]));
+            if(world["hero"]["room"] is not JObject||canvas.DisplayMode!=ViewMode.District)throw new Exception("Interior render mode");
+            await Capture("07-interior");
+            Execute("leave",new JArray());
+            if(world["hero"]["room"] is JObject)throw new Exception("Interior exit");
             var day=(int)world["day"];Call("advance",new JArray(1));if((int)world["day"]!=day+1)throw new Exception("Day");
             Save();var previous=world.DeepClone();Load();if(!JToken.DeepEquals(world,previous))throw new Exception("Save roundtrip");
             // Prepared combat fixture. Uses original combat engine and actual frame input.

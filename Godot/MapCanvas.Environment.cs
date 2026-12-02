@@ -1,0 +1,221 @@
+using Godot;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using HollowCrown.Client;
+
+// Presentation only. All solid silhouettes stay inside authoritative navigation footprints.
+public partial class MapCanvas
+{
+    static int Grain(int x,int y,int salt=0) { unchecked { uint n=(uint)(x*73856093 ^ y*19349663 ^ salt*83492791); n^=n>>13;n*=1274126177u;return (int)((n^(n>>16))&0x7fffffffu); } }
+    void Tile(float x,float y,float w,float h,string color) { if(w>0&&h>0)Block(Rect(x,y,w,h),color); }
+    void Stroke(float x,float y,float xx,float yy,string color,float width=1) => DrawLine(At(new Vector2(x,y)),At(new Vector2(xx,yy)),C(color),Math.Max(1,width*zoom));
+    void Shape(string color,params Vector2[] points)=>DrawColoredPolygon(points.Select(At).ToArray(),C(color));
+    void DrawChart(IReadOnlyList<MapTown> towns,Dictionary<string,Vector2> pos,float x,float y,float right,float bottom)
+    {
+        Tile(x,y,right-x,bottom-y,"4a5340");
+        for(int j=(int)y;j<bottom;j+=3)for(int i=(int)x;i<right;i+=4)
+        {
+            int n=Grain(i,j,7)%100;
+            if(n<17)Tile(i,j,2,1,n<8?"56604a":"414b39");
+        }
+        foreach(var r in map.Roads)
+        {
+            if(!pos.TryGetValue(r.A,out var a)||!pos.TryGetValue(r.B,out var b))continue;
+            DrawLine(At(a),At(b),C("30392f"),4,true);
+            DrawLine(At(a),At(b),C("aaa080"),1.5f,true);
+        }
+        var occupied=new List<Rect2>();
+        var font=ThemeDB.FallbackFont;
+        foreach(var t in towns.OrderByDescending(t=>t.Id==map.HeroLocation).ThenByDescending(t=>t.Type=="столица").ThenBy(t=>t.Id,StringComparer.Ordinal))
+        {
+            var p=At(P(t.Position));bool hero=t.Id==map.HeroLocation,capital=t.Type=="столица";float r=capital?6:3;
+            DrawCircle(p,r+2,C("282d25"));
+            if(capital)DrawRect(new Rect2(p-new Vector2(r,r),new Vector2(2*r,2*r)),C("c7b38a"));
+            else DrawCircle(p,r,C("aab28b"));
+            if(hero)DrawArc(p,r+5,0,Mathf.Tau,32,C("e9c68a"),2,true);
+            var extent=font.GetStringSize(t.Name,HorizontalAlignment.Left,-1,12);
+            foreach(var delta in new[]{new Vector2(10,-6),new Vector2(-extent.X-10,-6),new Vector2(8,15),new Vector2(-extent.X/2,-15)})
+            {
+                var origin=p+delta;var bounds=new Rect2(origin-new Vector2(2,12),new Vector2(extent.X+4,16));
+                if(bounds.Position.X<0||bounds.Position.Y<0||bounds.End.X>Size.X||bounds.End.Y>Size.Y||occupied.Any(z=>z.Intersects(bounds)))continue;
+                DrawRect(bounds,new Color(.12f,.15f,.12f,.83f));TextAt(origin,t.Name,12,hero?C("f0cf93"):C("e2d9bf"));occupied.Add(bounds);break;
+            }
+        }
+    }
+    void Ground(float w,float h)
+    {
+        Tile(0,0,w,h,"596448");
+        for(int y=0;y<h;y+=3)for(int x=0;x<w;x+=3)
+        {
+            int v=Grain(x,y,13)%100;
+            if(v<24)Tile(x,y,Math.Min(2,w-x),Math.Min(1,h-y),v<8?"45533c":"687252");
+        }
+        for(int y=64;y<h;y+=70)
+        {
+            Tile(0,y-8,w,16,"49483b");Tile(0,y-6,w,12,"8e8266");
+            Stroke(0,y-6,w,y-6,"b0a180");Stroke(0,y+6,w,y+6,"6c614d");
+        }
+        for(int x=6;x<w;x+=78)
+        {
+            Tile(x-5,0,10,h,"514c3c");Tile(x-4,0,8,h,"8a7b60");
+        }
+        for(int y=1;y<h-2;y+=3)for(int x=1;x<w-3;x+=4)
+        {
+            bool road=Math.Abs((y+6)%70-0)<=5||(y+6)%70>=65||Math.Abs((x+72)%78)<=3||(x+72)%78>=75;
+            if(!road)continue;
+            int k=Grain(x,y,31)%6;Tile(x,y,2+(k%2),1,k<2?"71654f":k<4?"a39678":"95876b");
+        }
+        // Dirt follows the simulation, not an unrelated decorative random value.
+        for(int i=0;i<Math.Clamp(district.Dirt,0,100)/3;i++)
+        {
+            int rows=Math.Max(1,(int)(h-24)/70);
+            int y=62+70*(i%rows),x=12+Grain(i,19)%((int)w-24);
+            Tile(x,y,2,1,"544a37");
+        }
+    }
+    void Window(float x,float y,bool stone,bool lit)
+    {
+        Tile(x-1,y-1,7,9,stone?"b5b19a":"74563c");
+        Tile(x,y,5,7,"303b37");
+        Tile(x+1,y+1,3,5,lit?"d6ad65":"627d74");
+        Tile(x+2,y,1,7,"49473a");Tile(x,y+3,5,1,"49473a");
+        Tile(x-1,y+7,7,1,"beb092");
+    }
+    void Building(BuildingFrame b)
+    {
+        float x=b.Position.X,y=b.Position.Y,w=b.Width,h=b.Height;
+        int stage=b.Stage??3;string type=b.Type??"";
+        if(stage==0)
+        {
+            Tile(x,y,w,h,"70694c");Tile(x+2,y+2,w-4,h-4,"827354");
+            for(int i=4;i<w-3;i+=8)for(int j=4;j<h-3;j+=7)if(Grain((int)x+i,(int)y+j)%3==0)Tile(x+i,y+j,2,1,"a0926e");
+            for(int i=1;i<w;i+=8){Tile(x+i,y,1,2,"b1a17a");Tile(x+i,y+h-2,1,2,"b1a17a");}
+            return;
+        }
+        // The visible roof, wall, steps and door share the existing collision box.
+        Tile(x+2,y+3,w-1,h-1,"35382e");
+        bool stone=new[]{"castle","church","mint","court","jail","treasury","library","academy"}.Contains(type);
+        bool civic=new[]{"hall","elder","guild","inn","credit"}.Contains(type);
+        bool util=new[]{"forge","warehouse","sanitation","farm","bakery"}.Contains(type);
+        string roof=stone?"52605e":civic?"88573e":util?"726b48":"945f42";
+        string dark=stone?"344440":civic?"583e32":util?"484a34":"654231";
+        string light=stone?"76827a":civic?"b17e54":util?"9a9060":"bc8557";
+        float e=y+h*.53f,baseY=y+h-2;
+        Tile(x+2,e,w-4,baseY-e,stone?"aaa48e":"c4a982");
+        Tile(x+2,baseY-3,w-4,3,stone?"77786a":"867052");
+        Tile(x+w-8,e,6,baseY-e,stone?"858577":"a18661");
+        if(stone)
+        {
+            for(int row=0;row<4;row++){float yy=e+row*5;Stroke(x+2,yy,x+w-2,yy,"878777");
+                for(float xx=x+5+(row%2)*4;xx<x+w-3;xx+=9)Tile(xx,yy,1,4,"858373");}
+        }
+        else
+        {
+            for(float xx=x+3;xx<x+w-3;xx+=13){Tile(xx,e,2,baseY-e,"68503b");Tile(xx,e,1,baseY-e,"9d7951");}
+            Tile(x+2,e+9,w-4,2,"78583e");
+        }
+        if(stage<3)
+        {
+            Tile(x+2,y+2,w-4,e-y-2,"84765a");
+            for(float xx=x+4;xx<x+w-2;xx+=9){Tile(xx,y+2,2,h-4,"654b34");Stroke(xx,y+3,Math.Min(xx+7,x+w-3),e,"b09463");}
+            return;
+        }
+        Shape(roof,new Vector2(x+1,e),new Vector2(x+10,y+2),new Vector2(x+w-10,y+2),new Vector2(x+w-1,e));
+        Shape(dark,new Vector2(x+w*.60f,y+2),new Vector2(x+w-10,y+2),new Vector2(x+w-1,e),new Vector2(x+w*.72f,e));
+        for(int j=4;j<e-y;j+=3)
+        {
+            float inset=Math.Max(1,10-9*j/(e-y));float yy=y+j;
+            Stroke(x+inset,yy,x+w-inset,yy,dark,.65f);
+            for(float xx=x+inset+2+(j%2)*2;xx<x+w*.60f-1;xx+=6)
+                if(Grain((int)(xx+x),(int)(yy+y))%4!=0)Tile(xx,yy+1,3,1,light);
+        }
+        Tile(x+10,y+2,w-20,2,light);Tile(x+1,e-1,w-2,2,dark);
+        bool lit=district.Phase>=2;
+        Window(x+10,e+5,stone,lit);Window(x+w-16,e+5,stone,lit);
+        float door=x+24;Tile(door-2,baseY-13,12,13,stone?"7d7e71":"74523a");
+        Tile(door,baseY-11,8,11,"44382c");Tile(door+1,baseY-10,6,10,"806044");Tile(door+2,baseY-10,1,9,"a78a58");Tile(door+6,baseY-5,1,1,"d9b477");
+        Tile(door-3,baseY,14,2,"b9ab8b");
+        if(type=="church")
+        {
+            Tile(x+w/2-5,y+1,10,19,"9b9b89");Tile(x+w/2-4,y+2,8,3,"c3bfaa");
+            Tile(x+w/2-1,y+6,2,10,"514c3b");Tile(x+w/2-4,y+9,8,2,"514c3b");
+        }
+        else if(type=="castle"||type=="jail")
+        {
+            foreach(float xx in new[]{x+2,x+w-13}){Tile(xx,y+1,11,28,"939584");Tile(xx+2,y+6,7,3,"4f5c53");for(int k=0;k<11;k+=4)Tile(xx+k,y,2,3,"c3c0ac");}
+        }
+        else if(type=="market")
+        {
+            for(int i=0;i<8;i++)Tile(x+3+i*6,e-4,6,7,i%2==0?"c0ab78":"865b45");
+        }
+        else if(type=="forge"||type=="bakery")
+        {
+            Tile(x+w-17,y+2,6,14,"74685b");Tile(x+w-18,y+2,8,2,"b3a08a");
+        }
+        else if(civic)
+        {
+            Tile(x+w/2-6,e+2,12,3,"435d55");Tile(x+w/2-2,e+2,4,1,"d5c28e");
+        }
+        // Door is centered at x+28, directly aligned with the actual approach at y+52.
+    }
+    void Interior()
+    {
+        float w=district.Width,h=district.Height;
+        Tile(0,0,w,h,"645744");
+        for(int y=4;y<h-3;y+=6)for(int x=4;x<w-4;x+=18)
+        {
+            int v=Grain(x,y,9)%3;
+            Tile(x,y,Math.Min(17,w-x-3),5,v==0?"80705a":v==1?"78654e":"8b785f");
+            Tile(x,y,Math.Min(17,w-x-3),1,"a08b6e");
+        }
+        Tile(0,0,w,3,"36352d");Tile(0,0,3,h,"36352d");Tile(w-3,0,3,h,"36352d");
+        Tile(0,h-3,w,3,"36352d");Tile(w/2-7,h-3,14,3,"c3ad7d");
+        foreach(var s in district.Stations)
+        {
+            float x=s.Position.X,y=s.Position.Y,sw=s.Width,sh=s.Height;
+            Tile(x,y,sw,sh,"403a30");
+            bool metal=s.Kind=="anvil"||s.Kind=="oven"||s.Kind=="altar";
+            Tile(x+2,y+2,sw-4,sh-5,metal?"888b80":"9c7951");
+            Tile(x+2,y+2,sw-4,2,metal?"b0b4a1":"bc9b70");
+            if(s.Kind=="bed"){Tile(x+5,y+5,sw-10,sh-11,"777e69");Tile(x+6,y+5,10,sh-11,"c9c1a8");}
+            else if(s.Kind=="shelf"||s.Kind=="rack"){for(int i=6;i<sw-4;i+=5)Tile(x+i,y+5,3,sh-12,i%3==0?"ac8e58":"58655b");}
+            else if(s.Kind=="oven"){Tile(x+sw*.3f,y+6,sw*.4f,sh-11,"4c3b2c");Tile(x+sw*.4f,y+sh-8,sw*.2f,3,"b77a48");}
+            else if(s.Kind=="anvil"){Tile(x+sw*.25f,y+7,sw*.5f,6,"424b4c");Tile(x+sw*.4f,y+13,sw*.2f,7,"555d5b");}
+            else {Tile(x+7,y+6,sw*.22f,sh*.35f,"c2b08b");Tile(x+sw*.65f,y+8,5,6,"554b37");}
+            var p=At(P(s.Approach));DrawArc(p,3*zoom,0,Mathf.Tau,20,C("c7b18b"),1);
+        }
+    }
+    void DrawSettlement()
+    {
+        if(district.Indoor)Interior();else
+        {
+            Ground(district.Width,district.Height);
+            foreach(var b in district.Buildings.OrderBy(b=>b.Position.Y))Building(b);
+        }
+        var hp=VisualHero??P(district.Hero);
+        var actors=district.Residents.Select(p=>(Point:P(p),Hero:false)).Append((Point:hp,Hero:true)).OrderBy(p=>p.Point.Y);
+        foreach(var a in actors)
+        {
+            var p=At(a.Point);float r=Math.Max(2,zoom*2);
+            DrawSetTransform(p+new Vector2(0,1),0,new Vector2(1,.45f));DrawCircle(Vector2.Zero,r,C("36392e"));DrawSetTransform(Vector2.Zero,0,Vector2.One);
+            Actor(p,a.Hero?4:6,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(14,zoom*16));
+        }
+        if(!district.Indoor&&district.Phase>=2)
+        {
+            var tint=district.Phase==3?new Color(.10f,.16f,.24f,.27f):new Color(.48f,.27f,.12f,.10f);
+            DrawRect(Rect(0,0,district.Width,district.Height),tint);
+        }
+        if(!district.Indoor)
+        {
+            var near=district.Buildings.OrderBy(b=>hp.DistanceTo(new Vector2(b.Position.X+28,b.Position.Y+52))).FirstOrDefault();
+            if(near!=null&&hp.DistanceTo(new Vector2(near.Position.X+28,near.Position.Y+52))<=9)
+            {
+                var label=near.Label??"";var p=At(new Vector2(near.Position.X+28,near.Position.Y+52));
+                var extent=ThemeDB.FallbackFont.GetStringSize(label,HorizontalAlignment.Left,-1,12);
+                var loc=new Vector2(Math.Clamp(p.X-extent.X/2,4,Math.Max(4,Size.X-extent.X-8)),Math.Clamp(p.Y+17,16,Math.Max(16,Size.Y-4)));
+                DrawRect(new Rect2(loc-new Vector2(4,13),extent+new Vector2(8,3)),new Color(.12f,.14f,.12f,.9f));TextAt(loc,label,12);
+            }
+        }
+    }
+}

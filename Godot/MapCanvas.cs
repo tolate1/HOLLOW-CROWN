@@ -70,41 +70,12 @@ public partial class MapCanvas : Control
         if(map==null)return;
         var towns=map.Towns;var pos=towns.ToDictionary(t=>t.Id,t=>P(t.Position));
         float minX=pos.Values.Min(p=>p.X)-12,maxX=pos.Values.Max(p=>p.X)+12,minY=pos.Values.Min(p=>p.Y)-12,maxY=pos.Values.Max(p=>p.Y)+12;Fit(maxX-minX,maxY-minY,minX,minY);
-        Block(Rect(minX,minY,maxX-minX,maxY-minY),"414c37");
-        foreach(var r in map.Roads)DrawLine(At(pos[r.A]),At(pos[r.B]),C("a29470"),2,true);
-        foreach(var t in towns){
-            var p=At(P(t.Position));bool hero=t.Id==map.HeroLocation;bool capital=t.Type=="столица";float r=capital?7:4;
-            DrawCircle(p,r+2,C("24271f"));DrawCircle(p,r,hero?C("f3d392"):capital?C("bea36f"):C("adbb87"));
-            TextAt(p+new Vector2(9,-4),t.Name,12,hero?C("f3d392"):C("e6dec4"));
-        }
+        DrawChart(towns,pos,minX,minY,maxX,maxY);
     }
     void DrawDistrict()
     {
-        float w=district.Width,h=district.Height;Fit(w,h);
-        Block(Rect(0,0,w,h),"626c4b");
-        if(!district.Indoor){
-            for(int y=64;y<h;y+=70)Block(Rect(0,y-7,w,14),"a09170");
-            for(int x=6;x<w;x+=78)Block(Rect(x-5,0,10,h),"948569");
-            foreach(var b in district.Buildings){
-                var r=Rect(b.Position.X,b.Position.Y,b.Width,b.Height);
-                Block(new Rect2(r.Position+new Vector2(2,3),r.Size),"353b2b");
-                bool vacant=b.Stage==0;bool stone=new[]{"castle","church","mint","court","jail","treasury"}.Contains(b.Type);
-                Block(r,vacant?"777c50":stone?"969583":"987d58");
-                if(!vacant){
-                    Block(new Rect2(r.Position,r.Size*new Vector2(1,.75f)),stone?"525e5d":"785342");
-                    DrawLine(r.Position+new Vector2(3,r.Size.Y*.38f),r.Position+new Vector2(r.Size.X-3,r.Size.Y*.38f),C("b0a38b"),1);
-                    Block(new Rect2(r.Position+new Vector2(r.Size.X*.42f,r.Size.Y*.78f),r.Size*new Vector2(.16f,.22f)),"443326");
-                }
-                if(zoom>=1.1f)TextAt(r.Position+new Vector2(3,14),b.Label,10);
-            }
-            foreach(var p in district.Residents)Actor(At(P(p)),6,3,0,Math.Max(12,zoom*15));
-        }else{
-            foreach(var s in district.Stations){
-                var p=At(P(s.Approach));DrawCircle(p,6,C("c6b58c"));TextAt(p+new Vector2(10,0),s.Label,12);
-            }
-        }
-        var hp=VisualHero??P(district.Hero);
-        Actor(At(hp),0,3,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*32));
+        Fit(district.Width,district.Height);
+        DrawSettlement();
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
     void Actor(Vector2 p,int kind,int dir,int phase,float size)

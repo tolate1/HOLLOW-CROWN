@@ -11,8 +11,8 @@ namespace HollowCrown.Client
     public sealed record MapRoad(string A,string B);
     public sealed record MapFrame(string HeroLocation,IReadOnlyList<MapTown> Towns,IReadOnlyList<MapRoad> Roads);
     public sealed record BuildingFrame(RenderPoint Position,float Width,float Height,int? Stage,string Type,string Label);
-    public sealed record StationFrame(RenderPoint Approach,string Label);
-    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<RenderPoint> Residents,IReadOnlyList<StationFrame> Stations);
+    public sealed record StationFrame(RenderPoint Approach,string Label,RenderPoint Position,float Width,float Height,string Kind);
+    public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<RenderPoint> Residents,IReadOnlyList<StationFrame> Stations,int Phase,int Dirt);
     public sealed record FighterFrame(RenderPoint Position,int Hp,int Weapon,string Type,int Max,float Wind);
     public sealed record BattleFrame(FighterFrame Hero,FighterFrame Enemy,int Stage,float DodgeTime,float AttackWind,float Cool,float Facing);
 
@@ -32,8 +32,8 @@ namespace HollowCrown.Client
             var buildings=indoor?Array.Empty<BuildingFrame>() as IReadOnlyList<BuildingFrame>:
                 Freeze(district["buildings"].Select(b=>new BuildingFrame(Point(b),(float)b["w"],(float)b["h"],(int?)b["stage"],(string)b["type"],(string)b["label"])));
             var people=indoor?Array.Empty<RenderPoint>() as IReadOnlyList<RenderPoint>:Freeze((residents??new JArray()).Select(Point));
-            var stations=indoor?Freeze((district["stations"] as JArray??new JArray()).Select(s=>new StationFrame(Point(s["approach"]),(string)s["label"]))):Array.Empty<StationFrame>() as IReadOnlyList<StationFrame>;
-            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations);
+            var stations=indoor?Freeze((district["stations"] as JArray??new JArray()).Select(s=>new StationFrame(Point(s["approach"]),(string)s["label"],Point(s),(float)s["w"],(float)s["h"],(string)s["kind"]))):Array.Empty<StationFrame>() as IReadOnlyList<StationFrame>;
+            return new DistrictFrame((float)district["width"],(float)district["height"],indoor,Point(indoor?hero["room"]:hero["scene"]),buildings,people,stations,(int?)world["phase"]??0,(int?)world["settlements"]?.FirstOrDefault(s=>(string)s["id"]==(string)hero["location"])?["dirt"]??0);
         }
         public static BattleFrame Battle(JObject frame)
         {
