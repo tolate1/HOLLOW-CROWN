@@ -1,0 +1,150 @@
+{
+  "implementation": "c2b9b64d4f79c7af784b2089938020a455d3748d",
+  "artifacts": {
+    "native": 15609340122,
+    "bundle": 15608678338
+  },
+  "captures": 39,
+  "actualKernelSha256": "a57dd3da1d45ed39115412c31e05349d67642b4aaf0d46ec6908d101f9051340",
+  "originalArtAudioAssetsIdentical": 14,
+  "actualHousing": {
+    "settlements": 39,
+    "homes": 258,
+    "households": 226,
+    "residents": 594,
+    "checks": 43809
+  },
+  "baselineHousingDefect": {
+    "settlements": 108,
+    "households": 642,
+    "residents": 1698
+  },
+  "cameraIndependent": {
+    "settlements": 210,
+    "poses": 3798,
+    "checks": 64566
+  },
+  "landscapeIndependent": {
+    "settlements": 324,
+    "trees": 61390,
+    "checks": 122780,
+    "maxRgbBytes": 1404480
+  },
+  "economy": {
+    "layout": 5,
+    "horizon": 30,
+    "seeds": 12,
+    "alive": 12,
+    "unarmedStarts": 11,
+    "armedFromUnarmed": 11,
+    "shifts": 171,
+    "assertions": 106908
+  },
+  "native": [
+    {
+      "size": "1280x800",
+      "phaseLuma": [
+        106.502029,
+        101.505507,
+        73.478605
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0.6582,
+      "residentialSha256": "8d8fe8017ea1951666fa83331a90d8451a9887d535b5dfa93541eefeb7eb72f1"
+    },
+    {
+      "size": "1440x900",
+      "phaseLuma": [
+        107.000698,
+        101.908083,
+        73.775111
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0.08009,
+      "residentialSha256": "94144da0dd71be0ade883078741dd0b6ddff53912a62c91e9a48a10a9c8a2dbb"
+    },
+    {
+      "size": "1920x1080",
+      "phaseLuma": [
+        105.755367,
+        100.881569,
+        73.135559
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0.11912,
+      "residentialSha256": "c6ff07c7292a8380a4d60990926fd1e490b13efe88707511cddc870e449f6314"
+    }
+  ],
+  "ci": [
+    {
+      "id": 143489777629,
+      "name": "simulation",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 143489778015,
+      "name": "native",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489778259,
+      "name": "model",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 143489778843,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489778501,
+      "name": "natural (cleaner, 10 days, layout 2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489778821,
+      "name": "natural (adaptive, 10 days, layout 2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489779047,
+      "name": "natural (adaptive, 30 days, layout 3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489779156,
+      "name": "natural (adaptive, 30 days, layout 5)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489779236,
+      "name": "natural (adaptive, 30 days, layout 2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143489779356,
+      "name": "natural (adaptive, 30 days, layout 4)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "visual": {
+    "terrain": 4,
+    "materials": 4,
+    "composition": 4,
+    "landmarks": 5,
+    "capitalIdentity": 4,
+    "civilians": 3,
+    "ui": 4,
+    "accepted": false
+  }
+}
