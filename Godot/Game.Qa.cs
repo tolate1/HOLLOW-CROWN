@@ -42,8 +42,8 @@ public partial class Game : Control
             if((int)d["layoutVersion"]!=4)throw new Exception("New chronicle did not select layout 4");
             var destination=(JObject)hall["entrance"].DeepClone();
             // Invoke the same canvas pointer handler as an in-game click on the hall footprint.
-            var hit=hall["footprint"]??hall;
-            var click=canvas.WorldToCanvas(new Vector2((float)hit["x"]+(float)hit["w"]/2,(float)hit["y"]+(float)hit["h"]/2));
+            var hallFootprint=hall["footprint"]??hall;
+            var click=canvas.WorldToCanvas(new Vector2((float)hallFootprint["x"]+(float)hallFootprint["w"]/2,(float)hallFootprint["y"]+(float)hallFootprint["h"]/2));
             canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true,Position=click});
             if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
             SetMode(ViewMode.Map);
