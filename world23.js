@@ -45,7 +45,7 @@ function createLogistics(B){
  moveShipments(n);npcTrade(n);
  }validate(n);return n;}
  function travel(w,id){validate(w);if(!B.neighbors(w).some(s=>s.id===id)||w.hero.vitals.fatigue>=85||w.hero.vitals.health<=20)fail("Нет дороги или нужен отдых");const n=advance(w);n.hero.location=id;n.hero.vitals.fatigue=Math.min(100,n.hero.vitals.fatigue+8);event(n,"Прибытие: "+local(n).name);return n;}
- function district(w,id){const d=B.district(w,id),list=[...d.buildings],i=list.length;list.push({id:id+":warehouse",settlement:id,type:"warehouse",label:"Торговый склад",owner:"public",stage:3,level:warehouse(w,id).capacity/40,x:12+i%4*78,y:12+Math.floor(i/4)*70,w:58,h:46});return {...d,buildings:list,height:Math.ceil(list.length/4)*70+24};}
+ function district(w,id){const d=B.district(w,id),list=[...d.buildings],i=list.length;list.push({id:id+":warehouse",settlement:id,type:"warehouse",label:"Торговый склад",owner:"public",stage:3,level:warehouse(w,id).capacity/40,x:12+i%4*78,y:12+Math.floor(i/4)*70,w:58,h:46});return B.layoutDistrict({...d,buildings:list,height:Math.ceil(list.length/4)*70+24});}
  const api={...B,version:9,modes,generate,encode,decode,validate,advance,travel,district,warehouse,room,route,quote,store,expand,collect,dispatch};
  for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel","upgrade","operate","work","talk","gift","petition","study","joinBloc","leaveBloc","campaign","nominate","propose","read","research","permit","settle","rite","cast","eat","autoMeal","rest","borrow","repay","hire","fire"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
  return Object.freeze(api);

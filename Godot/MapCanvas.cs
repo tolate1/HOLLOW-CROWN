@@ -78,11 +78,11 @@ public partial class MapCanvas : Control
         DrawSettlement();
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
-    void Actor(Vector2 p,int kind,int dir,int phase,float size)
+    void Actor(Vector2 p,int kind,int dir,int phase,float size,Color? tint=null)
     {
         if(atlas==null){DrawCircle(p,5,C("d4b68a"));return;}
         int n=Math.Clamp(kind*32+dir*8+phase,0,287);
-        DrawTextureRectRegion(atlas,new Rect2(p-new Vector2(size/2,size*.625f),new Vector2(size,size)),new Rect2(n%18*64,n/18*64,64,64));
+        DrawTextureRectRegion(atlas,new Rect2(p-new Vector2(size/2,size*.625f),new Vector2(size,size)),new Rect2(n%18*64,n/18*64,64,64),tint??Colors.White);
     }
     void DrawBattle()
     {

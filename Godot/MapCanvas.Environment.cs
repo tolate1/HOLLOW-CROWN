@@ -51,23 +51,37 @@ public partial class MapCanvas
             int v=Grain(x,y,13)%100;
             if(v<24)Tile(x,y,Math.Min(2,w-x),Math.Min(1,h-y),v<8?"45533c":"687252");
         }
-        for(int y=64;y<h;y+=70)
+        foreach(var road in district.Streets)
         {
-            Tile(0,y-8,w,16,"49483b");Tile(0,y-6,w,12,"8e8266");
-            Stroke(0,y-6,w,y-6,"b0a180");Stroke(0,y+6,w,y+6,"6c614d");
+            var points=road.Points.Select(p=>At(P(p))).ToArray();if(points.Length<2)continue;
+            float width=road.Kind=="main"?12:road.Kind=="lane"?9:5;
+            DrawPolyline(points,C("4b493b"),(width+3)*zoom,true);
+            DrawPolyline(points,C(road.Kind=="main"?"998b6f":"85795d"),width*zoom,true);
+            for(int i=1;i<road.Points.Count;i++)
+            {
+                var a=P(road.Points[i-1]);var b=P(road.Points[i]);var delta=b-a;float len=delta.Length();if(len<1)continue;
+                var dir=delta/len;var normal=new Vector2(-dir.Y,dir.X);
+                for(float t=2;t<len;t+=3)
+                {
+                    int hash=Grain((int)(a.X+dir.X*t),(int)(a.Y+dir.Y*t),19);
+                    var p=a+dir*t+normal*((hash%5)-2)*(width/7);
+                    Tile(p.X,p.Y,1+(hash%2),1,hash%2==0?"b0a081":"6f6552");
+                }
+            }
         }
-        for(int x=6;x<w;x+=78)
+        if(district.Plaza!=null)
         {
-            Tile(x-5,0,10,h,"514c3c");Tile(x-4,0,8,h,"8a7b60");
+            var p=district.Plaza;float x=p.Position.X,y=p.Position.Y;
+            Tile(x,y,p.Width,p.Height,"928871");
+            for(int j=1;j<p.Height-1;j+=3)for(int i=1;i<p.Width-2;i+=5)Tile(x+i,y+j,3,2,Grain(i,j)%2==0?"a79a7f":"7b735e");
         }
-        for(int y=1;y<h-2;y+=3)for(int x=1;x<w-3;x+=4)
+        // Ground vegetation is decorative and never creates new collision obstacles.
+        for(int y=5;y<h-5;y+=11)for(int x=5;x<w-5;x+=9)
         {
-            bool road=Math.Abs((y+6)%70-0)<=5||(y+6)%70>=65||Math.Abs((x+72)%78)<=3||(x+72)%78>=75;
-            if(!road)continue;
-            int k=Grain(x,y,31)%6;Tile(x,y,2+(k%2),1,k<2?"71654f":k<4?"a39678":"95876b");
+            if(Grain(x,y,54)%6!=0||district.Buildings.Any(b=>x>=b.Position.X-4&&x<=b.Position.X+b.Width+4&&y>=b.Position.Y-4&&y<=b.Position.Y+b.Height+4))continue;
+            bool roadside=district.Streets.Any(r=>r.Points.Zip(r.Points.Skip(1),(a,b)=>{var aa=P(a);var dd=P(b)-aa;return (new Vector2(x,y)-(aa+dd*Math.Clamp((new Vector2(x,y)-aa).Dot(dd)/Math.Max(1,dd.LengthSquared()),0,1))).Length()<9;}).Any(v=>v));
+            if(!roadside){Tile(x,y,2,2,"414e38");Tile(x-1,y-1,2,1,"788158");Tile(x+1,y-2,1,2,"68784a");}
         }
-        // Soft shoulders and worn paths disrupt the rigid street grid without adding collision obstacles.
-        for(int yy=64;yy<h;yy+=70)for(int xx=14;xx<w-14;xx+=6){int k=Grain(xx,yy,77)%5;Tile(xx,yy-8-k%2,3,1,k<2?"6b7051":"918568");Tile(xx+2,yy+7+k%2,2,1,"67694d");}
         // Dirt follows the simulation, not an unrelated decorative random value.
         for(int i=0;i<Math.Clamp(district.Dirt,0,100)/3;i++)
         {
@@ -98,10 +112,10 @@ public partial class MapCanvas
             return;
         }
         // Distinct footprints within the stable navigation lot. The door anchor never moves.
-        float entranceX=x+28;
-        int variant=Grain((int)x,(int)y,41)%3;
-        bool landmark=type=="castle"||type=="church"||type=="hall";
-        if(!landmark){float inset=type=="house"?5+variant*2:type=="forge"?5:type=="farm"?9:2+variant*2;x+=inset;w-=2*inset;float top=type=="farm"?9:variant*3;y+=top;h-=top;}
+        float entranceX=b.Entrance.X;
+        // Approach is stable; the visible footprint may be smaller and staggered.
+        float entryBottom=y+h;
+        Tile(entranceX-5,entryBottom,10,Math.Max(0,b.Entrance.Y-entryBottom+1),"93856a");
         if(type=="farm")
         {
             Tile(x,y,w,h,"62583f");
@@ -214,12 +228,12 @@ public partial class MapCanvas
             foreach(var b in district.Buildings.OrderBy(b=>b.Position.Y))Building(b);
         }
         var hp=VisualHero??P(district.Hero);
-        var actors=district.Residents.Select(p=>(Point:P(p),Hero:false)).Append((Point:hp,Hero:true)).OrderBy(p=>p.Point.Y);
+        var actors=district.Residents.Select(p=>(Point:P(p.Position),Hero:false,Job:p.Job)).Append((Point:hp,Hero:true,Job:"hero")).OrderBy(p=>p.Point.Y);
         foreach(var a in actors)
         {
             var p=At(a.Point);float r=Math.Max(2,zoom*2);
             DrawSetTransform(p+new Vector2(0,1),0,new Vector2(1,.45f));DrawCircle(Vector2.Zero,r,C("36392e"));DrawSetTransform(Vector2.Zero,0,Vector2.One);
-            Actor(p,a.Hero?0:6,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(12,zoom*12));
+            Actor(p,a.Job=="guard"&&!a.Hero?6:0,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(14,zoom*15),a.Hero?Colors.White:a.Job=="guard"?Colors.White:a.Job=="farm"?C("c5ba97"):a.Job=="smith"?C("aeb9b0"):C("d0c3ad"));
         }
         if(!district.Indoor&&district.Phase>=2)
         {
@@ -228,10 +242,10 @@ public partial class MapCanvas
         }
         if(!district.Indoor)
         {
-            var near=district.Buildings.OrderBy(b=>hp.DistanceTo(new Vector2(b.Position.X+28,b.Position.Y+52))).FirstOrDefault();
-            if(near!=null&&hp.DistanceTo(new Vector2(near.Position.X+28,near.Position.Y+52))<=9)
+            var near=district.Buildings.OrderBy(b=>hp.DistanceTo(P(b.Entrance))).FirstOrDefault();
+            if(near!=null&&hp.DistanceTo(P(near.Entrance))<=9)
             {
-                var label=near.Label??"";var p=At(new Vector2(near.Position.X+28,near.Position.Y+52));
+                var label=near.Label??"";var p=At(P(near.Entrance));
                 var extent=ThemeDB.FallbackFont.GetStringSize(label,HorizontalAlignment.Left,-1,12);
                 var loc=new Vector2(Math.Clamp(p.X-extent.X/2,4,Math.Max(4,Size.X-extent.X-8)),Math.Clamp(p.Y+17,16,Math.Max(16,Size.Y-4)));
                 DrawRect(new Rect2(loc-new Vector2(4,13),extent+new Vector2(8,3)),new Color(.12f,.14f,.12f,.9f));TextAt(loc,label,12);

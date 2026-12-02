@@ -1,8 +1,8 @@
 // District preview traversal; session position is not saved in chronicles.
 function createDistrictNavigation(){
  const start={x:6,y:64},step=2;
- function passable(d,x,y){return Number.isInteger(x)&&Number.isInteger(y)&&x%2===0&&y%2===0&&x>=4&&y>=4&&x<=d.width-4&&y<=d.height-4&&!d.buildings.some(b=>x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-2&&y<=b.y+b.h+2);}
- function entrance(b){return {x:b.x+28,y:b.y+52};}
+ function passable(d,x,y){return Number.isInteger(x)&&Number.isInteger(y)&&x%2===0&&y%2===0&&x>=4&&y>=4&&x<=d.width-4&&y<=d.height-4&&!d.buildings.some(b=>{const f=b.footprint||b;return x>=f.x-2&&x<=f.x+f.w+2&&y>=f.y-2&&y<=f.y+f.h+2;});}
+ function entrance(b){return b.entrance?{...b.entrance}:{x:b.x+28,y:b.y+52};}
  function move(d,p,dx,dy){if(Math.abs(dx)+Math.abs(dy)!==step||!Number.isInteger(dx)||!Number.isInteger(dy))return p;const x=p.x+dx,y=p.y+dy;return passable(d,x,y)?{x,y}:p;}
  function route(d,a,b){
  if(!passable(d,a.x,a.y)||!passable(d,b.x,b.y))return null;
