@@ -31,13 +31,16 @@ def verify(folder, width, height, schema):
     if 'commutingResidents' in report and report['commutingResidents']<1: errors.append('no phase commutes')
     if 'testedRooms' in report:
         rooms=report['testedRooms']
-        if len(set(rooms))<3 or report.get('interiorArtAssets')!=17: errors.append('interior coverage incomplete')
+        if len(set(rooms))<3 or report.get('interiorArtAssets')!=26: errors.append('interior coverage incomplete')
         required += tuple('12-room-'+r for r in rooms)
         if 'roomSizes' in report and len(set(report['roomSizes']))<3: errors.append('room geometry diversity')
         if 'partitionedRooms' in report and report['partitionedRooms']<3: errors.append('partitioned rooms missing')
     if report.get('roomLightingVerified'):
         if report.get('roomWorkers',0)<1: errors.append('market workers missing')
         required += ('13-room-market-day','13-room-market-night')
+    if report.get('roomInteractionVerified'):
+        if report.get('roomWorking',0)<1: errors.append('working poses missing')
+        required += ('14-room-resident',)
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():

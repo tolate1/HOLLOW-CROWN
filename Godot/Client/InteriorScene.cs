@@ -4,7 +4,7 @@ using System.Linq;
 namespace HollowCrown.Client
 {
     public sealed record RoomLamp(RenderPoint Position,float Radius,float Power,string Kind);
-    public sealed record RoomOccupant(ResidentFrame Resident,RenderPoint Stand,int Direction);
+    public sealed record RoomOccupant(ResidentFrame Resident,RenderPoint Stand,int Direction,string Work="idle");
     public static class InteriorScene
     {
         public static IReadOnlyList<RoomLamp> Lamps(DistrictFrame frame)
@@ -22,6 +22,9 @@ namespace HollowCrown.Client
             float day=phase==0?.62f:phase==1?.38f:phase==2?.85f:1;
             return lamp.Power*day*(.94f+.06f*MathF.Sin((float)(cycle%1000)*5+lamp.Position.X*.27f));
         }
+        public static string WorkKind(ResidentFrame r,StationFrame s)=>r.Activity!="work"?"idle":(r.Job,s.Kind) switch{
+            ("smith","anvil")=>"hammer",("bake","oven")=>"bake",("scribe","shelf" or "table")=>"read",("merchant","counter")=>"count",("farm" or "wood" or "mason" or "bake","counter" or "crate")=>"sort",_=>"idle"};
+        public static float WorkMotion(RoomOccupant o,double time)=>o.Work=="idle"||!double.IsFinite(time)?0:(.5f+.5f*MathF.Sin((float)(time%1000)*(o.Work=="hammer"?9:4)+o.Stand.X*.13f));
         public static IReadOnlyList<RoomOccupant> Occupants(DistrictFrame frame)
         {
             if(!frame.Indoor||frame.RoomOccupants==null)return Array.Empty<RoomOccupant>();
@@ -34,7 +37,8 @@ namespace HollowCrown.Client
                 if(candidates.Count==0||result.Count>=2)break;
                 var points=new[]{new RenderPoint(s.Position.X+s.Width+10,s.Position.Y+s.Height),new RenderPoint(s.Position.X-10,s.Position.Y+s.Height),new RenderPoint(s.Position.X+8,s.Position.Y+s.Height+12)};
                 var stand=points.FirstOrDefault(Free);if(stand==default)continue;
-                result.Add(new(candidates[0],stand,stand.X>s.Position.X+s.Width/2?1:0));candidates.RemoveAt(0);
+                var worker=candidates.OrderBy(r=>WorkKind(r,s)=="idle"?1:0).ThenBy(r=>r.Id,StringComparer.Ordinal).First();
+                result.Add(new(worker,stand,stand.X>s.Position.X+s.Width/2?1:0,WorkKind(worker,s)));candidates.Remove(worker);
             }
             return Array.AsReadOnly(result.ToArray());
         }

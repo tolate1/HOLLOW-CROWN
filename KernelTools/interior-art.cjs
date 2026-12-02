@@ -3,10 +3,50 @@ const fs=require('node:fs'),path=require('node:path');
 function art(){
  const assets={};
  function make(name,w,h,draw){let s=[];const r=(x,y,w,h,c)=>s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#${c}"/>`),p=(points,c)=>s.push(`<polygon points="${points}" fill="#${c}"/>`);draw(r,p);assets[name]=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">\n${s.join("\n")}\n</svg>\n`}
- make("wood",32,32,(r)=>{r(0,0,32,32,"635440");for(let y=0;y<32;y+=8){r(0,y,32,7,["827052","786448","8b7656","76634a"][y/8]);r(0,y,32,1,"9c8663");for(let x=(y%16===0?10:21);x<32;x+=24)r(x,y,1,7,"524739");for(let x=3;x<29;x+=7)r(x,y+3+(x%2),4,1,"6e5d45")}});
- make("stone",32,32,(r)=>{r(0,0,32,32,"56564a");for(let y=0;y<32;y+=8)for(let x=0;x<32;x+=8){r(x+1,y+1,7,7,["77796a","818274","727668","868475"][(x/8+y/8)%4]);r(x+1,y+1,6,1,"969586");r(x+1,y+7,7,1,"626459")}});
- make("earth",32,32,(r)=>{r(0,0,32,32,"695b43");let z=179;for(let i=0;i<110;i++){z=(Math.imul(z,1664525)+1013904223)>>>0;let x=(z>>>8)%30;z=(Math.imul(z,1664525)+1013904223)>>>0;let y=(z>>>8)%31;r(x,y,2,1,["79674b","594d3b","887459","62533e"][(z>>>16)%4])}});
- const wood=(r,x,y,w,h)=>{r(x,y,w,h,"574637");r(x+2,y+2,w-4,h-4,"9b7c54");for(let yy=y+5;yy<y+h-3;yy+=5)r(x+3,yy,w-6,1,"71593f");r(x+2,y+2,w-4,2,"c0a176");r(x+w-4,y+2,2,h-4,"705539")};
+ // Larger low-contrast textures. Variation is generated once and tiled in world units.
+ function rng(seed){let z=seed>>>0;return n=>{z=(Math.imul(z,1664525)+1013904223)>>>0;return (z>>>8)%n;};}
+ for(let variant=0;variant<3;variant++){
+ const rand=rng(881+variant*771);
+ make(variant===0?"wood":"wood"+variant,64,64,(r,p)=>{
+ r(0,0,64,64,"6c5a43");
+ for(let y=0;y<64;y+=8){
+ const palette=["79664d","806c50","75634b","7b684e","78664b"];
+ r(0,y,64,8,palette[rand(palette.length)]);
+ r(0,y,64,1,"887459");r(0,y+7,64,1,"63543e");
+ let joint=8+rand(40);r(joint,y,1,7,"63543e");
+ for(let k=0;k<14;k++){const x=rand(61),len=2+rand(9);r(x,y+2+rand(5),Math.min(64-x,len),1,["746149","857154","6e5d45"][rand(3)]);}
+ }
+ });
+ make(variant===0?"stone":"stone"+variant,64,64,(r,p)=>{
+ r(0,0,64,64,"67685c");
+ for(let y=0;y<64;y+=8){let x=-((y/8%2)*8);
+ while(x<64){const len=12+rand(9),l=Math.max(0,x),right=Math.min(64,x+len);if(right>l){
+ const c=["797a6d","74766a","7d7e71","77786b","808073"][rand(5)];
+ r(l,y,right-l,7,c);r(l,y,right-l,1,"88897b");
+ for(let i=0;i<5;i++){const xx=l+rand(Math.max(1,right-l));r(xx,y+2+rand(4),Math.min(2,right-xx),1,["717367","858578","77796d"][rand(3)]);}
+ }x+=len+1;}
+ }
+ });
+ make(variant===0?"earth":"earth"+variant,64,64,(r)=>{
+ r(0,0,64,64,"695c47");
+ for(let i=0;i<440;i++){const x=rand(64),y=rand(64);r(x,y,Math.min(1+rand(4),64-x),1,["6d604b","72634c","625641","79694f","655944"][rand(5)]);}
+ });
+ }
+ make("window",48,32,(r,p)=>{
+ r(1,1,46,30,"46483e");p("4,30 4,12 12,4 36,4 44,12 44,30","a6a18a");
+ p("8,28 8,14 15,8 33,8 40,14 40,28","424d49");
+ r(23,8,2,20,"a89e80");r(8,18,32,2,"a89e80");r(2,29,44,3,"777660");
+ r(11,14,10,3,"7e8d80");r(27,21,10,3,"6e8076");
+ });
+ make("rug",48,80,(r,p)=>{
+ r(0,0,48,80,"5c4938");r(2,3,44,74,"876a4d");r(5,6,38,68,"785d47");
+ r(7,8,34,64,"947451");r(9,10,30,60,"78614c");
+ for(let y=15;y<70;y+=12){p(`24,${y-4} 31,${y} 24,${y+4} 17,${y}`,"b19868");p(`24,${y-2} 28,${y} 24,${y+2} 20,${y}`,"67513c");}
+ for(let x=3;x<46;x+=4){r(x,0,2,3,"ad9670");r(x,77,2,3,"ad9670");}
+ });
+ make("sconce",16,24,(r,p)=>{r(5,9,6,13,"555044");r(3,10,10,3,"927a54");r(6,5,4,8,"c4aa7c");r(7,1,2,5,"e0ac62");r(7,2,1,2,"f3d9a1");});
+
+ const wood=(r,x,y,w,h)=>{r(x,y,w,h,"574637");r(x+2,y+2,w-4,h-4,"9b7c54");for(let yy=y+5;yy<y+h-3;yy+=7){r(x+3,yy,w-6,1,"856a49");for(let xx=x+5;xx<x+w-8;xx+=11){r(xx,yy+2,Math.min(6,x+w-xx-3),1,"a58960");r(xx+2,yy+3,2,1,"786045");}}r(x+2,y+2,w-4,2,"c0a176");r(x+w-4,y+2,2,h-4,"705539")};
  const book=(r,x,y,c)=>{r(x,y,4,9,c);r(x+1,y+1,1,7,"b4a07b");r(x+3,y+1,1,7,"4e4437")};
  const table=(r,p)=>{r(5,39,94,10,"3b392e");r(12,21,6,27,"5b4935");r(84,21,6,27,"4f4030");wood(r,5,7,94,28);p("5,35 99,35 94,40 10,40","6a5139")};
  make("table",104,52,(r,p)=>{table(r,p);r(36,13,22,12,"c3b28e");r(38,15,18,1,"82745b");r(39,18,16,1,"82745b");r(70,13,5,7,"545b54");r(72,10,1,4,"d2b778")});
@@ -24,4 +64,4 @@ function art(){
  return assets;
 }
 for(const [name,svg] of Object.entries(art())){const file=path.join(__dirname,'../Godot/Art/Interior',name+'.svg');if(process.argv.includes('--check')){if(fs.readFileSync(file,'utf8')!==svg)throw Error('Stale '+name);}else fs.writeFileSync(file,svg);}
-console.log('Interior art: 15 deterministic resources');
+console.log('Interior art: 24 deterministic resources');

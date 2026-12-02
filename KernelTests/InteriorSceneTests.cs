@@ -15,6 +15,11 @@ public static class InteriorSceneTests
         var occupants=InteriorScene.Occupants(room);Check(occupants.Count==2,"two unique workers");Check(occupants.Select(o=>o.Resident.Id).Distinct().Count()==2,"identity");
         Check(occupants.SequenceEqual(InteriorScene.Occupants(room)),"deterministic");
         foreach(var o in occupants)foreach(var s in stations)Check(Math.Abs(o.Stand.X-s.Approach.X)+Math.Abs(o.Stand.Y-s.Approach.Y)>12,"clear approach");
+        Check(occupants.Any(o=>o.Work=="hammer"),"smith work animation");
+        var worker=occupants.First(o=>o.Work=="hammer");
+        Check(InteriorScene.WorkMotion(worker,0)!=InteriorScene.WorkMotion(worker,.13),"motion changes");
+        Check(InteriorScene.WorkMotion(worker with {Work="idle"},1)==0,"idle unchanged");
+        for(int i=0;i<100;i++){var value=InteriorScene.WorkMotion(worker,i*.07);Check(value>=0&&value<=1,"work motion bound");}
         Check(InteriorScene.Occupants(room with {RoomOccupants=Array.Empty<ResidentFrame>()}).Count==0,"no invented workers");
         Check(InteriorScene.Lamps(room with {Indoor=false}).Count==0,"outdoor unaffected");
         Console.WriteLine($"Interior scene checks: {n} passed");

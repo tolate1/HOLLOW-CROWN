@@ -47,7 +47,9 @@ public partial class MapCanvas : Control
     DistrictArt districtArt;
     InteriorArt interiorArt;
     public int InteriorArtCount=>interiorArt?.Count??0;
-    public int RoomOccupantCount=>district==null?0:InteriorScene.Occupants(district).Count;
+    System.Collections.Generic.IReadOnlyList<RoomOccupant> roomOccupants=Array.Empty<RoomOccupant>();
+    public int RoomOccupantCount=>roomOccupants.Count;
+    public int RoomWorkingCount=>roomOccupants.Count(o=>o.Work!="idle");
     System.Collections.Generic.IReadOnlyList<DistrictProp> scenery=Array.Empty<DistrictProp>();
     System.Collections.Generic.IReadOnlyList<ResidentLoop> residentLoops=Array.Empty<ResidentLoop>();
     double districtTime,redrawClock;
@@ -62,7 +64,7 @@ public partial class MapCanvas : Control
     static Vector2 P(RenderPoint p)=>new(p.X,p.Y);
     public void ShowMap(MapFrame value)
     {
-        map=value??throw new ArgumentNullException(nameof(value));district=null;battle=null;mode=ViewMode.Map;VisualHero=null;
+        map=value??throw new ArgumentNullException(nameof(value));district=null;battle=null;mode=ViewMode.Map;VisualHero=null;roomOccupants=Array.Empty<RoomOccupant>();
         QueueRedraw();
     }
     public void ShowDistrict(DistrictFrame value)
@@ -73,6 +75,7 @@ public partial class MapCanvas : Control
         var old=changed?residentLoops.ToDictionary(l=>l.Resident.Id,l=>ResidentAt(l).Position):null;
         bool keep=same&&!changed&&district.Residents.SequenceEqual(value.Residents)&&district.Buildings.SequenceEqual(value.Buildings);
         district=value;map=null;battle=null;mode=ViewMode.District;VisualHero=null;
+        roomOccupants=InteriorScene.Occupants(district);
         if(!keep){
             scenery=DistrictScenery.Plan(district);assignments=DistrictCommute.Assign(district,scenery);
             var stands=assignments.ToDictionary(a=>a.ResidentId,a=>a.Stand);
@@ -90,7 +93,7 @@ public partial class MapCanvas : Control
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
     {
-        battle=value??throw new ArgumentNullException(nameof(value));map=null;district=null;mode=ViewMode.Battle;VisualHero=null;
+        battle=value??throw new ArgumentNullException(nameof(value));map=null;district=null;mode=ViewMode.Battle;VisualHero=null;roomOccupants=Array.Empty<RoomOccupant>();
         heroMoving=heroMoves;enemyMoving=enemyMoves;QueueRedraw();
     }
     public void SetRoutePoint(Vector2? value)
@@ -117,16 +120,18 @@ public partial class MapCanvas : Control
         atlas=GD.Load<Texture2D>("res://Content/LegacyArt/actors.png");
         for(int i=1;i<=4;i++)stages[i]=GD.Load<Texture2D>("res://Content/LegacyArt/stage"+i+".png");
     }
-    Rect2 ResidentHitbox(ResidentLoop loop)
+    Rect2 ResidentHitbox(ResidentLoop loop)=>ResidentHitbox(loop.Resident,ResidentAt(loop).Position);
+    Rect2 ResidentHitbox(ResidentFrame resident,RenderPoint position)
     {
-        var feet=At(P(ResidentAt(loop).Position));
-        float height=Math.Max(12,(loop.Resident.Job=="child"?13:18)*zoom);
+        var feet=At(P(position));
+        float height=Math.Max(12,(resident.Job=="child"?13:18)*zoom);
         return new Rect2(feet-new Vector2(height*.34f,height*.875f),new Vector2(height*.68f,height));
     }
     public bool TryResidentPoint(Vector2 point,out string id)
     {
         id=null;
-        if(mode!=ViewMode.District||district==null||district.Indoor)return false;
+        if(mode!=ViewMode.District||district==null)return false;
+        if(district.Indoor){foreach(var o in roomOccupants.OrderByDescending(o=>o.Stand.Y))if(ResidentHitbox(o.Resident,o.Stand).HasPoint(point)){id=o.Resident.Id;return true;}return false;}
         foreach(var loop in residentLoops.OrderByDescending(l=>ResidentAt(l).Position.Y)){
             if(!ResidentHitbox(loop).HasPoint(point))continue;
             var feet=ResidentAt(loop).Position;
@@ -138,7 +143,8 @@ public partial class MapCanvas : Control
     }
     public Vector2? FirstResidentPoint()
     {
-        if(mode!=ViewMode.District||district==null||district.Indoor)return null;
+        if(mode!=ViewMode.District||district==null)return null;
+        if(district.Indoor){foreach(var o in roomOccupants){var point=ResidentHitbox(o.Resident,o.Stand).GetCenter();if(new Rect2(Vector2.Zero,Size).HasPoint(point))return point;}return null;}
         foreach(var loop in residentLoops){
             var p=ResidentHitbox(loop).GetCenter();
             if(new Rect2(Vector2.Zero,Size).HasPoint(p)&&TryResidentPoint(p,out _)&&!TryMarketPoint(p,out _))return p;
@@ -169,6 +175,20 @@ public partial class MapCanvas : Control
             if(TryResidentPoint(m.Position,out var id)&&ResidentClicked?.Invoke(id)==true){AcceptEvent();return;}
             var p=district.Indoor?InteriorArt.Resolve(district,raw):DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
+    }
+    void DrawRoomWorker(RoomOccupant o)
+    {
+        var feet=At(P(o.Stand));
+        districtArt.DrawResident(this,o.Resident,new ResidentPose(o.Stand,o.Direction,false,0),feet,zoom);
+        if(o.Work!="idle"){
+            float motion=InteriorScene.WorkMotion(o,districtTime),sign=o.Direction==1?-1:1;
+            var hand=feet+new Vector2(sign*4,-8)*zoom;
+            var end=hand+new Vector2(sign*(3+motion*2),-2-motion*3)*zoom;
+            DrawLine(hand,end,C("b59a72"),Math.Max(1,zoom),false);
+            if(o.Work=="hammer"){DrawLine(end-new Vector2(2,0)*zoom,end+new Vector2(2,0)*zoom,C("858c80"),Math.Max(1,zoom*1.5f));}
+            else DrawRect(new Rect2(end-new Vector2(1,1)*zoom,new Vector2(3,2)*zoom),C("c3b28e"));
+        }
+        if(o.Resident.Id==SelectedResidentId)DrawArc(feet,Math.Max(3,zoom*4),0,Mathf.Tau,18,C("d4bd87"),Math.Max(1,zoom*.5f),true);
     }
     public override void _Draw()
     {
@@ -253,11 +273,9 @@ public partial class MapCanvas : Control
         }else{
             var hp=VisualHero??P(district.Hero);
             interiorArt.Draw(this,district,offset,zoom,hp,districtTime,()=>{
-                foreach(var occupant in InteriorScene.Occupants(district).Where(o=>o.Stand.Y<=hp.Y))
-                    districtArt.DrawResident(this,occupant.Resident,new ResidentPose(occupant.Stand,occupant.Direction,false,0),At(P(occupant.Stand)),zoom);
+                foreach(var occupant in roomOccupants.Where(o=>o.Stand.Y<=hp.Y))DrawRoomWorker(occupant);
                 Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));
-                foreach(var occupant in InteriorScene.Occupants(district).Where(o=>o.Stand.Y>hp.Y))
-                    districtArt.DrawResident(this,occupant.Resident,new ResidentPose(occupant.Stand,occupant.Direction,false,0),At(P(occupant.Stand)),zoom);
+                foreach(var occupant in roomOccupants.Where(o=>o.Stand.Y>hp.Y))DrawRoomWorker(occupant);
             });
         }
     }
