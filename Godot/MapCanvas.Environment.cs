@@ -45,21 +45,15 @@ public partial class MapCanvas
     }
     void Ground(float w,float h)
     {
-        string ground=district.SettlementType=="столица"?"666551":district.SettlementType=="деревня"?"505e42":"596048";
-        Tile(0,-30,w,h+30,ground);
-        for(int i=0;i<6;i++)DrawRect(Rect(0,-30+i*5,w,5),new Color(.15f,.18f,.14f,(6-i)*.075f));
-        DrawTerrainPatches(w,h);
-        for(int y=0;y<h;y+=3)for(int x=0;x<w;x+=3)
-        {
-            int v=Grain(x,y,13)%100;
-            if(v<24)Tile(x,y,Math.Min(2,w-x),Math.Min(1,h-y),v<8?"45533c":"687252");
-        }
+        DrawLandscape(w,h);
+        GroundWear();
         foreach(var road in district.Streets)
         {
             var points=road.Points.Select(p=>At(P(p))).ToArray();if(points.Length<2)continue;
             float width=road.Kind=="main"?12:road.Kind=="lane"?9:5;
-            DrawPolyline(points,C("4b493b"),(width+3)*zoom,true);
-            DrawPolyline(points,C(road.Kind=="main"?"998b6f":"85795d"),width*zoom,true);
+            DrawPolyline(points,new Color(.43f,.40f,.29f,.30f),(width+7)*zoom,true);
+            DrawPolyline(points,C("625a45"),(width+3)*zoom,true);
+            DrawPolyline(points,C(road.Kind=="main"?(district.SettlementType=="деревня"?"8b7b5c":"998b6f"):"85795d"),width*zoom,true);
             for(int i=1;i<road.Points.Count;i++)
             {
                 var a=P(road.Points[i-1]);var b=P(road.Points[i]);var delta=b-a;float len=delta.Length();if(len<1)continue;
@@ -68,7 +62,7 @@ public partial class MapCanvas
                 {
                     int hash=Grain((int)(a.X+dir.X*t),(int)(a.Y+dir.Y*t),19);
                     var p=a+dir*t+normal*((hash%5)-2)*(width/7);
-                    if(road.Kind=="main")
+                    if(road.Kind=="main"&&district.SettlementType!="деревня")
                     {
                         for(int lane=-1;lane<=1;lane++)
                         {
@@ -90,7 +84,7 @@ public partial class MapCanvas
         // Ground vegetation is decorative and never creates new collision obstacles.
         for(int y=5;y<h-5;y+=11)for(int x=5;x<w-5;x+=9)
         {
-            if(Grain(x,y,54)%6!=0||district.Buildings.Any(b=>x>=b.Position.X-4&&x<=b.Position.X+b.Width+4&&y>=b.Position.Y-4&&y<=b.Position.Y+b.Height+4))continue;
+            if(Field(x,y,26,LandSalt()+33)<.51f||Grain(x,y,54)%4!=0||district.Buildings.Any(b=>x>=b.Position.X-4&&x<=b.Position.X+b.Width+4&&y>=b.Position.Y-4&&y<=b.Position.Y+b.Height+4))continue;
             bool roadside=district.Streets.Any(r=>r.Points.Zip(r.Points.Skip(1),(a,b)=>{var aa=P(a);var dd=P(b)-aa;return (new Vector2(x,y)-(aa+dd*Math.Clamp((new Vector2(x,y)-aa).Dot(dd)/Math.Max(1,dd.LengthSquared()),0,1))).Length()<9;}).Any(v=>v));
             if(!roadside){Tile(x,y,2,2,"414e38");Tile(x-1,y-1,2,1,"788158");Tile(x+1,y-2,1,2,"68784a");}
         }

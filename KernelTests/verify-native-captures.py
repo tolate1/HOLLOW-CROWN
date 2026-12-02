@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import struct
 
-FRAMES = ('01-world', '02-district', '03-arrival', '04-combat', '05-combat-motion', '06-returned', '07-interior', '08-village', '09-capital', '10-dusk', '11-night')
+FRAMES = ('01-world', '02-district', '03-arrival', '04-combat', '05-combat-motion', '06-returned', '07-interior', '08-village', '09-capital', '10-dusk', '11-night', '12-close-view')
 
 def verify(folder, width, height, schema):
     report = json.loads((folder / 'runtime-report.json').read_text(encoding='utf-8'))
@@ -15,6 +15,8 @@ def verify(folder, width, height, schema):
         errors.append('runtime status, graphical mode or schema mismatch')
     if report.get('audioAssets') != 9 or not isinstance(report.get('audioEvents'), int) or report['audioEvents'] < 1:
         errors.append('audio asset/event coverage incomplete')
+    for key in ('detailCameraVerified','compactStatusVerified','terrainCacheVerified'):
+        if report.get(key) is not True: errors.append(key + ': missing')
     p = report.get('phaseLuma', {})
     if report.get('pointerApproachVerified') is not True:
         errors.append('pointer-to-entrance coverage missing')

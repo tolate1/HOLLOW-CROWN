@@ -15,22 +15,32 @@ public partial class MapCanvas : Control
     public Action<Vector2> TargetClicked;
     Vector2 offset;
     float zoom=1;
+    bool districtDetail;
+    public bool DistrictDetail=>districtDetail;
+    public float ViewScale=>zoom;
+    public Action DetailChanged;
+    public void SetDistrictDetail(bool enabled)
+    {
+        if(mode!=ViewMode.District||district==null||district.Indoor)return;
+        if(districtDetail==enabled)return;districtDetail=enabled;UpdateDistrictCamera();QueueRedraw();DetailChanged?.Invoke();
+    }
     Texture2D atlas;
     readonly System.Collections.Generic.Dictionary<int,Texture2D> stages=new();
     static Vector2 P(RenderPoint p)=>new(p.X,p.Y);
     public void ShowMap(MapFrame value)
     {
-        map=value??throw new ArgumentNullException(nameof(value));district=null;battle=null;mode=ViewMode.Map;VisualHero=null;
+        districtDetail=false;map=value??throw new ArgumentNullException(nameof(value));district=null;battle=null;mode=ViewMode.Map;VisualHero=null;
         QueueRedraw();
     }
     public void ShowDistrict(DistrictFrame value)
     {
+        if(district==null||district.Indoor!=value.Indoor||district.SettlementId!=value.SettlementId)districtDetail=false;
         district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;
         QueueRedraw();
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
     {
-        battle=value??throw new ArgumentNullException(nameof(value));map=null;district=null;mode=ViewMode.Battle;VisualHero=null;
+        districtDetail=false;battle=value??throw new ArgumentNullException(nameof(value));map=null;district=null;mode=ViewMode.Battle;VisualHero=null;
         heroMoving=heroMoves;enemyMoving=enemyMoves;QueueRedraw();
     }
     public void SetRoutePoint(Vector2? value)
@@ -58,9 +68,11 @@ public partial class MapCanvas : Control
     }
     public override void _GuiInput(InputEvent e)
     {
+        if(e is InputEventMouseButton wheel&&wheel.Pressed&&mode==ViewMode.District&&district!=null&&!district.Indoor&&(wheel.ButtonIndex==MouseButton.WheelUp||wheel.ButtonIndex==MouseButton.WheelDown))
+        {SetDistrictDetail(wheel.ButtonIndex==MouseButton.WheelUp);AcceptEvent();return;}
         if(e is InputEventMouseButton m&&m.Pressed&&m.ButtonIndex==MouseButton.Left&&mode==ViewMode.District&&district!=null)
         {
-            var p=(m.Position-offset)/zoom;
+            UpdateDistrictCamera();var p=(m.Position-offset)/zoom;
             var target=RenderProjection.ResolveTarget(district,new RenderPoint(p.X,p.Y));TargetClicked?.Invoke(P(target));
         }
     }
@@ -74,10 +86,23 @@ public partial class MapCanvas : Control
         float minX=pos.Values.Min(p=>p.X)-12,maxX=pos.Values.Max(p=>p.X)+12,minY=pos.Values.Min(p=>p.Y)-12,maxY=pos.Values.Max(p=>p.Y)+12;Fit(maxX-minX,maxY-minY,minX,minY);
         DrawChart(towns,pos,minX,minY,maxX,maxY);
     }
+    void UpdateDistrictCamera()
+    {
+        if(district.Indoor){Fit(district.Width,district.Height);return;}
+        Fit(district.Width+12,district.Height+38,-6,-32);
+        if(!districtDetail)return;
+        zoom*=2.35f;
+        var center=VisualHero??P(district.Hero);
+        float ClampAxis(float wanted,float view,float lo,float hi)
+        {
+            float min=view-hi*zoom,max=-lo*zoom;
+            return min<=max?Math.Clamp(wanted,min,max):(min+max)/2;
+        }
+        offset=new Vector2(ClampAxis(Size.X/2-center.X*zoom,Size.X,-24,district.Width+24),ClampAxis(Size.Y/2-center.Y*zoom,Size.Y,-42,district.Height+24));
+    }
     void DrawDistrict()
     {
-        if(district.Indoor)Fit(district.Width,district.Height);else Fit(district.Width,district.Height+30,0,-30);
-        DrawSettlement();
+        UpdateDistrictCamera();DrawSettlement();
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}
     void Actor(Vector2 p,int kind,int dir,int phase,float size,Color? tint=null)

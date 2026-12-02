@@ -58,6 +58,16 @@ public partial class Game : Control
             if((int)world["hero"]["scene"]["x"]!=(int)destination["x"]||(int)world["hero"]["scene"]["y"]!=(int)destination["y"])throw new Exception("Route endpoint");
             if(message.Text!="Действие выполнено")throw new Exception("Arrival action feedback missing");
             await Capture("03-arrival");
+            // Actual wheel input selects close view; the world state must be unchanged.
+            var detailWorld=world.DeepClone();float overviewScale=canvas.ViewScale;int builds=canvas.TerrainBuilds;
+            canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.WheelUp,Pressed=true,Position=canvas.Size/2});
+            await Capture("12-close-view");
+            if(!canvas.DistrictDetail||canvas.ViewScale<overviewScale*2||!JToken.DeepEquals(world,detailWorld)||canvas.TerrainBuilds!=builds)throw new Exception("Detail camera or terrain cache");
+            if(!compactStatus.Visible||info.Visible)throw new Exception("Compact status default");
+            detailsButton.EmitSignal(Button.SignalName.Pressed);if(!info.Visible)throw new Exception("Full status accessibility");
+            detailsButton.EmitSignal(Button.SignalName.Pressed);if(info.Visible)throw new Exception("Compact status restore");
+            canvas._GuiInput(new InputEventMouseButton{ButtonIndex=MouseButton.WheelDown,Pressed=true,Position=canvas.Size/2});
+            if(canvas.DistrictDetail||!JToken.DeepEquals(world,detailWorld))throw new Exception("Overview restore");
             // Exercise a real interior at the same hall used for the route test.
             Execute("enter",new JArray((string)hall["id"]));
             if(world["hero"]["room"] is not JObject||canvas.DisplayMode!=ViewMode.District)throw new Exception("Interior render mode");
@@ -99,7 +109,7 @@ public partial class Game : Control
             }
             if(!qaHeadless&&!(phaseLuma.Count==3&&phaseLuma["09-capital"]>phaseLuma["10-dusk"]&&phaseLuma["11-night"]<phaseLuma["09-capital"]*.85&&phaseLuma["11-night"]<phaseLuma["10-dusk"]))throw new Exception("Lighting contrast regression");
             Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["pointerApproachVerified"]=true,["detailCameraVerified"]=true,["compactStatusVerified"]=true,["terrainCacheVerified"]=true,["phaseLuma"]=JObject.FromObject(phaseLuma),["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

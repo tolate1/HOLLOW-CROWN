@@ -146,6 +146,7 @@ public partial class MapCanvas
         else if(kind==1)
         {
             // Overgrown vacant plot; shrubs stay inside the already blocked footprint.
+            if(w>34&&h>30)Tree(x+w*.48f,y+h*.63f,Math.Min(9,h*.20f),Grain((int)x,(int)y,19));
             for(int j=7;j<h-6;j+=10)for(int i=7;i<w-6;i+=11)
             {
                 if(Grain((int)x+i,(int)y+j,7)%4==0)continue;
@@ -167,7 +168,7 @@ public partial class MapCanvas
     void DrawEvening()
     {
         bool night=district.Phase==3;
-        DrawRect(Rect(0,-30,district.Width,district.Height+30),night?new Color(.08f,.13f,.24f,.46f):new Color(.49f,.26f,.12f,.15f));
+        DrawRect(Rect(-TerrainPad,-TerrainPad,district.Width+TerrainPad*2,district.Height+TerrainPad*2),night?new Color(.08f,.13f,.24f,.46f):new Color(.49f,.26f,.12f,.15f));
         if(!night)return;
         foreach(var b in district.Buildings)
         {
