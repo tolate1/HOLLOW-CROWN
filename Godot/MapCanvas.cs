@@ -15,7 +15,21 @@ public partial class MapCanvas : Control
     public int AnimatedResidentCount=>districtArt?.AnimatedResidents??0;
     public int SmokeSourceCount=>smoke.Count;
     public int MarketStallCount=>scenery.Count(p=>p.Kind.StartsWith("stall"));
-    public RenderPoint[] ResidentPositions()=>residentLoops.Select(l=>DistrictLife.Sample(l,districtTime).Position).ToArray();
+    public RenderPoint[] ResidentPositions()=>residentLoops.Select(l=>ResidentAt(l).Position).ToArray();
+    System.Collections.Generic.IReadOnlyList<MarketAssignment> assignments=Array.Empty<MarketAssignment>();
+    readonly System.Collections.Generic.Dictionary<string,ResidentJourney> journeys=new();
+    double journeyStart;
+    public int AssignedVendors=>assignments.Count;
+    public int CommutingResidents=>journeys.Count;
+    ResidentPose ResidentAt(ResidentLoop loop)
+    {
+        if(journeys.TryGetValue(loop.Resident.Id,out var journey)){
+            double elapsed=districtTime-journeyStart;
+            if(elapsed<=DistrictCommute.Duration(journey))return DistrictCommute.Sample(journey,elapsed);
+            return DistrictLife.Sample(loop,elapsed-DistrictCommute.Duration(journey)-loop.Offset);
+        }
+        return DistrictLife.Sample(loop,districtTime);
+    }
     System.Collections.Generic.IReadOnlyList<SmokeSource> smoke=Array.Empty<SmokeSource>();
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
@@ -48,7 +62,25 @@ public partial class MapCanvas : Control
     }
     public void ShowDistrict(DistrictFrame value)
     {
-        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);residentLoops=DistrictLife.Plan(district,scenery);smoke=DistrictAtmosphere.Plan(district);
+        if(value==null)throw new ArgumentNullException(nameof(value));
+        bool same=mode==ViewMode.District&&district!=null&&!district.Indoor&&!value.Indoor&&district.ArtSeed==value.ArtSeed;
+        bool changed=same&&district.Phase!=value.Phase;
+        var old=changed?residentLoops.ToDictionary(l=>l.Resident.Id,l=>ResidentAt(l).Position):null;
+        bool keep=same&&!changed&&district.Residents.SequenceEqual(value.Residents)&&district.Buildings.SequenceEqual(value.Buildings);
+        district=value;map=null;battle=null;mode=ViewMode.District;VisualHero=null;
+        if(!keep){
+            scenery=DistrictScenery.Plan(district);assignments=DistrictCommute.Assign(district,scenery);
+            var stands=assignments.ToDictionary(a=>a.ResidentId,a=>a.Stand);
+            var display=district with {Residents=district.Residents.Select(r=>stands.TryGetValue(r.Id,out var stand)?r with {Position=stand,Activity="stall"}:r).ToArray()};
+            residentLoops=DistrictLife.Plan(display,scenery).Select(l=>stands.ContainsKey(l.Resident.Id)?l with {End=l.Resident.Position}:l).ToArray();
+            smoke=DistrictAtmosphere.Plan(district);journeys.Clear();journeyStart=districtTime;
+            if(old!=null)foreach(var loop in residentLoops){
+                if(!old.TryGetValue(loop.Resident.Id,out var origin))continue;
+                var target=loop.Resident.Position;
+                var path=DistrictCommute.Route(district,scenery,origin,target);
+                if(path!=null&&path.Count>1)journeys.Add(loop.Resident.Id,new(loop.Resident.Id,path,loop.Resident.Job=="guard"?18:14));
+            }
+        }
         QueueRedraw();
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
@@ -143,7 +175,7 @@ public partial class MapCanvas : Control
             foreach(var prop in scenery)
                 layers.Add((prop.Position.Y,()=>districtArt.DrawProp(this,prop,At(P(prop.Position)),zoom,district.Phase)));
             foreach(var loop in residentLoops){
-                var person=loop.Resident;var pose=DistrictLife.Sample(loop,districtTime);
+                var person=loop.Resident;var pose=ResidentAt(loop);
                 layers.Add((pose.Position.Y,()=>{
                     if(person.Job=="guard")Actor(At(P(pose.Position)),6,pose.Direction,pose.Frame,Math.Max(12,zoom*18));
                     else districtArt.DrawResident(this,person,pose,At(P(pose.Position)),zoom);
