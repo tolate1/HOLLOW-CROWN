@@ -9,18 +9,24 @@ public partial class Game : Control
 {
     void CreateUi()
     {
+        var theme=new Theme();
+        theme.DefaultFontSize=14;
+        StyleBoxFlat Surface(string color,string edge,int radius=3){var s=new StyleBoxFlat{BgColor=new Color(color),BorderColor=new Color(edge),BorderWidthBottom=1,CornerRadiusTopLeft=radius,CornerRadiusTopRight=radius,CornerRadiusBottomLeft=radius,CornerRadiusBottomRight=radius,ContentMarginLeft=10,ContentMarginRight=10,ContentMarginTop=5,ContentMarginBottom=5};return s;}
+        foreach(var type in new[]{"Button","OptionButton","LineEdit"}){theme.SetStylebox("normal",type,Surface("302f29","49463b"));theme.SetStylebox("hover",type,Surface("454237","8b7852"));theme.SetStylebox("pressed",type,Surface("554b37","b09a68"));theme.SetStylebox("disabled",type,Surface("272923","34362d"));theme.SetColor("font_color",type,new Color("ded5bf"));theme.SetColor("font_disabled_color",type,new Color("817c6c"));}
+        theme.SetColor("font_color","Label",new Color("d9d0ba"));Theme=theme;
+        var backdrop=new ColorRect{Color=new Color("242720"),MouseFilter=MouseFilterEnum.Ignore};AddChild(backdrop);backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var root=new VBoxContainer();AddChild(root);root.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);root.AddThemeConstantOverride("separation",0);
-        var header=new HBoxContainer();header.CustomMinimumSize=new Vector2(0,58);root.AddChild(header);
-        var title=new Label{Text="  HOLLOW CROWN",SizeFlagsHorizontal=SizeFlags.ExpandFill};title.AddThemeFontSizeOverride("font_size",24);header.AddChild(title);
+        var header=new HBoxContainer();header.CustomMinimumSize=new Vector2(0,46);root.AddChild(header);
+        var title=new Label{Text="  HOLLOW CROWN",SizeFlagsHorizontal=SizeFlags.ExpandFill};title.AddThemeFontSizeOverride("font_size",21);header.AddChild(title);
         seed=new LineEdit{Text="godot-chronicle-01",CustomMinimumSize=new Vector2(170,0)};header.AddChild(seed);
         ButtonOn(header,"Новый мир",()=>NewWorld(seed.Text));ButtonOn(header,"Сохранить",Save);ButtonOn(header,"Загрузить",Load);
-        var row=new HBoxContainer{SizeFlagsVertical=SizeFlags.ExpandFill};root.AddChild(row);
+        var row=new HBoxContainer{SizeFlagsVertical=SizeFlags.ExpandFill};root.AddChild(row);row.AddThemeConstantOverride("separation",10);
         var left=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};row.AddChild(left);
         var nav=new HBoxContainer();left.AddChild(nav);ButtonOn(nav,"Карта мира",()=>SetMode(ViewMode.Map));ButtonOn(nav,"Поселение",()=>SetMode(ViewMode.District));
         section=new Label{SizeFlagsHorizontal=SizeFlags.ExpandFill};nav.AddChild(section);
         canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};left.AddChild(canvas);
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
-        var panel=new VBoxContainer{CustomMinimumSize=new Vector2(330,0)};row.AddChild(panel);
+        var panel=new VBoxContainer{CustomMinimumSize=new Vector2(300,0)};row.AddChild(panel);panel.AddThemeConstantOverride("separation",5);
         info=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};panel.AddChild(info);
         groups=new OptionButton();panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
@@ -29,7 +35,7 @@ public partial class Game : Control
     }
     Button ButtonOn(Node parent,string label,Action call,bool disabled=false)
     {
-        var b=new Button{Text=label,Disabled=disabled,FocusMode=FocusModeEnum.None,CustomMinimumSize=new Vector2(0,34)};
+        var b=new Button{Text=label,Disabled=disabled,FocusMode=FocusModeEnum.None,CustomMinimumSize=new Vector2(0,30)};
         b.Pressed+=()=>{try{call();}catch(Exception e){message.Text=e.Message;GD.PrintErr(e.Message);}};parent.AddChild(b);return b;
     }
     void Refresh()

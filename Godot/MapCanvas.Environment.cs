@@ -94,7 +94,7 @@ public partial class MapCanvas
             return;
         }
         // The visible roof, wall, steps and door share the existing collision box.
-        Tile(x+2,y+3,w-1,h-1,"35382e");
+        Tile(x+2,y+3,w-2,h-3,"35382e");
         bool stone=new[]{"castle","church","mint","court","jail","treasury","library","academy"}.Contains(type);
         bool civic=new[]{"hall","elder","guild","inn","credit"}.Contains(type);
         bool util=new[]{"forge","warehouse","sanitation","farm","bakery"}.Contains(type);
@@ -166,15 +166,14 @@ public partial class MapCanvas
         for(int y=4;y<h-3;y+=6)for(int x=4;x<w-4;x+=18)
         {
             int v=Grain(x,y,9)%3;
-            Tile(x,y,Math.Min(17,w-x-3),5,v==0?"80705a":v==1?"78654e":"8b785f");
-            Tile(x,y,Math.Min(17,w-x-3),1,"a08b6e");
+            int shift=(y/6%2)*9;float xx=x-shift;float left=Math.Max(4,xx),right=Math.Min(w-4,xx+17);if(right>left){Tile(left,y,right-left,5,v==0?"70604c":v==1?"75634d":"7b6953");Tile(left,y,right-left,.5f,"8b775e");for(int k=0;k<3;k++){float grain=left+2+k*5;if(grain+2<right)Tile(grain,y+2+(k%2),2,.5f,"655643");}}
         }
-        Tile(0,0,w,3,"36352d");Tile(0,0,3,h,"36352d");Tile(w-3,0,3,h,"36352d");
+        Tile(0,0,w,3,"36352d");Tile(3,3,w-6,9,"4b453a");Tile(3,11,w-6,1,"a18b68");Tile(0,0,3,h,"36352d");Tile(w-3,0,3,h,"36352d");
         Tile(0,h-3,w,3,"36352d");Tile(w/2-7,h-3,14,3,"c3ad7d");
         foreach(var s in district.Stations)
         {
             float x=s.Position.X,y=s.Position.Y,sw=s.Width,sh=s.Height;
-            Tile(x,y,sw,sh,"403a30");
+            Tile(x,y,sw,sh,"403a30");Tile(x+2,y+sh-5,sw-4,3,"514334");
             bool metal=s.Kind=="anvil"||s.Kind=="oven"||s.Kind=="altar";
             Tile(x+2,y+2,sw-4,sh-5,metal?"888b80":"9c7951");
             Tile(x+2,y+2,sw-4,2,metal?"b0b4a1":"bc9b70");
@@ -182,7 +181,7 @@ public partial class MapCanvas
             else if(s.Kind=="shelf"||s.Kind=="rack"){for(int i=6;i<sw-4;i+=5)Tile(x+i,y+5,3,sh-12,i%3==0?"ac8e58":"58655b");}
             else if(s.Kind=="oven"){Tile(x+sw*.3f,y+6,sw*.4f,sh-11,"4c3b2c");Tile(x+sw*.4f,y+sh-8,sw*.2f,3,"b77a48");}
             else if(s.Kind=="anvil"){Tile(x+sw*.25f,y+7,sw*.5f,6,"424b4c");Tile(x+sw*.4f,y+13,sw*.2f,7,"555d5b");}
-            else {Tile(x+7,y+6,sw*.22f,sh*.35f,"c2b08b");Tile(x+sw*.65f,y+8,5,6,"554b37");}
+            else {Tile(x+7,y+6,sw*.22f,sh*.35f,"c2b08b");for(int k=0;k<3;k++)Tile(x+9,y+8+k*2,sw*.15f,.6f,"77654c");Tile(x+sw*.65f,y+8,5,6,"554b37");Tile(x+sw*.65f+1,y+9,3,2,"b29b68");Tile(x+3,y+sh-4,3,3,"725336");Tile(x+sw-6,y+sh-4,3,3,"725336");}
             var p=At(P(s.Approach));DrawArc(p,3*zoom,0,Mathf.Tau,20,C("c7b18b"),1);
         }
     }
@@ -199,7 +198,7 @@ public partial class MapCanvas
         {
             var p=At(a.Point);float r=Math.Max(2,zoom*2);
             DrawSetTransform(p+new Vector2(0,1),0,new Vector2(1,.45f));DrawCircle(Vector2.Zero,r,C("36392e"));DrawSetTransform(Vector2.Zero,0,Vector2.One);
-            Actor(p,a.Hero?4:6,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(14,zoom*16));
+            Actor(p,a.Hero?0:6,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(12,zoom*12));
         }
         if(!district.Indoor&&district.Phase>=2)
         {
