@@ -65,7 +65,16 @@ public partial class MapCanvas
                 {
                     int hash=Grain((int)(a.X+dir.X*t),(int)(a.Y+dir.Y*t),19);
                     var p=a+dir*t+normal*((hash%5)-2)*(width/7);
-                    Tile(p.X,p.Y,1+(hash%2),1,hash%2==0?"b0a081":"6f6552");
+                    if(road.Kind=="main")
+                    {
+                        for(int lane=-1;lane<=1;lane++)
+                        {
+                            var q=a+dir*(t+(lane%2)*.7f)+normal*lane*3;
+                            Tile(q.X-1,q.Y-.6f,2.4f,1.3f,hash%3==lane+1?"a99b80":"81765e");
+                            Tile(q.X-1,q.Y-.7f,1.5f,.5f,"b5a68b");
+                        }
+                    }
+                    else {Tile(p.X,p.Y,1+(hash%2),1,hash%2==0?"a09275":"72654d");Tile(p.X+.5f,p.Y+1.5f,1,1,"817458");}
                 }
             }
         }
@@ -116,6 +125,32 @@ public partial class MapCanvas
         // Approach is stable; the visible footprint may be smaller and staggered.
         float entryBottom=y+h;
         Tile(entranceX-5,entryBottom,10,Math.Max(0,b.Entrance.Y-entryBottom+1),"93856a");
+        if(type=="market"&&stage==3)
+        {
+            Tile(x,y,w,h,"77735a");Tile(x+2,y+2,w-4,h-4,"9c8c69");
+            float sw=(w-9)/2;
+            for(int stall=0;stall<2;stall++)
+            {
+                float xx=x+3+stall*(sw+3),yy=y+3+(stall%2)*4;
+                Tile(xx+1,yy+3,sw,h*.44f,"574c37");
+                for(int stripe=0;stripe<6;stripe++)Tile(xx+stripe*sw/6,yy,sw/6+0.1f,h*.27f,(stripe+stall)%2==0?"b9a372":"8d654b");
+                Tile(xx,yy+h*.27f,sw,2,"6b5339");Tile(xx+2,yy+h*.38f,sw-4,5,"9b774f");
+                for(int k=0;k<3;k++)Tile(xx+3+k*4,yy+h*.39f,3,3,k%2==0?"c0aa71":"757d4d");
+                Tile(xx+1,yy+h*.30f,1,h*.20f,"554736");Tile(xx+sw-2,yy+h*.30f,1,h*.20f,"554736");
+            }
+            Tile(entranceX-5,y+h-9,10,9,"a89a7b");
+            return;
+        }
+        if(type=="sanitation"&&stage==3)
+        {
+            Tile(x,y,w,h,"6a634a");Tile(x+2,y+2,w-4,h-4,"83765a");
+            float sw=w*.50f;
+            Tile(x+2,y+3,sw,h*.50f,"b6a17b");Tile(x+1,y+1,sw+2,h*.25f,"6f694c");
+            for(int i=1;i<sw;i+=4)Tile(x+1+i,y+2,1,h*.20f,"504d38");
+            Tile(x+5,y+h*.35f,6,6,"534433");Tile(x+w-12,y+6,8,7,"796042");Tile(x+w-11,y+7,6,2,"b29864");
+            Tile(x+w-10,y+17,6,8,"64503b");for(int i=0;i<3;i++)Tile(x+w-9+i*2,y+18,1,6,"9b7a50");
+            Tile(entranceX-5,y+h-10,10,10,"9a8b6c");return;
+        }
         if(type=="farm")
         {
             Tile(x,y,w,h,"62583f");
@@ -228,12 +263,12 @@ public partial class MapCanvas
             foreach(var b in district.Buildings.OrderBy(b=>b.Position.Y))Building(b);
         }
         var hp=VisualHero??P(district.Hero);
-        var actors=district.Residents.Select(p=>(Point:P(p.Position),Hero:false,Job:p.Job)).Append((Point:hp,Hero:true,Job:"hero")).OrderBy(p=>p.Point.Y);
+        var actors=district.Residents.Select(p=>(Point:P(p.Position),Hero:false,Job:p.Job,Id:p.Id,Role:p.Role)).Append((Point:hp,Hero:true,Job:"hero",Id:"hero",Role:"adult")).OrderBy(p=>p.Point.Y);
         foreach(var a in actors)
         {
             var p=At(a.Point);float r=Math.Max(2,zoom*2);
             DrawSetTransform(p+new Vector2(0,1),0,new Vector2(1,.45f));DrawCircle(Vector2.Zero,r,C("36392e"));DrawSetTransform(Vector2.Zero,0,Vector2.One);
-            Actor(p,a.Job=="guard"&&!a.Hero?6:0,3,a.Hero&&VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,a.Hero?Math.Max(22,zoom*22):Math.Max(14,zoom*15),a.Hero?Colors.White:a.Job=="guard"?Colors.White:a.Job=="farm"?C("c5ba97"):a.Job=="smith"?C("aeb9b0"):C("d0c3ad"));
+            DrawCitizen(p,a.Job,a.Id,a.Role,a.Hero,a.Hero&&VisualHero.HasValue,a.Hero?district.HeroWeapon:null,a.Hero?district.HeroArmor:null);
         }
         if(!district.Indoor&&district.Phase>=2)
         {
