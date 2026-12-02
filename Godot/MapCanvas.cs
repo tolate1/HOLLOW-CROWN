@@ -11,6 +11,7 @@ public partial class MapCanvas : Control
     ViewMode mode=ViewMode.Map;
     public ViewMode DisplayMode=>mode;
     public int DistrictArtCount=>districtArt?.Count??0;
+    public int DetailedBuildingCount=>districtArt?.DetailedBuildings??0;
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
     public Action<Vector2> TargetClicked;

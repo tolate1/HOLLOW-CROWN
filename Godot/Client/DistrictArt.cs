@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace HollowCrown.Client
 {
@@ -8,7 +9,7 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-05";
+        public const string Revision="district-art-06";
         static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones"};
         public DistrictArt()
         {
@@ -20,6 +21,7 @@ namespace HollowCrown.Client
             }
         }
         public int Count=>textures.Count;
+        public int DetailedBuildings=>new[]{"treasury","hall","church","market","guild","library","house","inn","forge","castle"}.Count(n=>textures[n].GetWidth()==116&&textures[n].GetHeight()==92);
         public static string Family(BuildingFrame b)
         {
             if(b.Stage==0||b.Type=="plot")return "plot";
@@ -58,7 +60,7 @@ namespace HollowCrown.Client
         {
             if(alpha<=0)return;
             // Small warm additive-looking halo; restrained alpha, no full-screen bloom.
-            for(int i=4;i>=1;i--)canvas.DrawCircle(pos,i*2.7f*scale,new Color(.90f,.65f,.30f,alpha*.045f));
+            for(int i=12;i>=1;i--)canvas.DrawCircle(pos,i*1.35f*scale,new Color(.93f,.68f,.34f,alpha*(.009f+.012f*(1-i/12f))));
             canvas.DrawCircle(pos,Math.Max(1,1.3f*scale),new Color(.97f,.78f,.43f,alpha));
         }
         public void DrawBuilding(CanvasItem canvas,BuildingFrame building,Rect2 target)

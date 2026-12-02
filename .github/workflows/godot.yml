@@ -62,6 +62,8 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: hc-godot-nuget-${{ hashFiles('Godot/*.csproj') }}
+      - name: Verify authored district architecture
+        run: node KernelTools/district-art-06.cjs --check
       - name: Compile C# before asset generation
         run: dotnet build Godot/HollowCrown.csproj -c Debug
       - uses: actions/cache@v4
