@@ -13,7 +13,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        policy: [cleaner, adaptive]
         include:
           - policy: cleaner
             horizon: 10
@@ -24,6 +23,7 @@ jobs:
           - policy: adaptive
             horizon: 30
             sustain: '1'
+    name: natural (${{ matrix.policy }}, ${{ matrix.horizon }} days)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
