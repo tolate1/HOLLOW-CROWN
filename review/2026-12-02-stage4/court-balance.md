@@ -1,0 +1,2 @@
+# Court balance extraction
+Baseline d7b40c6: economy and browser/model CI passed; native run 46829061491 still in progress at inspection. Native concurrency is per SHA and does not cancel previous run. Extracted 14 existing court constants with unchanged values; mandate length remains structural at 35 days. Existing world37 regression and bundled compatibility checks required. No claim of new gameplay or visual improvement. New CI pending.

@@ -386,5 +386,21 @@
     "npcMarriageHealth": 70,
     "npcMarriageHunger": 40,
     "npcMarriageMaxAgeYears": 50
+  },
+  "court": {
+    "appointmentFee": 12,
+    "royalReserve": 100,
+    "reliefCost": 10,
+    "orderCost": 8,
+    "decisionInterval": 7,
+    "agendaLoyaltyMin": 25,
+    "resignationLoyaltyMax": 15,
+    "provinceReserve": 40,
+    "reliefTreasuryThreshold": 35,
+    "orderUnrestThreshold": 15,
+    "orderUnrestReduction": 5,
+    "dismissalGrievance": 4,
+    "decisionGrievanceReduction": 2,
+    "grantLoyaltyGain": 8
   }
 }
