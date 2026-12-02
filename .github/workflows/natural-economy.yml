@@ -17,13 +17,20 @@ jobs:
           - policy: cleaner
             horizon: 10
             sustain: '0'
+            layout: '2'
           - policy: adaptive
             horizon: 10
             sustain: '0'
+            layout: '2'
           - policy: adaptive
             horizon: 30
             sustain: '1'
-    name: natural (${{ matrix.policy }}, ${{ matrix.horizon }} days)
+            layout: '2'
+          - policy: adaptive
+            horizon: 30
+            sustain: '1'
+            layout: '3'
+    name: natural (${{ matrix.policy }}, ${{ matrix.horizon }} days, layout ${{ matrix.layout }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,10 +42,11 @@ jobs:
           HC_ECONOMY_POLICY: ${{ matrix.policy }}
           HC_ECONOMY_HORIZON: ${{ matrix.horizon }}
           HC_ECONOMY_SUSTAIN: ${{ matrix.sustain }}
+          HC_LAYOUT: ${{ matrix.layout }}
       - run: node KernelTools/bundle.cjs && node KernelTests/menu-careers.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: natural-economy-${{ matrix.policy }}-${{ matrix.horizon }}
+          name: natural-economy-${{ matrix.policy }}-${{ matrix.horizon }}-layout${{ matrix.layout }}
           path: balance-qa/
           if-no-files-found: warn
