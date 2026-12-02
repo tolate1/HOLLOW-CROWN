@@ -20,6 +20,7 @@ public partial class MapCanvas : Control
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
     public Action<Vector2> TargetClicked;
+    public Func<string,bool> MarketClicked;
     Vector2 offset;
     float zoom=1;
     bool districtOverview=false;
@@ -79,12 +80,27 @@ public partial class MapCanvas : Control
         atlas=GD.Load<Texture2D>("res://Content/LegacyArt/actors.png");
         for(int i=1;i<=4;i++)stages[i]=GD.Load<Texture2D>("res://Content/LegacyArt/stage"+i+".png");
     }
+    public bool TryMarketPoint(Vector2 screenPoint,out string kind)
+    {
+        kind=null;
+        if(mode!=ViewMode.District||district==null||district.Indoor)return false;
+        foreach(var prop in scenery.Where(p=>p.Kind.StartsWith("stall")).OrderByDescending(p=>p.Position.Y))
+            if(districtArt.PropBounds(prop,At(P(prop.Position)),zoom).HasPoint(screenPoint)){kind=prop.Kind;return true;}
+        return false;
+    }
+    public Vector2? FirstMarketPoint()
+    {
+        if(mode!=ViewMode.District||district==null||district.Indoor)return null;
+        var prop=scenery.FirstOrDefault(p=>p.Kind.StartsWith("stall"));
+        return prop==null?null:districtArt.PropBounds(prop,At(P(prop.Position)),zoom).GetCenter();
+    }
     public override void _GuiInput(InputEvent e)
     {
         if(e is InputEventMouseButton m&&m.Pressed&&m.ButtonIndex==MouseButton.Left&&mode==ViewMode.District&&district!=null)
         {
             var raw=(m.Position-offset)/zoom;
             if(raw.X<0||raw.Y<0||raw.X>=district.Width||raw.Y>=district.Height)return;
+            if(TryMarketPoint(m.Position,out var kind)&&MarketClicked?.Invoke(kind)==true){AcceptEvent();return;}
             var p=DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
     }

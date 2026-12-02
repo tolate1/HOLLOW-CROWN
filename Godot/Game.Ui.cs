@@ -15,7 +15,10 @@ public partial class Game : Control
     ProgressBar healthBar,hungerBar,fatigueBar;
     VBoxContainer vitalRows;
     Control sideRail;
-    const string UiRevision="chronicle-ui-01";
+    const string UiRevision="chronicle-ui-02";
+    JObject marketState;
+    Label marketContext;
+    string marketCategory="";
     static Label Caption(string text,int font=12,string color="a5a491")
     {
         var label=new Label{Text=text};label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",ChronicleTheme.C(color));return label;
@@ -59,6 +62,7 @@ public partial class Game : Control
         var viewport=new PanelContainer{SizeFlagsVertical=SizeFlags.ExpandFill};viewport.AddThemeStyleboxOverride("panel",ChronicleTheme.Surface("191f1b","4c5141",2,1));left.AddChild(viewport);
         canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};viewport.AddChild(canvas);
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
+        canvas.MarketClicked=OpenMarket;
         var panel=new VBoxContainer{CustomMinimumSize=new Vector2(320,0)};sideRail=panel;panel.AddThemeConstantOverride("separation",8);row.AddChild(panel);
         var place=CardIn(panel);place.AddChild(Caption("ТЕКУЩЕЕ МЕСТО",11));
         locationName=Caption("",20,"e2d3b1");locationName.AutowrapMode=TextServer.AutowrapMode.WordSmart;place.AddChild(locationName);
@@ -76,6 +80,7 @@ public partial class Game : Control
         detailsText=Caption("",12);detailsText.AutowrapMode=TextServer.AutowrapMode.WordSmart;detailsText.SizeFlagsHorizontal=SizeFlags.ExpandFill;detailsScroll.AddChild(detailsText);
         actionHeading=Caption("ДЕЙСТВИЯ",11);panel.AddChild(actionHeading);
         groups=new OptionButton{CustomMinimumSize=new Vector2(0,36)};panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
+        marketContext=Caption("",12,"c5bc9f");marketContext.AutowrapMode=TextServer.AutowrapMode.WordSmart;marketContext.Visible=false;panel.AddChild(marketContext);
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
         actions=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};actions.AddThemeConstantOverride("separation",5);scroll.AddChild(actions);
         var footer=CardIn(root,"202620");message=Caption("",13,"c5c0aa");message.AutowrapMode=TextServer.AutowrapMode.WordSmart;message.CustomMinimumSize=new Vector2(0,20);footer.AddChild(message);
@@ -115,7 +120,8 @@ public partial class Game : Control
     }
     void Refresh()
     {
-        menu.Replace((JObject)Call("menu")["result"]);
+        var payload=(JObject)Call("menu")["result"];
+        menu.Replace(payload);marketState=payload["market"] as JObject;
         RefreshHud();
         groups.Clear();foreach(var group in menu.Groups)groups.AddItem(group.Name);
         if(menu.SelectedIndex>=0)groups.Select(menu.SelectedIndex);
@@ -141,8 +147,29 @@ public partial class Game : Control
         townButton.Modulate= navigation.Mode==ViewMode.District?ChronicleTheme.C("f4d8a1"):Colors.White;
         if(battleMode)RefreshBattleHud();
     }
+    bool OpenMarket(string kind)
+    {
+        if(!navigation.CanWalk||marketState==null)return false;
+        int index=Array.FindIndex(menu.Groups.ToArray(),g=>g.Name=="Рынок");
+        if(index<0)return false;
+        marketCategory=kind=="stall_food"?"food":kind=="stall_cloth"?"materials":"goods";
+        menu.Select(index);groups.Select(index);RefreshActions();
+        message.Text=(int)marketState["phase"]==3?"Ряды закрыты · общий рынок поселения":"Торговый ряд · общий рынок поселения";
+        return true;
+    }
+    void RefreshMarketContext()
+    {
+        marketContext.Visible=battle==null&&menu.Selected?.Name=="Рынок"&&marketState!=null;
+        if(!marketContext.Visible)return;
+        var vendors=(JArray)marketState["vendors"];
+        var category=marketCategory=="food"?"Продовольствие":marketCategory=="materials"?"Материалы":marketCategory=="goods"?"Инструменты":"Все товары";
+        string names=string.Join(", ",vendors.Take(2).Select(v=>(string)v["name"]));
+        if(vendors.Count>2)names+=" +"+(vendors.Count-2);
+        marketContext.Text=category+" · общие запасы\n"+(vendors.Count>0?"На рынке: "+names:"Нет работников рынка по расписанию");
+    }
     void RefreshActions()
     {
+        RefreshMarketContext();
         long panel=++actionPanelRevision;
         foreach(var c in actions.GetChildren()){actions.RemoveChild(c);c.QueueFree();}
         if(battle!=null)
@@ -155,12 +182,17 @@ public partial class Game : Control
         if(menu.Selected==null){actionHeading.Text="НЕТ ДОСТУПНЫХ ДЕЙСТВИЙ";return;}
         actionHeading.Text=menu.Selected.Name.ToUpperInvariant()+"  ·  "+menu.Selected.Actions.Count(a=>a.Enabled)+"/"+menu.Selected.Actions.Count;
         long revision=menu.Revision;
-        foreach(var action in menu.Selected.Actions)
+        var entries=menu.Selected.Actions.AsEnumerable();
+        if(menu.Selected.Name=="Рынок"&&marketState!=null&&marketCategory.Length>0){
+            var preferred=((JArray)marketState["goods"]).Where(g=>(string)g["category"]==marketCategory).Select(g=>(string)g["id"]).ToHashSet();
+            entries=entries.OrderBy(action=>preferred.Contains((string)action.CopyArguments()[0])?0:1);
+        }
+        foreach(var action in entries)
         {
             var b=ButtonOn(actions,action.Label,()=>{
                 if(panel==actionPanelRevision&&navigation.CanNavigate&&menu.IsCurrent(revision,action))
                     Execute(action.Method,action.CopyArguments());
-            },!action.Enabled);b.TooltipText=action.Enabled?action.Label:action.Reason;b.Alignment=HorizontalAlignment.Left;b.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            },!action.Enabled);b.TooltipText=action.Enabled?action.Label:action.Label+"\n"+action.Reason;b.Alignment=HorizontalAlignment.Left;b.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         }
     }
 }

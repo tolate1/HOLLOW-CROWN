@@ -26,6 +26,7 @@ def verify(folder, width, height, schema):
         if report.get('motionFrames') != expected: errors.append('motion frame count')
         if expected:
             required += tuple('town-motion/frame-'+str(i).zfill(3) for i in range(expected))
+    if report.get('marketInteractionVerified'): required += ('10-market',)
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():

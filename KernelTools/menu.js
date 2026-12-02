@@ -1,3 +1,16 @@
+// Shared settlement stock and household account; stalls do not create duplicate inventories.
+function marketBoard(w,E,s,d){
+ const h=w.hero,site=d.buildings.find(b=>b.type==="market"&&b.stage===3);
+ const vendors=site?E.schedule(w,d).filter(p=>p.location==="work"&&p.site===site.id&&["merchant","bake","farm","wood","mason"].includes(p.job)).map(p=>({id:p.id,name:p.name,job:p.job})).sort((a,b)=>a.id.localeCompare(b.id)):[];
+ const goods=E.goods.map(id=>{
+  const buy=E.price(s,id),sell=Math.max(1,Math.floor(buy*.65)),stock=s.stocks[id],held=h.cargo[id];
+  const category=id==="grain"||id==="bread"?"food":id==="tools"?"goods":"materials";
+  const buyReason=stock<1?"Нет товара":h.gold<buy?"Недостаточно денег":"";
+  const sellReason=held<1?"Нет товара у героя":s.household<sell?"У рынка недостаточно денег":"";
+  return {id,name:E.names[id],category,buy,sell,stock,held,buyReason,sellReason};
+ });
+ return {settlement:s.id,phase:w.phase,site:site?.id||null,vendors,goods};
+}
 function menu(w,E){
  const groups={},h=w.hero,s=w.settlements.find(s=>s.id===h.location),id=s.id,k=w.kingdoms.find(k=>k.id===w.provinces.find(p=>p.id===s.province).kingdom);
  const add=(g,label,method,args=[],reason="")=>{(groups[g]??=[]).push({label,method,args,reason:reason||""});};
@@ -27,7 +40,11 @@ function menu(w,E){
   }
   add("Профессии",j.name+" · "+j.wage,"work",[j.id],reason);
  }
- for(const g of E.goods){add("Рынок",E.names[g]+" купить · "+E.price(s,g),"trade",[g,1,"buy"]);add("Рынок",E.names[g]+" продать","trade",[g,1,"sell"]);}
+ const market=marketBoard(w,E,s,d);
+ for(const g of market.goods){
+  add("Рынок",g.name+" · купить "+g.buy+" мон. · "+g.stock+" в наличии","trade",[g.id,1,"buy"],g.buyReason);
+  add("Рынок",g.name+" · продать "+g.sell+" мон. · "+g.held+" у вас","trade",[g.id,1,"sell"],g.sellReason);
+ }
  for(const p of w.plots.filter(p=>p.settlement===id)){const n=p.id.split(":").at(-1);if(p.owner==="city")add("Земля","Участок "+n+" · купить "+p.price,"buyPlot",[p.id]);else if(!p.kind){add("Земля","Продать "+n,"sellPlot",[p.id]);for(const [kind,b] of Object.entries(E.buildings))add("Земля",n+" проект: "+b.name,"plan",[p.id,kind]);}else if(p.stage<3){add("Земля",n+" строить "+E.buildings[p.kind].name,"build",[p.id,false]);add("Земля",n+" нанять строителя","build",[p.id,true]);}else{add("Земля",n+" улучшить","upgrade",[p.id]);if(p.kind!=="house")add("Земля",n+" производство","operate",[p.id]);}}
  if(w.institutions.some(i=>i.settlement===id&&i.type==="guild"))for(const [skill,name] of Object.entries(E.skills)){const m=h.memberships.some(m=>m.settlement===id&&m.skill===skill);add("Гильдия",name+(m?" · обучение":" · вступить"),m?"train":"join",[skill]);}
  for(const c of w.contracts.filter(c=>c.settlement===id&&["open","accepted"].includes(c.status))){if(c.status==="open")add("Заказы","Принять "+E.names[c.good]+" × "+c.qty,"accept",[c.id]);else{add("Заказы","Доставить "+E.names[c.good],"deliver",[c.id]);add("Заказы","Отказаться "+c.id,"cancel",[c.id]);}}
@@ -127,5 +144,5 @@ function menu(w,E){
  for(const r of children){summary.push("Ребёнок: "+r.name+" · "+Math.floor(r.ageDays/360)+" лет"+(r.alive?"":" · умер"));if(r.alive&&r.ageDays>=18*360)add(group,r.name+" · назначить наследником","setHeir",[r.id],E.familyReason(w,"setHeir",r.id));}
  if(f.heir)summary.push("Наследник: "+w.residents.find(r=>r.id===f.heir).name);
  }
- return {groups,summary};
+ return {groups,summary,market};
 }

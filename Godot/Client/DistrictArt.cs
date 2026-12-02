@@ -9,7 +9,7 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-09";
+        public const string Revision="district-art-10";
         static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones","citizen_walk","laborer_walk","artisan_walk","cleric_walk","merchant_walk","child_walk","stall_food","stall_cloth","stall_goods","stall_closed","plaza"};
         public DistrictArt()
         {
@@ -44,11 +44,15 @@ namespace HollowCrown.Client
                 if(new Rect2(b.Position.X,b.Position.Y,b.Width,b.Height).HasPoint(point))return Entrance(b);
             return point;
         }
+        public Rect2 PropBounds(DistrictProp prop,Vector2 feet,float scale)
+        {
+            var t=textures[prop.Kind];float width=prop.Radius*2*scale,height=width*t.GetHeight()/t.GetWidth();
+            return new Rect2(feet-new Vector2(width/2,height*.91f),new Vector2(width,height));
+        }
         public void DrawProp(CanvasItem canvas,DistrictProp prop,Vector2 feet,float scale,int phase)
         {
             var key=phase==3&&prop.Kind.StartsWith("stall")?"stall_closed":prop.Kind;
-            var t=textures[key];float width=prop.Radius*2*scale,height=width*t.GetHeight()/t.GetWidth();
-            canvas.DrawTextureRect(t,new Rect2(feet-new Vector2(width/2,height*.91f),new Vector2(width,height)),false);
+            canvas.DrawTextureRect(textures[key],PropBounds(prop,feet,scale),false);
         }
         public void DrawShadow(CanvasItem canvas,Rect2 rect,DistrictLight light,float scale)
         {
