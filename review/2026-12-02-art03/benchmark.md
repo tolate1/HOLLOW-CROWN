@@ -1,0 +1,2 @@
+# Art 03 candidate
+Art 02 native run 46846795738 and world/browser 46846795844 passed. Art 03 diversifies visible building footprints within unchanged authoritative lots, creates farm rows, fallow gardens, warehouse doors, church silhouette and worn street shoulders. Door anchor retained. This is not a new procedural road layout; no navigation or save migration. New runtime and actual frames pending; no fresh artistic grade assigned.

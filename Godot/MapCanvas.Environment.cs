@@ -66,6 +66,8 @@ public partial class MapCanvas
             if(!road)continue;
             int k=Grain(x,y,31)%6;Tile(x,y,2+(k%2),1,k<2?"71654f":k<4?"a39678":"95876b");
         }
+        // Soft shoulders and worn paths disrupt the rigid street grid without adding collision obstacles.
+        for(int yy=64;yy<h;yy+=70)for(int xx=14;xx<w-14;xx+=6){int k=Grain(xx,yy,77)%5;Tile(xx,yy-8-k%2,3,1,k<2?"6b7051":"918568");Tile(xx+2,yy+7+k%2,2,1,"67694d");}
         // Dirt follows the simulation, not an unrelated decorative random value.
         for(int i=0;i<Math.Clamp(district.Dirt,0,100)/3;i++)
         {
@@ -88,9 +90,23 @@ public partial class MapCanvas
         int stage=b.Stage??3;string type=b.Type??"";
         if(stage==0)
         {
-            Tile(x,y,w,h,"70694c");Tile(x+2,y+2,w-4,h-4,"827354");
+            Tile(x+3,y+3,w-6,h-6,"62634a");Tile(x+6,y+6,w-12,h-12,"787052");
+            // Low garden / fallow plot, not another solid building silhouette.
+            for(int row=0;row<3;row++){float yy=y+9+row*8;Tile(x+8,yy,w-16,2,"535b3d");for(int k=10;k<w-10;k+=6)if(Grain((int)x+k,(int)yy)%3!=0)Tile(x+k,yy-1,2,3,"858657");}
             for(int i=4;i<w-3;i+=8)for(int j=4;j<h-3;j+=7)if(Grain((int)x+i,(int)y+j)%3==0)Tile(x+i,y+j,2,1,"a0926e");
-            for(int i=1;i<w;i+=8){Tile(x+i,y,1,2,"b1a17a");Tile(x+i,y+h-2,1,2,"b1a17a");}
+            for(int i=5;i<w-4;i+=8){Tile(x+i,y+3,1,2,"97866a");Tile(x+i,y+h-5,1,2,"97866a");}
+            return;
+        }
+        // Distinct footprints within the stable navigation lot. The door anchor never moves.
+        float entranceX=x+28;
+        int variant=Grain((int)x,(int)y,41)%3;
+        bool landmark=type=="castle"||type=="church"||type=="hall";
+        if(!landmark){float inset=type=="house"?5+variant*2:type=="forge"?5:type=="farm"?9:2+variant*2;x+=inset;w-=2*inset;float top=type=="farm"?9:variant*3;y+=top;h-=top;}
+        if(type=="farm")
+        {
+            Tile(x,y,w,h,"62583f");
+            for(float yy=y+3;yy<y+h-12;yy+=5){Tile(x+2,yy,w-4,2,"8b8050");for(float xx=x+4;xx<x+w-3;xx+=5)Tile(xx,yy-1,2,2,"a39a61");}
+            Tile(entranceX-6,y+h-12,12,10,"8b7654");Tile(entranceX-3,y+h-9,6,9,"514332");
             return;
         }
         // The visible roof, wall, steps and door share the existing collision box.
@@ -101,7 +117,7 @@ public partial class MapCanvas
         string roof=stone?"52605e":civic?"88573e":util?"726b48":"945f42";
         string dark=stone?"344440":civic?"583e32":util?"484a34":"654231";
         string light=stone?"76827a":civic?"b17e54":util?"9a9060":"bc8557";
-        float e=y+h*.53f,baseY=y+h-2;
+        float e=y+h*(type=="church"?.60f:type=="warehouse"?.40f:type=="house"?.46f:.53f),baseY=y+h-2;
         Tile(x+2,e,w-4,baseY-e,stone?"aaa48e":"c4a982");
         Tile(x+2,baseY-3,w-4,3,stone?"77786a":"867052");
         Tile(x+w-8,e,6,baseY-e,stone?"858577":"a18661");
@@ -133,12 +149,13 @@ public partial class MapCanvas
         Tile(x+10,y+2,w-20,2,light);Tile(x+1,e-1,w-2,2,dark);
         bool lit=district.Phase>=2;
         Window(x+10,e+5,stone,lit);Window(x+w-16,e+5,stone,lit);
-        float door=x+24;Tile(door-2,baseY-13,12,13,stone?"7d7e71":"74523a");
+        float door=entranceX-4;Tile(door-2,baseY-13,12,13,stone?"7d7e71":"74523a");
         Tile(door,baseY-11,8,11,"44382c");Tile(door+1,baseY-10,6,10,"806044");Tile(door+2,baseY-10,1,9,"a78a58");Tile(door+6,baseY-5,1,1,"d9b477");
         Tile(door-3,baseY,14,2,"b9ab8b");
         if(type=="church")
         {
-            Tile(x+w/2-5,y+1,10,19,"9b9b89");Tile(x+w/2-4,y+2,8,3,"c3bfaa");
+            Shape("394b45",new Vector2(x+w/2-9,y+8),new Vector2(x+w/2,y),new Vector2(x+w/2+9,y+8));
+            Tile(x+w/2-5,y+8,10,12,"9b9b89");Tile(x+w/2-4,y+8,8,2,"c3bfaa");
             Tile(x+w/2-1,y+6,2,10,"514c3b");Tile(x+w/2-4,y+9,8,2,"514c3b");
         }
         else if(type=="castle"||type=="jail")
@@ -152,6 +169,10 @@ public partial class MapCanvas
         else if(type=="forge"||type=="bakery")
         {
             Tile(x+w-17,y+2,6,14,"74685b");Tile(x+w-18,y+2,8,2,"b3a08a");
+        }
+        else if(type=="warehouse")
+        {
+            Tile(entranceX-9,baseY-15,18,15,"5b4938");for(int k=-7;k<8;k+=3)Tile(entranceX+k,baseY-13,1,12,"8e7351");
         }
         else if(civic)
         {
