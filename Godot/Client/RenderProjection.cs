@@ -12,7 +12,7 @@ namespace HollowCrown.Client
     public sealed record MapFrame(string HeroLocation,IReadOnlyList<MapTown> Towns,IReadOnlyList<MapRoad> Roads);
     public sealed record BuildingFrame(RenderPoint Position,float Width,float Height,int? Stage,string Type,string Label);
     public sealed record DistrictRoad(RenderPoint Position,float Width,float Height,string Kind);
-    public sealed record ResidentFrame(RenderPoint Position,string Job,string Id);
+    public sealed record ResidentFrame(RenderPoint Position,string Job,string Id,string Activity="street",string Site="");
     public sealed record StationFrame(RenderPoint Approach,string Label);
     public sealed record DistrictFrame(float Width,float Height,bool Indoor,RenderPoint Hero,IReadOnlyList<BuildingFrame> Buildings,IReadOnlyList<ResidentFrame> Residents,IReadOnlyList<StationFrame> Stations,int HeroActor=4,IReadOnlyList<DistrictRoad> Roads=null,int Phase=0,string ArtSeed="");
     public sealed record FighterFrame(RenderPoint Position,int Hp,int Weapon,string Type,int Max,float Wind);
@@ -33,7 +33,7 @@ namespace HollowCrown.Client
             var hero=world["hero"];bool indoor=hero["room"] is JObject;
             var buildings=indoor?Array.Empty<BuildingFrame>() as IReadOnlyList<BuildingFrame>:
                 Freeze(district["buildings"].Select(b=>new BuildingFrame(Point(b),(float)b["w"],(float)b["h"],(int?)b["stage"],(string)b["type"],(string)b["label"])));
-            var people=indoor?Array.Empty<ResidentFrame>() as IReadOnlyList<ResidentFrame>:Freeze((residents??new JArray()).Select(r=>new ResidentFrame(Point(r),(string)r["job"]??"unemployed",(string)r["id"]??"")));
+            var people=indoor?Array.Empty<ResidentFrame>() as IReadOnlyList<ResidentFrame>:Freeze((residents??new JArray()).Select(r=>new ResidentFrame(Point(r),(string)r["job"]??"unemployed",(string)r["id"]??"",(string)r["location"]??"street",(string)r["site"]??"")));
             var stations=indoor?Freeze((district["stations"] as JArray??new JArray()).Select(s=>new StationFrame(Point(s["approach"]),(string)s["label"]))):Array.Empty<StationFrame>() as IReadOnlyList<StationFrame>;
             var weapon=(string)hero["gear"]?["equipped"]?["weapon"];
             var item=(hero["gear"]?["items"] as JArray)?.FirstOrDefault(i=>(string)i["id"]==weapon);

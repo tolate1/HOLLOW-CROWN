@@ -17,6 +17,9 @@ def verify(folder, width, height, schema):
         errors.append('audio asset/event coverage incomplete')
     frames = {}
     required = FRAMES + (('07-district-overview',) if report.get('cameraToggleVerified') else ()) + (tuple('08-light-'+str(i) for i in range(4)) if report.get('lightingPhasesVerified') else ())
+    if report.get('residentAnimationVerified'):
+        required += ('09-town-motion',)
+        if report.get('movingResidents',0)<1: errors.append('no scheduled resident motion')
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():

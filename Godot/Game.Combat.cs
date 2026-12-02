@@ -38,6 +38,7 @@ public partial class Game : Control
     {
         if(canvas==null||qa)return;
         try{
+            canvas.AdvanceDistrictAnimation(delta);
             if(navigation.IsWalking){AdvanceRoute(delta);return;}
             if(battle==null)return;
             combatInput.Sample(delta,

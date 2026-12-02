@@ -36,6 +36,12 @@ public partial class Game : Control
             if(menu.Selected.Name!=chosen||groups.Selected!=menu.SelectedIndex)throw new Exception("Menu selection persistence");
             groups.Select(initialGroup);groups.EmitSignal(OptionButton.SignalName.ItemSelected,(long)initialGroup);
             SetMode(ViewMode.District);if(canvas.DisplayMode!=ViewMode.District)throw new Exception("District render mode");await Capture("02-district");
+            var animationWorld=world.DeepClone();
+            int movingResidents=canvas.MovingResidents;
+            if(movingResidents<1)throw new Exception("No scheduled resident movement");
+            canvas.AdvanceDistrictAnimation(1.25);
+            await Capture("09-town-motion");
+            if(!JToken.DeepEquals(world,animationWorld))throw new Exception("Visual residents mutated world");
             canvas.ToggleDistrictOverview();if(!canvas.DistrictOverview)throw new Exception("Overview toggle");
             await Capture("07-district-overview");canvas.ToggleDistrictOverview();if(canvas.DistrictOverview)throw new Exception("Follow toggle");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
@@ -92,7 +98,7 @@ public partial class Game : Control
                 await Capture("08-light-"+phase);
             }
             Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

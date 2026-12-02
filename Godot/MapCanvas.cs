@@ -24,6 +24,15 @@ public partial class MapCanvas : Control
     Texture2D atlas;
     DistrictArt districtArt;
     System.Collections.Generic.IReadOnlyList<DistrictProp> scenery=Array.Empty<DistrictProp>();
+    System.Collections.Generic.IReadOnlyList<ResidentLoop> residentLoops=Array.Empty<ResidentLoop>();
+    double districtTime,redrawClock;
+    public int MovingResidents=>residentLoops.Count(l=>l.End!=l.Resident.Position);
+    public void AdvanceDistrictAnimation(double delta)
+    {
+        if(mode!=ViewMode.District||district==null||district.Indoor||delta<=0||!double.IsFinite(delta))return;
+        districtTime+=delta;redrawClock+=delta;
+        if(redrawClock>=1.0/20){redrawClock%=1.0/20;QueueRedraw();}
+    }
     readonly System.Collections.Generic.Dictionary<int,Texture2D> stages=new();
     static Vector2 P(RenderPoint p)=>new(p.X,p.Y);
     public void ShowMap(MapFrame value)
@@ -33,7 +42,7 @@ public partial class MapCanvas : Control
     }
     public void ShowDistrict(DistrictFrame value)
     {
-        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);
+        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);residentLoops=DistrictLife.Plan(district,scenery);
         QueueRedraw();
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
@@ -112,11 +121,13 @@ public partial class MapCanvas : Control
                 layers.Add((b.Position.Y+b.Height,()=>districtArt.DrawBuilding(this,b,Rect(b.Position.X,b.Position.Y,b.Width,b.Height))));
             foreach(var prop in scenery)
                 layers.Add((prop.Position.Y,()=>districtArt.DrawProp(this,prop,At(P(prop.Position)),zoom)));
-            foreach(var person in district.Residents)
-                layers.Add((person.Position.Y,()=>{
-                    if(person.Job=="guard")Actor(At(P(person.Position)),6,3,0,Math.Max(12,zoom*18));
-                    else districtArt.DrawResident(this,person,At(P(person.Position)),zoom);
+            foreach(var loop in residentLoops){
+                var person=loop.Resident;var pose=DistrictLife.Sample(loop,districtTime);
+                layers.Add((pose.Position.Y,()=>{
+                    if(person.Job=="guard")Actor(At(P(pose.Position)),6,pose.Direction,pose.Frame,Math.Max(12,zoom*18));
+                    else districtArt.DrawResident(this,person,pose,At(P(pose.Position)),zoom);
                 }));
+            }
             layers.Add((hp.Y,()=>Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24))));
             foreach(var layer in layers.OrderBy(l=>l.Depth))layer.Draw();
             DrawRect(new Rect2(Vector2.Zero,Size),new Color(light.Red,light.Green,light.Blue,light.Alpha));

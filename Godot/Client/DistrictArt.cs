@@ -9,7 +9,7 @@ namespace HollowCrown.Client
     public sealed class DistrictArt
     {
         readonly Dictionary<string,Texture2D> textures=new();
-        public const string Revision="district-art-06";
+        public const string Revision="district-art-07";
         static readonly string[] Names={"grass","road","plot","farm","house","inn","guild","market","forge","hall","church","castle","utility","treasury","court","jail","sanitation","warehouse","library","academy","credit","elder","bakery","construction1","construction2","grass1","grass2","grass3","citizen","laborer","artisan","cleric","merchant","child","tree","shrub","barrel","crate","stones"};
         public DistrictArt()
         {
@@ -67,12 +67,13 @@ namespace HollowCrown.Client
         {
             canvas.DrawTextureRect(textures[Family(building)],target,false);
         }
-        public void DrawResident(CanvasItem canvas,ResidentFrame person,Vector2 feet,float scale)
+        public void DrawResident(CanvasItem canvas,ResidentFrame person,ResidentPose pose,Vector2 feet,float scale)
         {
             string key=person.Job switch {"child"=>"child","farm" or "wood" or "mason" or "cleaner" or "haul"=>"laborer","smith" or "bake"=>"artisan","priest" or "healer"=>"cleric","merchant" or "scribe"=>"merchant",_=>"citizen"};
             float height=(key=="child"?13:18)*scale;
             var size=new Vector2(height*2/3,height);
-            canvas.DrawTextureRect(textures[key],new Rect2(feet-new Vector2(size.X/2,size.Y*.86f),size),false);
+            float bob=pose.Moving?(pose.Frame%2==0?0:scale*.65f):0;
+            canvas.DrawTextureRect(textures[key],new Rect2(feet-new Vector2(size.X/2,size.Y*.86f+bob),size),false);
         }
         void Tile(CanvasItem canvas,string key,Rect2 area,float zoom)
         {
