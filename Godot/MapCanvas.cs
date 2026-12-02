@@ -10,12 +10,14 @@ public partial class MapCanvas : Control
     BattleFrame battle;
     ViewMode mode=ViewMode.Map;
     public ViewMode DisplayMode=>mode;
+    public int DistrictArtCount=>districtArt?.Count??0;
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
     public Action<Vector2> TargetClicked;
     Vector2 offset;
     float zoom=1;
     Texture2D atlas;
+    DistrictArt districtArt;
     readonly System.Collections.Generic.Dictionary<int,Texture2D> stages=new();
     static Vector2 P(RenderPoint p)=>new(p.X,p.Y);
     public void ShowMap(MapFrame value)
@@ -52,6 +54,7 @@ public partial class MapCanvas : Control
     {
         MouseFilter=MouseFilterEnum.Stop;
         Resized+=QueueRedraw;
+        districtArt=new DistrictArt();
         atlas=GD.Load<Texture2D>("res://Content/LegacyArt/actors.png");
         for(int i=1;i<=4;i++)stages[i]=GD.Load<Texture2D>("res://Content/LegacyArt/stage"+i+".png");
     }
@@ -81,24 +84,28 @@ public partial class MapCanvas : Control
     void DrawDistrict()
     {
         float w=district.Width,h=district.Height;Fit(w,h);
-        Block(Rect(0,0,w,h),"626c4b");
         if(!district.Indoor){
-            for(int y=64;y<h;y+=70)Block(Rect(0,y-7,w,14),"a09170");
-            for(int x=6;x<w;x+=78)Block(Rect(x-5,0,10,h),"948569");
+            districtArt.DrawSurface(this,Rect(0,0,w,h),zoom,w,h);
             foreach(var b in district.Buildings){
                 var r=Rect(b.Position.X,b.Position.Y,b.Width,b.Height);
-                Block(new Rect2(r.Position+new Vector2(2,3),r.Size),"353b2b");
-                bool vacant=b.Stage==0;bool stone=new[]{"castle","church","mint","court","jail","treasury"}.Contains(b.Type);
-                Block(r,vacant?"777c50":stone?"969583":"987d58");
-                if(!vacant){
-                    Block(new Rect2(r.Position,r.Size*new Vector2(1,.75f)),stone?"525e5d":"785342");
-                    DrawLine(r.Position+new Vector2(3,r.Size.Y*.38f),r.Position+new Vector2(r.Size.X-3,r.Size.Y*.38f),C("b0a38b"),1);
-                    Block(new Rect2(r.Position+new Vector2(r.Size.X*.42f,r.Size.Y*.78f),r.Size*new Vector2(.16f,.22f)),"443326");
-                }
-                if(zoom>=1.1f)TextAt(r.Position+new Vector2(3,14),b.Label,10);
+                districtArt.DrawBuilding(this,b,r);
             }
-            foreach(var p in district.Residents)Actor(At(P(p)),6,3,0,Math.Max(12,zoom*15));
+            // Existing actors remain unchanged, sorted by ground position.
+            foreach(var p in district.Residents.OrderBy(p=>p.Y))Actor(At(P(p)),6,3,0,Math.Max(12,zoom*15));
+            // Labels are contextual instead of covering every roof.
+            var focus=VisualHero??P(district.Hero);
+            var nearest=district.Buildings.OrderBy(b=>P(b.Position).DistanceSquaredTo(focus)).FirstOrDefault();
+            if(nearest!=null&&zoom>=.85f){
+                var r=Rect(nearest.Position.X,nearest.Position.Y,nearest.Width,nearest.Height);
+                var label=nearest.Label??"";
+                var font=ThemeDB.FallbackFont;int size=12;
+                float width=font.GetStringSize(label,HorizontalAlignment.Left,-1,size).X;
+                var pos=new Vector2(r.Position.X+(r.Size.X-width)/2,r.End.Y+14);
+                DrawRect(new Rect2(pos-new Vector2(4,13),new Vector2(width+8,17)),C("272d24"));
+                TextAt(pos,label,size,C("e0d4b8"));
+            }
         }else{
+            Block(Rect(0,0,w,h),"626c4b");
             foreach(var s in district.Stations){
                 var p=At(P(s.Approach));DrawCircle(p,6,C("c6b58c"));TextAt(p+new Vector2(10,0),s.Label,12);
             }
