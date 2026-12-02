@@ -1,0 +1,2 @@
+# Family balance extraction
+Baseline 4591772: all three economy matrix jobs passed (46827364131); browser/model run 46827364137 passed. Extracted eight existing family runtime constants without changing values or schema 23. Marriage fee 6, support 3, trust 30, health 50, autonomous marriage every 30 days, health 70, hunger below 40, age below 50 years. Structural age and history constraints remain in code. Existing family regression verifies fees and conservation; new CI pending. No new visual evidence or natural outcome claims.

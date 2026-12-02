@@ -376,5 +376,15 @@
       "effort": 4
     },
     "excellentQuality": 8
+  },
+  "families": {
+    "marriageFee": 6,
+    "supportFee": 3,
+    "marriageTrust": 30,
+    "marriageHealth": 50,
+    "npcMarriageInterval": 30,
+    "npcMarriageHealth": 70,
+    "npcMarriageHunger": 40,
+    "npcMarriageMaxAgeYears": 50
   }
 }
