@@ -11,7 +11,7 @@ function status(w){
  return {day:w.day,phase:w.phase,gold:h.gold,hunger:h.vitals.hunger,fatigue:h.vitals.fatigue,health:h.vitals.health,alive:h.alive,wood:h.cargo.wood,weapon:h.gear.equipped.weapon,shift:h.shift?.job??null,location:h.location,legal:h.legalStatus};
 }
 function run(seed){
- let w=E.generate(seed);if(process.env.HC_LAYOUT==='3'){w.districtLayout=3;E.validate(w);}
+ let w=E.generate(seed);if(['3','4'].includes(process.env.HC_LAYOUT)){w.districtLayout=Number(process.env.HC_LAYOUT);E.validate(w);}
  const start=status(w),trace=[],blocked={},spend={foodAndRest:0,materials:0,craft:0},income={work:0},steps={route:0,commands:0},firstArmedDay=start.weapon?0:null;
  let armedDay=firstArmedDay,shifts=0,reason=null,legalDays=0;const jobsDone={};
  const origin=w.hero.originId;
@@ -124,7 +124,7 @@ for(const seed of seeds){const result=run(seed);results.push(result);console.log
 const counts={};for(const r of results)counts[r.outcome]=(counts[r.outcome]||0)+1;
 const eligible=results.filter(r=>r.outcome!=='already-armed');
 const armed=eligible.filter(r=>r.outcome==='armed');
-const report={schema:23,policy:adaptive?'highest wage available active shifts, legal settlement or custody, free rest, lawful staff; no direct state edits':'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,sustain,survival:results.reduce((a,r)=>(a[r.survivalOutcome]=(a[r.survivalOutcome]||0)+1,a),{}),seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
+const report={schema:23,layout:Number(process.env.HC_LAYOUT||2),policy:adaptive?'highest wage available active shifts, legal settlement or custody, free rest, lawful staff; no direct state edits':'cleaner quick shifts, free street rest, buy wood then commission staff; no direct state edits',horizon,sustain,survival:results.reduce((a,r)=>(a[r.survivalOutcome]=(a[r.survivalOutcome]||0)+1,a),{}),seeds:seeds.length,assertions,counts,unarmedStarts:eligible.length,armedFromUnarmed:armed.length,meanDaysToWeapon:armed.length?armed.reduce((s,r)=>s+r.armedDay,0)/armed.length:null,shifts:results.reduce((s,r)=>s+r.shifts,0),results};
 const dest=process.argv[2]||'balance-qa/natural-economy.json';
 fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({...report,results:undefined}));

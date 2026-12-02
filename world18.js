@@ -89,10 +89,39 @@ function createCivic(B){
  const plaza=square?{x:square.entrance.x-19,y:square.entrance.y-5,w:38,h:18}:null;
  return {...d,layoutVersion:3,layoutKind:kind,width,height,cols:max,buildings,streets,plaza};
  }
+ function compactDistrict(d,hash){
+ // Geometry is immutable for a given settlement and stable when institutions are appended.
+ const salt=hash(d.settlement),kind=d.townType==='деревня'?'village':d.townType==='столица'?'capital':'town';
+ const width=kind==='village'?336:kind==='capital'?620:480,pattern=kind==='village'?[4,3,4,3]:kind==='capital'?[7,6,8,7]:[5,6,4,5];
+ const buildings=[],streets=[],spine=[];let cursor=0,row=0,lane=76,plaza=null;
+ while(cursor<d.buildings.length){
+  const n=hash(salt+':compact:'+row),axis=2*Math.round((width/2+2*((n%7)-3))/2),capacity=pattern[row%pattern.length],left=[],right=[];
+  spine.push({x:axis,y:lane});
+  for(let col=0;col<capacity&&cursor<d.buildings.length;col++,cursor++){
+   const b=d.buildings[cursor],v=hash(b.id),landmark=/:civic:(castle|church|hall|elder)$/.test(b.id),side=col%2===0?-1:1,rank=Math.floor(col/2);
+   const bw=landmark?62:42+2*(v%8),bh=landmark?50:38+2*(Math.floor(v/8)%6);
+   const cx=axis+side*(50+70*rank)+2*((Math.floor(v/48)%3)-1),ey=lane+2*((Math.floor(v/144)%5)-2);
+   const bx=cx-2*Math.floor(bw/4),by=ey-bh-10,e={x:cx,y:ey};
+   buildings.push({...b,x:bx,y:by,w:bw,h:bh,footprint:{x:bx,y:by,w:bw,h:bh},entrance:e});
+   (side<0?left:right).push(e);
+   if(b.type==='hall'||b.type==='elder')plaza={x:axis-18,y:lane-5,w:82,h:20};
+  }
+  for(const [side,arm] of [[-1,left],[1,right]])if(arm.length){
+   arm.sort((a,b)=>side*(a.x-b.x));const points=[{x:axis,y:lane},...arm],last=arm.at(-1);
+   points.push(row===0&&side<0?{x:6,y:64}:{x:Math.max(6,Math.min(width-6,last.x+side*14)),y:last.y+2*((n%3)-1)});
+   streets.push({kind:row===0?'main':side<0&&row%2?'lane':side>0&&row%2===0?'lane':'alley',points});
+  }
+  lane+=72+2*(n%4);row++;
+ }
+ const height=spine.at(-1).y+28;
+ streets.push({kind:'main',points:[{x:spine[0].x,y:0},...spine,{x:spine.at(-1).x,y:height}]});
+ return {...d,layoutVersion:4,layoutKind:kind,width,height,cols:Math.max(...pattern),buildings,streets,plaza};
+ }
  function layoutDistrict(d){
  // Stable lot anchors remain compatible with every saved scene and existing entrance.
  // Collision footprints are strict subsets of the old rectangles, independent of mutable kind/level.
  const hash=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h;};
+ if(d.layoutVersion===4)return compactDistrict(d,hash);
  if(d.layoutVersion===3)return macroDistrict(d,hash);
  const buildings=d.buildings.map(b=>{
  const n=hash(b.id), landmark=/:civic:(castle|church|hall)$/.test(b.id);
@@ -106,7 +135,7 @@ function createCivic(B){
  const plaza=square?{x:square.entrance.x-16,y:square.entrance.y-6,w:32,h:18}:null;
  return {...d,layoutVersion:2,buildings,streets,plaza};
  }
- function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return layoutDistrict({settlement:id,townType:s.type,layoutVersion:w.districtLayout===3?3:2,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))});}
+ function district(w,id){const s=w.settlements.find(s=>s.id===id);if(!s)fail("Нет поселения");const list=[...w.civicBuildings.filter(b=>b.settlement===id).map(b=>({...b,label:types[b.type],owner:"public",stage:3})),...w.plots.filter(p=>p.settlement===id).map(p=>({...p,type:p.kind||"plot",label:p.kind?B.buildings[p.kind].name:"Участок"}))];return layoutDistrict({settlement:id,townType:s.type,layoutVersion:w.districtLayout??2,cols:4,width:320,height:Math.ceil(list.length/4)*70+24,buildings:list.map((b,i)=>({...b,x:12+(i%4)*78,y:12+Math.floor(i/4)*70,w:58,h:46}))});}
  const api={...B,version:4,types,generate,encode,decode,validate,advance,offers,work,travel,upgrade,operate,cost,district,layoutDistrict};
  for(const k of ["trade","buyPlot","sellPlot","join","train","plan","build","accept","deliver","cancel"])api[k]=(w,...args)=>baseAction(w,n=>B[k](n,...args));
  return Object.freeze(api);

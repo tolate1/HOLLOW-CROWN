@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import struct
 
-FRAMES = ('01-world', '02-district', '03-arrival', '04-combat', '05-combat-motion', '06-returned', '07-interior')
+FRAMES = ('01-world', '02-district', '03-arrival', '04-combat', '05-combat-motion', '06-returned', '07-interior', '08-village', '09-capital')
 
 def verify(folder, width, height, schema):
     report = json.loads((folder / 'runtime-report.json').read_text(encoding='utf-8'))

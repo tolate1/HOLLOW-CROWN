@@ -12,7 +12,7 @@ function hcCommand(method,json){
   if(["generate","generateOffice","generateRegion","generateDelegation","generateCrown","generateCourt","generateFamilies","import","upgradeRegion","upgradeDelegation","upgradeCrown","upgradeCourt","upgradeFamilies"].includes(method)){
    const version=method==="import"?JSON.parse(args[0]).version:method==="upgradeFamilies"||method==="generateFamilies"?23:method==="upgradeCourt"||method==="generateCourt"?22:method==="upgradeCrown"||method==="generateCrown"?21:method==="upgradeDelegation"||method==="generateDelegation"?20:method==="upgradeRegion"?19:method==="generateRegion"?19:method==="generateOffice"?18:17;
    const api=version===23?HCFamilies:version===22?HCCourt:version===21?HCCrown:version===20?HCDelegation:version===19?HCRegion:version===18?HCOffice:HCMilitary;
-   const n=method==="import"||method==="upgradeRegion"||method==="upgradeDelegation"||method==="upgradeCrown"||method==="upgradeCourt"||method==="upgradeFamilies"?api.decode(args[0]):api.generate(args[0]);if(method.startsWith('generate')&&args[1]===3)n.districtLayout=3;api.validate(n);hcState=n;
+   const n=method==="import"||method==="upgradeRegion"||method==="upgradeDelegation"||method==="upgradeCrown"||method==="upgradeCourt"||method==="upgradeFamilies"?api.decode(args[0]):api.generate(args[0]);if(method.startsWith('generate')&&[3,4].includes(args[1]))n.districtLayout=args[1];api.validate(n);hcState=n;
    return JSON.stringify({ok:true,world:hcState});
   }
   if(!hcState)throw Error("No world loaded");

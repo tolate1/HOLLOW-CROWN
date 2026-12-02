@@ -54,7 +54,7 @@ public partial class Game : Control
     void NewWorld(string value)
     {
         if(!navigation.CanNavigate)throw new InvalidOperationException("Сначала завершите действие");
-        Call("generateFamilies",new JArray(value,3));seed.Text=value;navigation.TrySetMode(ViewMode.Map);Refresh();message.Text="Новая хроника";
+        Call("generateFamilies",new JArray(value,4));seed.Text=value;navigation.TrySetMode(ViewMode.Map);Refresh();message.Text="Новая хроника";
     }
     void SetMode(ViewMode value)
     {

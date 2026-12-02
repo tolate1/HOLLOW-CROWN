@@ -33,7 +33,7 @@ public partial class Game : Control
             SetMode(ViewMode.District);if(canvas.DisplayMode!=ViewMode.District)throw new Exception("District render mode");await Capture("02-district");
             var d=Call("district",new JArray((string)world["hero"]["location"]))["result"];
             var hall=d["buildings"].First(b=>new[]{"hall","elder"}.Contains((string)b["type"]));
-            if((int)d["layoutVersion"]!=3)throw new Exception("New chronicle did not select layout 3");
+            if((int)d["layoutVersion"]!=4)throw new Exception("New chronicle did not select layout 4");
             var destination=(JObject)hall["entrance"].DeepClone();
             Execute("walk",new JArray(destination));
             if(!navigation.IsWalking||canvas.VisualHero==null)throw new Exception("Route not started");
@@ -74,10 +74,20 @@ public partial class Game : Control
             }
             if(battle!=null||(int)world["hero"]["adventure"]["wins"]!=1||!(bool)world["hero"]["alive"])throw new Exception("Combat outcome");
             if(cues.Count!=9||cueCount==0)throw new Exception("Audio resources/events missing");
-            if((int?)world["districtLayout"]!=3)throw new Exception("Layout version lost in battle");
+            if((int?)world["districtLayout"]!=4)throw new Exception("Layout version lost in battle");
             if((int)world["version"]!=23||world["governance"]==null||world["regional"]==null||world["delegation"]==null||world["royal"]==null||world["court"]==null||world["families"]==null)throw new Exception("v23 family state lost in battle");
             if(canvas.DisplayMode!=ViewMode.District)throw new Exception("Return render mode");
             await Capture("06-returned");
+            // Generate real fresh chronicles rather than teleporting a hero into prepared screenshots.
+            var completedWorld=(JObject)world.DeepClone();
+            foreach(var sample in new[]{(Seed:"art05-visual-1",Type:"деревня",Frame:"08-village"),(Seed:"art05-visual-31",Type:"столица",Frame:"09-capital")})
+            {
+                NewWorld(sample.Seed);
+                var town=world["settlements"].First(t=>(string)t["id"]==(string)world["hero"]["location"]);
+                if((string)town["type"]!=sample.Type||(int?)world["districtLayout"]!=4)throw new Exception("Visual settlement fixture changed: "+sample.Seed);
+                SetMode(ViewMode.District);await Capture(sample.Frame);
+            }
+            Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
             System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
