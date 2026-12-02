@@ -12,6 +12,9 @@ public partial class MapCanvas : Control
     public ViewMode DisplayMode=>mode;
     public int DistrictArtCount=>districtArt?.Count??0;
     public int DetailedBuildingCount=>districtArt?.DetailedBuildings??0;
+    public int AnimatedResidentCount=>districtArt?.AnimatedResidents??0;
+    public int SmokeSourceCount=>smoke.Count;
+    System.Collections.Generic.IReadOnlyList<SmokeSource> smoke=Array.Empty<SmokeSource>();
     public Vector2? VisualHero { get; private set; }
     bool heroMoving,enemyMoving;
     public Action<Vector2> TargetClicked;
@@ -42,7 +45,7 @@ public partial class MapCanvas : Control
     }
     public void ShowDistrict(DistrictFrame value)
     {
-        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);residentLoops=DistrictLife.Plan(district,scenery);
+        district=value??throw new ArgumentNullException(nameof(value));map=null;battle=null;mode=ViewMode.District;VisualHero=null;scenery=DistrictScenery.Plan(district);residentLoops=DistrictLife.Plan(district,scenery);smoke=DistrictAtmosphere.Plan(district);
         QueueRedraw();
     }
     public void ShowBattle(BattleFrame value,bool heroMoves=false,bool enemyMoves=false)
@@ -130,6 +133,11 @@ public partial class MapCanvas : Control
             }
             layers.Add((hp.Y,()=>Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24))));
             foreach(var layer in layers.OrderBy(l=>l.Depth))layer.Draw();
+            foreach(var source in smoke)
+                for(int i=0;i<DistrictAtmosphere.ParticlesPerSource;i++){
+                    var particle=DistrictAtmosphere.Sample(source,i,districtTime);
+                    DrawCircle(At(P(particle.Position)),particle.Radius*zoom,new Color(.61f,.64f,.58f,particle.Alpha));
+                }
             DrawRect(new Rect2(Vector2.Zero,Size),new Color(light.Red,light.Green,light.Blue,light.Alpha));
             foreach(var b in district.Buildings.Where(b=>b.Stage==3&&new[]{"inn","hall","elder","church","market","guild"}.Contains(b.Type)))
                 districtArt.DrawLamp(this,At(P(b.Position)+new Vector2(30,37)),zoom,light.LampAlpha);
