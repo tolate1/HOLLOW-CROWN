@@ -86,6 +86,7 @@ public partial class Game : Control
                 var town=world["settlements"].First(t=>(string)t["id"]==(string)world["hero"]["location"]);
                 if((string)town["type"]!=sample.Type||(int?)world["districtLayout"]!=4)throw new Exception("Visual settlement fixture changed: "+sample.Seed);
                 SetMode(ViewMode.District);await Capture(sample.Frame);
+                if(sample.Type=="столица"){Execute("nextPhase",new JArray());Execute("nextPhase",new JArray());if((int)world["phase"]!=2)throw new Exception("Dusk phase");await Capture("10-dusk");Execute("nextPhase",new JArray());if((int)world["phase"]!=3)throw new Exception("Night phase");await Capture("11-night");}
             }
             Call("import",new JArray(completedWorld.ToString(Formatting.None)));Refresh();
             System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());

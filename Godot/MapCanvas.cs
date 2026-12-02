@@ -74,7 +74,7 @@ public partial class MapCanvas : Control
     }
     void DrawDistrict()
     {
-        Fit(district.Width,district.Height);
+        if(district.Indoor)Fit(district.Width,district.Height);else Fit(district.Width,district.Height+30,0,-30);
         DrawSettlement();
     }
     static int Dir(float a){float x=Mathf.Cos(a),y=Mathf.Sin(a);return Math.Abs(x)>=Math.Abs(y)?(x>=0?0:1):(y>=0?3:2);}

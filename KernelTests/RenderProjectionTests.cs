@@ -15,12 +15,13 @@ public static class RenderProjectionTests
         world["settlements"][1]["x"]=900;world["hero"]["location"]="b";
         Check(map.HeroLocation=="a"&&map.Towns[1].Position.X==3,"map detached");
         Check(((IList<MapTown>)map.Towns).IsReadOnly,"town list read only");
-        var district=JObject.Parse(@"{""width"":100,""height"":80,""buildings"":[{""x"":10,""y"":20,""w"":30,""h"":40,""stage"":0,""type"":""hall"",""label"":""Hall""}]}");
+        var district=JObject.Parse(@"{""width"":100,""height"":80,""buildings"":[{""x"":10,""y"":20,""w"":30,""h"":40,""stage"":0,""level"":2,""type"":""hall"",""label"":""Hall""}]}");
         var people=JArray.Parse(@"[{""x"":9,""y"":8,""job"":""smith"",""id"":""resident:0""}]");
         world["residents"]=JArray.Parse(@"[{""id"":""resident:0"",""role"":""adult""}]");
         world["hero"]["gear"]=JObject.Parse(@"{""equipped"":{""weapon"":null,""armor"":null}}");
         var view=RenderProjection.District(world,district,people);
         Check(!view.Indoor&&view.Hero==new RenderPoint(4,6)&&view.Width==100&&view.Height==80,"outdoor geometry");
+        Check(view.Buildings[0].Level==2&&view.SettlementType=="village","landmark level and settlement identity");
         Check(view.Buildings[0].Stage==0&&view.Buildings[0].Width==30&&view.Residents[0].Position.X==9&&view.Stations.Count==0,"outdoor layers");
         people[0]["x"]=500;district["buildings"][0]["w"]=999;
         Check(view.Residents[0].Position.X==9&&view.Buildings[0].Width==30,"district detached");

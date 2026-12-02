@@ -45,7 +45,8 @@ public partial class MapCanvas
     }
     void Ground(float w,float h)
     {
-        Tile(0,0,w,h,"596448");
+        Tile(0,0,w,h,district.SettlementType=="столица"?"666551":district.SettlementType=="деревня"?"505e42":"596048");
+        DrawTerrainPatches(w,h);
         for(int y=0;y<h;y+=3)for(int x=0;x<w;x+=3)
         {
             int v=Grain(x,y,13)%100;
@@ -159,6 +160,7 @@ public partial class MapCanvas
             Tile(entranceX-6,y+h-12,12,10,"8b7654");Tile(entranceX-3,y+h-9,6,9,"514332");
             return;
         }
+        if(stage==3&&DrawLandmark(b))return;
         // The visible roof, wall, steps and door share the existing collision box.
         Tile(x+2,y+3,w-2,h-3,"35382e");
         bool stone=new[]{"castle","church","mint","court","jail","treasury","library","academy"}.Contains(type);
@@ -167,13 +169,14 @@ public partial class MapCanvas
         string roof=stone?"52605e":civic?"88573e":util?"726b48":"945f42";
         string dark=stone?"344440":civic?"583e32":util?"484a34":"654231";
         string light=stone?"76827a":civic?"b17e54":util?"9a9060":"bc8557";
-        float e=y+h*(type=="church"?.60f:type=="warehouse"?.40f:type=="house"?.46f:.53f),baseY=y+h-2;
+        float rise=stage==3?BuildingRise(b):0; y-=rise;h+=rise;
+        float e=y+h*(type=="warehouse"?.40f:type=="house"?.43f:.48f),baseY=y+h-2;
         Tile(x+2,e,w-4,baseY-e,stone?"aaa48e":"c4a982");
         Tile(x+2,baseY-3,w-4,3,stone?"77786a":"867052");
         Tile(x+w-8,e,6,baseY-e,stone?"858577":"a18661");
         if(stone)
         {
-            for(int row=0;row<4;row++){float yy=e+row*5;Stroke(x+2,yy,x+w-2,yy,"878777");
+            for(int row=0;e+row*5<baseY-2;row++){float yy=e+row*5;Stroke(x+2,yy,x+w-2,yy,"878777");
                 for(float xx=x+5+(row%2)*4;xx<x+w-3;xx+=9)Tile(xx,yy,1,4,"858373");}
         }
         else
@@ -198,7 +201,7 @@ public partial class MapCanvas
         }
         Tile(x+10,y+2,w-20,2,light);Tile(x+1,e-1,w-2,2,dark);
         bool lit=district.Phase>=2;
-        Window(x+10,e+5,stone,lit);Window(x+w-16,e+5,stone,lit);
+        for(float wy=e+4;wy+9<baseY-2;wy+=12){Window(x+8,wy,stone,lit);Window(x+w-14,wy,stone,lit);}
         float door=entranceX-4;Tile(door-2,baseY-13,12,13,stone?"7d7e71":"74523a");
         Tile(door,baseY-11,8,11,"44382c");Tile(door+1,baseY-10,6,10,"806044");Tile(door+2,baseY-10,1,9,"a78a58");Tile(door+6,baseY-5,1,1,"d9b477");
         Tile(door-3,baseY,14,2,"b9ab8b");
@@ -228,7 +231,8 @@ public partial class MapCanvas
         {
             Tile(x+w/2-6,e+2,12,3,"435d55");Tile(x+w/2-2,e+2,4,1,"d5c28e");
         }
-        // Door is centered at x+28, directly aligned with the actual approach at y+52.
+        if(rise>7){Tile(x+2,baseY-17,w-4,2,stone?"77786a":"765940");Tile(x+3,baseY-16,w-6,1,stone?"c3bda5":"a68b66");}
+        // Entrance remains aligned with the authoritative approach.
     }
     void Interior()
     {
@@ -261,20 +265,22 @@ public partial class MapCanvas
         if(district.Indoor)Interior();else
         {
             Ground(district.Width,district.Height);
-            foreach(var b in district.Buildings.OrderBy(b=>b.Position.Y))Building(b);
+            foreach(var b in district.Buildings)BuildingShadow(b);
         }
         var hp=VisualHero??P(district.Hero);
         var actors=district.Residents.Select(p=>(Point:P(p.Position),Hero:false,Job:p.Job,Id:p.Id,Role:p.Role)).Append((Point:hp,Hero:true,Job:"hero",Id:"hero",Role:"adult")).OrderBy(p=>p.Point.Y);
-        foreach(var a in actors)
+        var ordered=actors.ToArray();int actorIndex=0;
+        void Person((Vector2 Point,bool Hero,string Job,string Id,string Role) a)
         {
             var p=At(a.Point);float r=Math.Max(2,zoom*2);
             DrawSetTransform(p+new Vector2(0,1),0,new Vector2(1,.45f));DrawCircle(Vector2.Zero,r,C("36392e"));DrawSetTransform(Vector2.Zero,0,Vector2.One);
             DrawCitizen(p,a.Job,a.Id,a.Role,a.Hero,a.Hero&&VisualHero.HasValue,a.Hero?district.HeroWeapon:null,a.Hero?district.HeroArmor:null);
         }
+        if(!district.Indoor){foreach(var b in district.Buildings.OrderBy(b=>b.Position.Y+b.Height)){while(actorIndex<ordered.Length&&ordered[actorIndex].Point.Y<b.Position.Y+b.Height)Person(ordered[actorIndex++]);Building(b);} }
+        while(actorIndex<ordered.Length)Person(ordered[actorIndex++]);
         if(!district.Indoor&&district.Phase>=2)
         {
-            var tint=district.Phase==3?new Color(.10f,.16f,.24f,.27f):new Color(.48f,.27f,.12f,.10f);
-            DrawRect(Rect(0,0,district.Width,district.Height),tint);
+            DrawEvening();
         }
         if(!district.Indoor)
         {

@@ -8,7 +8,7 @@ public partial class MapCanvas
     {
         int variant=0;unchecked{foreach(char c in id??"")variant=(variant*31+c)&0x7fffffff;}
         bool child=role=="child";
-        float scale=Math.Max(1f,Mathf.Round(zoom*(child?.52f:.72f)*2)/2);
+        float scale=Math.Max(.65f,Mathf.Round(zoom*(child?.43f:hero?.64f:.55f)*4)/4);
         float px=Mathf.Round(feet.X-5*scale),py=Mathf.Round(feet.Y-15*scale);
         void R(int x,int y,int w,int h,string color)=>DrawRect(new Rect2(px+x*scale,py+y*scale,w*scale,h*scale),C(color));
         string cloth=job switch {"guard"=>"68716a","smith"=>"685d4d","farm"=>"8a7950","bake"=>"9b8b6c","scribe"=>"69687a","merchant"=>"80634b","cleaner"=>"6e7c65",_=>new[]{"887252","777b65","746255","6d6c58"}[variant%4]};
