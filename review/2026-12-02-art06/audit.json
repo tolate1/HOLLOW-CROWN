@@ -1,0 +1,101 @@
+{
+  "implementation": "99748f80d68b64fa36be1715d0f901735efdab3e",
+  "artifacts": {
+    "native": 15601100660,
+    "bundle": 15600037877
+  },
+  "captureCount": 33,
+  "baseline": "54bf8d9c034f46da1e3fdabd1372781e1374fce1",
+  "baselineBundle": 15598670975,
+  "identicalKernelAndAssets": 15,
+  "kernelSha256": "f3ae094f4bf82bfcf35be95827069a5109d6e10a4c55b51108039cb68aab91d8",
+  "captures1440": {
+    "capital": "0d086d5f2cbc241093d218ce8c2e9088c80829d007901d56d6e87341a4fd397f",
+    "village": "c31204faafe793f7c6cf70a3e1c5b04c1309156859ee8dcd23a5714dd520de87",
+    "night": "455a3ef263c6082587f16d3e0eecb710ce04c94b45f711721f4db13f4833c8f9"
+  },
+  "pixels": [
+    {
+      "size": "1280x800",
+      "phaseLuma": [
+        109.374,
+        104.035,
+        74.873
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0,
+      "capitalDiff": 48.92051
+    },
+    {
+      "size": "1440x900",
+      "phaseLuma": [
+        109.258,
+        103.97,
+        74.83
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0.1338,
+      "capitalDiff": 48.86782
+    },
+    {
+      "size": "1920x1080",
+      "phaseLuma": [
+        109.244,
+        103.867,
+        74.848
+      ],
+      "combatDiff": 0,
+      "motionDiff": 0.54924,
+      "capitalDiff": 58.32851
+    }
+  ],
+  "native": {
+    "routeFrames": 315,
+    "combatTicks": 46,
+    "pointerApproach": true
+  },
+  "independentGeometry": {
+    "towns": 71,
+    "buildings": 1255,
+    "rooms": 36,
+    "stations": 73,
+    "method": "independent JS geometry check, not execution of C# target handler"
+  },
+  "phaseChecks": 72,
+  "ci": [
+    {
+      "id": 143440779040,
+      "name": "native",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 143440779899,
+      "name": "simulation",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 143440779803,
+      "name": "model",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 143440780377,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "visual": {
+    "landmarks": 5,
+    "composition": 3,
+    "materials": 3,
+    "lighting": 4,
+    "civilians": 3,
+    "capitalIdentity": 4,
+    "ui": 2,
+    "accepted": false
+  }
+}
