@@ -15,7 +15,11 @@ public partial class Game : Control
     ProgressBar healthBar,hungerBar,fatigueBar;
     VBoxContainer vitalRows;
     Control sideRail;
-    const string UiRevision="chronicle-ui-02";
+    const string UiRevision="chronicle-ui-03";
+    JArray residentCards=new();
+    string selectedResident="";
+    Label residentContext;
+    Button clearResident;
     JObject marketState;
     Label marketContext;
     string marketCategory="";
@@ -62,7 +66,7 @@ public partial class Game : Control
         var viewport=new PanelContainer{SizeFlagsVertical=SizeFlags.ExpandFill};viewport.AddThemeStyleboxOverride("panel",ChronicleTheme.Surface("191f1b","4c5141",2,1));left.AddChild(viewport);
         canvas=new MapCanvas{SizeFlagsVertical=SizeFlags.ExpandFill,ClipContents=true,TextureFilter=TextureFilterEnum.Nearest};viewport.AddChild(canvas);
         canvas.TargetClicked=pt=>{try{if(navigation.CanWalk)Execute("walk",new JArray(new JObject{["x"]=(int)pt.X,["y"]=(int)pt.Y}));}catch(Exception e){message.Text=e.Message;}};
-        canvas.MarketClicked=OpenMarket;
+        canvas.MarketClicked=OpenMarket;canvas.ResidentClicked=OpenResident;
         var panel=new VBoxContainer{CustomMinimumSize=new Vector2(320,0)};sideRail=panel;panel.AddThemeConstantOverride("separation",8);row.AddChild(panel);
         var place=CardIn(panel);place.AddChild(Caption("ТЕКУЩЕЕ МЕСТО",11));
         locationName=Caption("",20,"e2d3b1");locationName.AutowrapMode=TextServer.AutowrapMode.WordSmart;place.AddChild(locationName);
@@ -81,6 +85,8 @@ public partial class Game : Control
         actionHeading=Caption("ДЕЙСТВИЯ",11);panel.AddChild(actionHeading);
         groups=new OptionButton{CustomMinimumSize=new Vector2(0,36)};panel.AddChild(groups);groups.ItemSelected+=index=>{if(menu.Select((int)index))RefreshActions();};
         marketContext=Caption("",12,"c5bc9f");marketContext.AutowrapMode=TextServer.AutowrapMode.WordSmart;marketContext.Visible=false;panel.AddChild(marketContext);
+        residentContext=Caption("",13,"ded2b5");residentContext.AutowrapMode=TextServer.AutowrapMode.WordSmart;residentContext.Visible=false;panel.AddChild(residentContext);
+        clearResident=ButtonOn(panel,"Все жители",()=>{selectedResident="";RefreshActions();});clearResident.Visible=false;
         var scroll=new ScrollContainer{SizeFlagsVertical=SizeFlags.ExpandFill,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
         actions=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};actions.AddThemeConstantOverride("separation",5);scroll.AddChild(actions);
         var footer=CardIn(root,"202620");message=Caption("",13,"c5c0aa");message.AutowrapMode=TextServer.AutowrapMode.WordSmart;message.CustomMinimumSize=new Vector2(0,20);footer.AddChild(message);
@@ -121,7 +127,8 @@ public partial class Game : Control
     void Refresh()
     {
         var payload=(JObject)Call("menu")["result"];
-        menu.Replace(payload);marketState=payload["market"] as JObject;
+        menu.Replace(payload);marketState=payload["market"] as JObject;residentCards=payload["residentCards"] as JArray??new JArray();
+        if(!residentCards.Any(r=>(string)r["id"]==selectedResident))selectedResident="";
         RefreshHud();
         groups.Clear();foreach(var group in menu.Groups)groups.AddItem(group.Name);
         if(menu.SelectedIndex>=0)groups.Select(menu.SelectedIndex);
@@ -167,9 +174,30 @@ public partial class Game : Control
         if(vendors.Count>2)names+=" +"+(vendors.Count-2);
         marketContext.Text=category+" · общие запасы\n"+(vendors.Count>0?"На рынке: "+names:"Нет работников рынка по расписанию");
     }
+    bool OpenResident(string id)
+    {
+        if(!navigation.CanWalk||!residentCards.Any(r=>(string)r["id"]==id))return false;
+        int index=Array.FindIndex(menu.Groups.ToArray(),g=>g.Name=="Жители");
+        if(index<0)return false;
+        selectedResident=id;menu.Select(index);groups.Select(index);RefreshActions();return true;
+    }
+    bool IsResidentAction(MenuAction action)
+    {
+        var args=action.CopyArguments();
+        return action.Method=="hire"?args.Count>1&&(string)args[1]==selectedResident:args.Count>0&&(string)args[0]==selectedResident;
+    }
+    void RefreshResidentContext()
+    {
+        var r=residentCards.FirstOrDefault(r=>(string)r["id"]==selectedResident);
+        residentContext.Visible=battle==null&&menu.Selected?.Name=="Жители"&&r!=null;
+        clearResident.Visible=residentContext.Visible;
+        canvas.SelectedResidentId=residentContext.Visible?selectedResident:"";canvas.QueueRedraw();
+        if(!residentContext.Visible)return;
+        residentContext.Text=(string)r["name"]+" · "+(string)r["job"]+"\nОпыт "+r["skill"]+" · Доверие "+r["relation"]+"\nГолод "+r["hunger"]+"%";
+    }
     void RefreshActions()
     {
-        RefreshMarketContext();
+        RefreshMarketContext();RefreshResidentContext();
         long panel=++actionPanelRevision;
         foreach(var c in actions.GetChildren()){actions.RemoveChild(c);c.QueueFree();}
         if(battle!=null)
@@ -187,6 +215,7 @@ public partial class Game : Control
             var preferred=((JArray)marketState["goods"]).Where(g=>(string)g["category"]==marketCategory).Select(g=>(string)g["id"]).ToHashSet();
             entries=entries.OrderBy(action=>preferred.Contains((string)action.CopyArguments()[0])?0:1);
         }
+        if(residentContext.Visible){entries=entries.Where(IsResidentAction);actionHeading.Text="ДЕЙСТВИЯ ЖИТЕЛЯ";}
         foreach(var action in entries)
         {
             var b=ButtonOn(actions,action.Label,()=>{

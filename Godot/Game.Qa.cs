@@ -86,6 +86,13 @@ public partial class Game : Control
             canvas._GuiInput(new InputEventMouseButton{Position=point.Value,ButtonIndex=MouseButton.Left,Pressed=true});
             if(menu.Selected?.Name!="Рынок"||!marketContext.Visible||!JToken.DeepEquals(world,animationWorld))throw new Exception("Market interaction");
             await Capture("10-market");
+            var residentPoint=canvas.FirstResidentPoint();
+            if(residentPoint==null||!canvas.TryResidentPoint(residentPoint.Value,out var selectedId))throw new Exception("Resident hitbox");
+            canvas._GuiInput(new InputEventMouseButton{Position=residentPoint.Value,ButtonIndex=MouseButton.Left,Pressed=true});
+            if(selectedResident!=selectedId||!residentContext.Visible||menu.Selected?.Name!="Жители"||!JToken.DeepEquals(world,animationWorld))throw new Exception("Resident interaction");
+            if(!menu.Selected.Actions.Any(a=>a.Method=="talk"&&IsResidentAction(a)))throw new Exception("Resident talk missing");
+            await Capture("11-resident");
+            selectedResident="";
             groups.Select(oldGroup);groups.EmitSignal(OptionButton.SignalName.ItemSelected,(long)oldGroup);
             message.Text="Действие выполнено";
             canvas.AdvanceDistrictAnimation(1.25);
@@ -135,7 +142,7 @@ public partial class Game : Control
                 await Capture("08-light-"+phase);
             }
             Call("import",new JArray(lightingState.ToString(Formatting.None)));Refresh();
-            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
+            System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"runtime-report.json"),new JObject{["status"]="passed",["engine"]="Godot",["schema"]=world["version"],["ticks"]=ticks,["routeFrames"]=routeFrames,["routePlaybackVerified"]=true,["arrivalFeedbackVerified"]=true,["menuProjectionVerified"]=true,["renderModesVerified"]=true,["districtArtRevision"]=DistrictArt.Revision,["districtArtAssets"]=canvas.DistrictArtCount,["detailedBuildings"]=canvas.DetailedBuildingCount,["uiRevision"]=UiRevision,["hudDataVerified"]=true,["facadeEntranceVerified"]=true,["cameraToggleVerified"]=true,["districtLayoutVerified"]=true,["lightingPhasesVerified"]=true,["residentAnimationVerified"]=true,["movingResidents"]=movingResidents,["commutingResidents"]=commutingResidents,["assignedVendors"]=assignedVendors,["animatedResidentSheets"]=canvas.AnimatedResidentCount,["smokeSources"]=smokeSources,["marketStalls"]=stalls,["residentPosesVerified"]=true,["marketInteractionVerified"]=true,["residentInteractionVerified"]=true,["motionFrames"]=motionFrames,["width"]=GetViewportRect().Size.X,["height"]=GetViewportRect().Size.Y,["windowWidth"]=GetWindow().Size.X,["windowHeight"]=GetWindow().Size.Y,["graphical"]=!qaHeadless,["audioAssets"]=cues.Count,["audioEvents"]=cueCount,["fixture"]="prepared legal armed hero"}.ToString());
             GetTree().Quit(0);
         }catch(Exception e){GD.PushError(e.ToString());System.IO.File.WriteAllText(System.IO.Path.Combine(qaDir,"failure.txt"),e.ToString());GetTree().Quit(1);}
     }

@@ -48,7 +48,15 @@ function menu(w,E){
  for(const p of w.plots.filter(p=>p.settlement===id)){const n=p.id.split(":").at(-1);if(p.owner==="city")add("Земля","Участок "+n+" · купить "+p.price,"buyPlot",[p.id]);else if(!p.kind){add("Земля","Продать "+n,"sellPlot",[p.id]);for(const [kind,b] of Object.entries(E.buildings))add("Земля",n+" проект: "+b.name,"plan",[p.id,kind]);}else if(p.stage<3){add("Земля",n+" строить "+E.buildings[p.kind].name,"build",[p.id,false]);add("Земля",n+" нанять строителя","build",[p.id,true]);}else{add("Земля",n+" улучшить","upgrade",[p.id]);if(p.kind!=="house")add("Земля",n+" производство","operate",[p.id]);}}
  if(w.institutions.some(i=>i.settlement===id&&i.type==="guild"))for(const [skill,name] of Object.entries(E.skills)){const m=h.memberships.some(m=>m.settlement===id&&m.skill===skill);add("Гильдия",name+(m?" · обучение":" · вступить"),m?"train":"join",[skill]);}
  for(const c of w.contracts.filter(c=>c.settlement===id&&["open","accepted"].includes(c.status))){if(c.status==="open")add("Заказы","Принять "+E.names[c.good]+" × "+c.qty,"accept",[c.id]);else{add("Заказы","Доставить "+E.names[c.good],"deliver",[c.id]);add("Заказы","Отказаться "+c.id,"cancel",[c.id]);}}
- const residents=E.settlementResidents(w,id);for(const r of residents){for(const [a,t] of [["talk","разговор"],["gift","помощь"],["study","учиться"],["petition","прошение"]])add("Жители",r.name+" · "+t,a,[r.id]);}
+ const residents=E.settlementResidents(w,id);
+ const residentCards=residents.map(r=>({id:r.id,name:r.name,job:E.jobs[r.job].name,skill:r.skill,relation:r.relation,hunger:r.hunger,age:r.age,activity:r.location}));
+ for(const r of residents){
+  const talk=r.lastTalk===w.day?"Уже разговаривали сегодня":"";
+  const gift=r.lastGift===w.day?"Подарок уже передан":h.gold<2?"Нужно 2 монеты":"";
+  const study=!E.jobs[r.job].skill||r.skill<5?"Нужен наставник с опытом 5":r.relation<6?"Нужно доверие 6":h.lastWorked===w.day||h.social.lastStudy===w.day?"Смена уже занята":h.gold<3?"Нужно 3 монеты":"";
+  const petition=h.social.lastPetition===w.day?"Прошение уже подано":r.relation<10||h.reputation<1||r.opinions.mayor<40?"Нужны доверие 10, репутация 1 и недовольный гражданин":"";
+  for(const [a,t,reason] of [["talk","разговор",talk],["gift","помощь · 2 мон.",gift],["study","учиться · 3 мон.",study],["petition","прошение",petition]])add("Жители",r.name+" · "+t,a,[r.id],reason);
+ }
  const member=E.member(w,s);for(const [a,b] of Object.entries(E.blocs))if(!member)add("Политика","Вступить: "+b.name,"joinBloc",[a]);if(member){add("Политика","Собрание","campaign");add("Политика","Покинуть объединение","leaveBloc");add("Политика","Выдвинуться в совет","nominate",[],E.eligibility(w));}
  if(s.politics.heroTermEnd)for(const [a,b] of Object.entries(E.policies))add("Политика",b.name,"propose",[a]);
  for(const c of h.knowledge.cases.filter(c=>!c.paid)){
@@ -144,5 +152,7 @@ function menu(w,E){
  for(const r of children){summary.push("Ребёнок: "+r.name+" · "+Math.floor(r.ageDays/360)+" лет"+(r.alive?"":" · умер"));if(r.alive&&r.ageDays>=18*360)add(group,r.name+" · назначить наследником","setHeir",[r.id],E.familyReason(w,"setHeir",r.id));}
  if(f.heir)summary.push("Наследник: "+w.residents.find(r=>r.id===f.heir).name);
  }
- return {groups,summary,market};
+ // Expose existing eligible hiring actions in the selected resident's context as well.
+ for(const a of groups["Предприятия"]||[])if(a.method==="hire")add("Жители",a.label+" · предприятие "+a.args[0].split(":").at(-1),a.method,a.args,a.reason);
+ return {groups,summary,market,residentCards};
 }

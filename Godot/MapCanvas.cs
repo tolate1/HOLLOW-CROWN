@@ -35,6 +35,8 @@ public partial class MapCanvas : Control
     bool heroMoving,enemyMoving;
     public Action<Vector2> TargetClicked;
     public Func<string,bool> MarketClicked;
+    public Func<string,bool> ResidentClicked;
+    public string SelectedResidentId {get;set;}="";
     Vector2 offset;
     float zoom=1;
     bool districtOverview=false;
@@ -112,6 +114,34 @@ public partial class MapCanvas : Control
         atlas=GD.Load<Texture2D>("res://Content/LegacyArt/actors.png");
         for(int i=1;i<=4;i++)stages[i]=GD.Load<Texture2D>("res://Content/LegacyArt/stage"+i+".png");
     }
+    Rect2 ResidentHitbox(ResidentLoop loop)
+    {
+        var feet=At(P(ResidentAt(loop).Position));
+        float height=Math.Max(12,(loop.Resident.Job=="child"?13:18)*zoom);
+        return new Rect2(feet-new Vector2(height*.34f,height*.875f),new Vector2(height*.68f,height));
+    }
+    public bool TryResidentPoint(Vector2 point,out string id)
+    {
+        id=null;
+        if(mode!=ViewMode.District||district==null||district.Indoor)return false;
+        foreach(var loop in residentLoops.OrderByDescending(l=>ResidentAt(l).Position.Y)){
+            if(!ResidentHitbox(loop).HasPoint(point))continue;
+            var feet=ResidentAt(loop).Position;
+            // Do not select actors occluded by a nearer facade.
+            if(district.Buildings.Any(b=>b.Position.Y+b.Height>feet.Y&&Rect(b.Position.X,b.Position.Y,b.Width,b.Height).HasPoint(point)))continue;
+            id=loop.Resident.Id;return true;
+        }
+        return false;
+    }
+    public Vector2? FirstResidentPoint()
+    {
+        if(mode!=ViewMode.District||district==null||district.Indoor)return null;
+        foreach(var loop in residentLoops){
+            var p=ResidentHitbox(loop).GetCenter();
+            if(new Rect2(Vector2.Zero,Size).HasPoint(p)&&TryResidentPoint(p,out _)&&!TryMarketPoint(p,out _))return p;
+        }
+        return null;
+    }
     public bool TryMarketPoint(Vector2 screenPoint,out string kind)
     {
         kind=null;
@@ -133,6 +163,7 @@ public partial class MapCanvas : Control
             var raw=(m.Position-offset)/zoom;
             if(raw.X<0||raw.Y<0||raw.X>=district.Width||raw.Y>=district.Height)return;
             if(TryMarketPoint(m.Position,out var kind)&&MarketClicked?.Invoke(kind)==true){AcceptEvent();return;}
+            if(TryResidentPoint(m.Position,out var id)&&ResidentClicked?.Invoke(id)==true){AcceptEvent();return;}
             var p=DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
     }
@@ -191,6 +222,17 @@ public partial class MapCanvas : Control
             DrawRect(new Rect2(Vector2.Zero,Size),new Color(light.Red,light.Green,light.Blue,light.Alpha));
             foreach(var b in district.Buildings.Where(b=>b.Stage==3&&new[]{"inn","hall","elder","church","market","guild"}.Contains(b.Type)))
                 districtArt.DrawLamp(this,At(P(b.Position)+new Vector2(30,37)),zoom,light.LampAlpha);
+            var selected=residentLoops.FirstOrDefault(l=>l.Resident.Id==SelectedResidentId);
+            if(selected!=null){
+                var pos=At(P(ResidentAt(selected).Position));
+                DrawArc(pos,Math.Max(3,zoom*4),0,Mathf.Tau,18,C("d4bd87"),Math.Max(1,zoom*.5f),true);
+                var name=selected.Resident.Name??"";
+                if(name.Length>0){
+                    float width=ThemeDB.FallbackFont.GetStringSize(name,HorizontalAlignment.Left,-1,12).X;
+                    var label=new Vector2(Mathf.Clamp(pos.X-width/2,4,Math.Max(4,Size.X-width-4)),Mathf.Clamp(pos.Y-zoom*20,15,Size.Y-4));
+                    DrawRect(new Rect2(label-new Vector2(4,13),new Vector2(width+8,17)),C("272d24"));TextAt(label,name,12,C("e0d4b8"));
+                }
+            }
             // A small neutral ground marker identifies the hero in a dense scene.
             DrawArc(At(hp)+new Vector2(0,zoom*2),zoom*3,0,Mathf.Tau,16,new Color(.86f,.77f,.56f,.76f),Math.Max(1,zoom*.45f),true);
             // Labels are contextual instead of covering every roof.
