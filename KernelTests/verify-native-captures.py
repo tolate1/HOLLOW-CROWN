@@ -29,6 +29,10 @@ def verify(folder, width, height, schema):
     if report.get('marketInteractionVerified'): required += ('10-market',)
     if report.get('residentInteractionVerified'): required += ('11-resident',)
     if 'commutingResidents' in report and report['commutingResidents']<1: errors.append('no phase commutes')
+    if 'testedRooms' in report:
+        rooms=report['testedRooms']
+        if len(set(rooms))<3 or report.get('interiorArtAssets')!=15: errors.append('interior coverage incomplete')
+        required += tuple('12-room-'+r for r in rooms)
     for name in required:
         path = folder / (name + '.png')
         if not path.is_file():

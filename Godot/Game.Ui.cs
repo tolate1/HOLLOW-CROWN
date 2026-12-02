@@ -147,7 +147,7 @@ public partial class Game : Control
         }
         else if(navigation.Mode==ViewMode.Battle){districtCameraButton.Visible=false;canvas.ShowBattle(RenderProjection.Battle(battle));}
         else{districtCameraButton.Visible=false;canvas.ShowMap(RenderProjection.Map(world));}
-        section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":"Текущее поселение";
+        section.Text=navigation.Mode==ViewMode.Map?"Карта королевств":navigation.Mode==ViewMode.Battle?"Сражение":world["hero"]["room"] is JObject?"Интерьер · "+(string)Call("layout",new JArray((string)world["hero"]["room"]["building"]))["result"]["label"]:"Текущее поселение";
         var battleMode=navigation.Mode==ViewMode.Battle;
         mapButton.Disabled=battleMode;townButton.Disabled=battleMode;
         mapButton.Modulate= navigation.Mode==ViewMode.Map?ChronicleTheme.C("f4d8a1"):Colors.White;

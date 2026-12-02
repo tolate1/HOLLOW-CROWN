@@ -45,6 +45,8 @@ public partial class MapCanvas : Control
     public bool DistrictOverview=>districtOverview;
     Texture2D atlas;
     DistrictArt districtArt;
+    InteriorArt interiorArt;
+    public int InteriorArtCount=>interiorArt?.Count??0;
     System.Collections.Generic.IReadOnlyList<DistrictProp> scenery=Array.Empty<DistrictProp>();
     System.Collections.Generic.IReadOnlyList<ResidentLoop> residentLoops=Array.Empty<ResidentLoop>();
     double districtTime,redrawClock;
@@ -110,7 +112,7 @@ public partial class MapCanvas : Control
     {
         MouseFilter=MouseFilterEnum.Stop;
         Resized+=QueueRedraw;
-        districtArt=new DistrictArt();
+        districtArt=new DistrictArt();interiorArt=new InteriorArt();
         atlas=GD.Load<Texture2D>("res://Content/LegacyArt/actors.png");
         for(int i=1;i<=4;i++)stages[i]=GD.Load<Texture2D>("res://Content/LegacyArt/stage"+i+".png");
     }
@@ -164,7 +166,7 @@ public partial class MapCanvas : Control
             if(raw.X<0||raw.Y<0||raw.X>=district.Width||raw.Y>=district.Height)return;
             if(TryMarketPoint(m.Position,out var kind)&&MarketClicked?.Invoke(kind)==true){AcceptEvent();return;}
             if(TryResidentPoint(m.Position,out var id)&&ResidentClicked?.Invoke(id)==true){AcceptEvent();return;}
-            var p=DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
+            var p=district.Indoor?InteriorArt.Resolve(district,raw):DistrictArt.ResolveTarget(district,raw);TargetClicked?.Invoke(new Vector2(Mathf.Round(p.X/2)*2,Mathf.Round(p.Y/2)*2));
         }
     }
     public override void _Draw()
@@ -248,10 +250,7 @@ public partial class MapCanvas : Control
                 TextAt(pos,label,size,C("e0d4b8"));
             }
         }else{
-            Block(Rect(0,0,w,h),"626c4b");
-            foreach(var s in district.Stations){
-                var p=At(P(s.Approach));DrawCircle(p,6,C("c6b58c"));TextAt(p+new Vector2(10,0),s.Label,12);
-            }
+            interiorArt.Draw(this,district,offset,zoom,VisualHero??P(district.Hero));
         }
         if(district.Indoor){var hp=VisualHero??P(district.Hero);Actor(At(hp),district.HeroActor,districtFacing,VisualHero.HasValue?1+(int)(Time.GetTicksMsec()/100%4):0,Math.Max(24,zoom*24));}
     }
