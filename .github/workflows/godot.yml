@@ -2,7 +2,7 @@ name: Godot native compile and visual QA
 on:
   push:
     branches: [main, 'stage3/input-controller', 'stage4/balance-prep']
-    paths: ['data/balance.json','balance.generated.js','Godot/**','KernelTools/**','KernelTests/**','world*.js','test_world*.js','.github/workflows/godot.yml']
+    # Stage 2 requires native evidence for every main HEAD, including review-only commits.
   workflow_dispatch:
 permissions:
   contents: read
