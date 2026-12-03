@@ -97,13 +97,22 @@ jobs:
           "$GODOT" --headless --path Godot --editor --import --quit
       - name: Run actual Godot at three desktop sizes
         run: |
-          set -o pipefail
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri
+          sudo apt-get install -y xvfb libgl1-mesa-dri libpulse0 pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl info
+          pactl load-module module-null-sink sink_name=hc_qa
+          pactl set-default-sink hc_qa
+          pactl list short sinks
           for size in 1280x800 1440x900 1920x1080; do
             out="$PWD/godot-qa/$size"; mkdir -p "$out"
             LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" "$GODOT" --path Godot --fullscreen --resolution "$size" -- --hc-qa="$out" 2>&1 | tee "$out/player.log"
             python3 KernelTests/verify-native-captures.py "$out" "$size" --schema 23
+            if grep -Eiq 'All audio drivers failed|falling back to the dummy driver|ERR_CANT_OPEN|^ERROR:|^SCRIPT ERROR:' "$out/player.log"; then
+              echo "::error::Native runtime initialization or execution error at $size"
+              exit 1
+            fi
           done
       - uses: actions/upload-artifact@v4
         if: always()
